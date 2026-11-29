@@ -3,7 +3,7 @@ title: VPC — Virtual Private Cloud
 type: service
 tags: [vpc, networking, subnets, route-tables, internet-gateway, nacl, security-groups, nat-gateway, private-link, dns]
 certs: [aws-saa]
-updated: 2026-11-26
+updated: 2026-11-28
 ---
 
 # VPC — Virtual Private Cloud
@@ -330,6 +330,10 @@ The packet translation steps are the same for both zonal and regional:
 ## Site-to-Site VPN
 
 [AWS Site-to-Site VPN](site-to-site-vpn.md) connects a VPC to an on-premises or other outside network over two [IPsec](../concepts/ipsec-vpn.md) tunnels. On the AWS side, a **virtual private gateway** attached to the VPC (or a transit gateway) terminates the tunnels. Subnet route tables need routes for the on-premises prefixes targeting that gateway, added statically or by **route propagation**. Routes are exchanged statically or with [BGP](../concepts/bgp.md). The dedicated page covers the high-availability design, routing priority, bandwidth limits, and the relationship with Direct Connect.
+
+## Client VPN
+
+[AWS Client VPN](client-vpn.md) connects individual devices, rather than whole networks, to a VPC. It is managed OpenVPN: the endpoint is associated with subnets in one VPC (one per AZ, each getting a Client VPN ENI) or with a transit gateway. Connected clients behave like resources in the VPC, so reaching the internet or a peered VPC needs the same NAT gateway, internet gateway, peering, routes, and security groups that any VPC resource would. Authorization rules decide which networks each user may reach, and by default all client traffic goes through the tunnel unless split tunnel is enabled.
 
 ## AWS PrivateLink
 

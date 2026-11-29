@@ -1205,6 +1205,30 @@ See [AWS Site-to-Site VPN](../services/site-to-site-vpn.md) for the architecture
 > | Cheap backup for Direct Connect | Site-to-Site VPN |
 > | Encrypt traffic over Direct Connect | IPsec VPN over Direct Connect |
 
+### Client VPN
+
+See [AWS Client VPN](../services/client-vpn.md) for the architecture and split-tunnel diagrams, authentication options, and pricing.
+
+- **What it is:** **managed OpenVPN** for individual devices. Sessions use TLS, not IPsec. Any OpenVPN client works, and AWS provides its own AWS VPN Client.
+- **Endpoint:** associated with subnets in **1 VPC** (only 1 subnet per AZ; use 2 or more AZs for HA), **or** with a **transit gateway**. An endpoint cannot use both.
+- **Client CIDR:** /22 to /12, must not overlap the VPC, and cannot be changed later.
+- **Authentication:** mutual certificates, Active Directory through Directory Service, or SAML federation. Mutual certificates can be combined with either of the others.
+- **Access:** the endpoint route table says where traffic can go, and **authorization rules** (none by default) say who may reach each network.
+- **Clients act like resources in the VPC:** internet access needs a `0.0.0.0/0` route and a NAT gateway or internet gateway path; another VPC needs peering or a transit gateway, plus routes.
+- **Full tunnel is the default:** all client traffic goes through the VPN. **Split tunnel** pushes only the endpoint's routes, so internet and local traffic go direct.
+- **Cost:** per associated subnet per hour, plus per active connection per hour.
+
+> [!tip] Exam Tip
+>
+> | Requirement | Answer |
+> | --- | --- |
+> | Remote employees need private access to VPC resources from their laptops | Client VPN |
+> | Connect an office network, not individual users | Site-to-Site VPN |
+> | Client VPN users should browse the internet directly, not through AWS | Enable split tunnel |
+> | Client VPN users need access to many VPCs | Associate the endpoint with a transit gateway |
+> | Highly available Client VPN endpoint | Associate subnets in 2 or more AZs |
+> | Users sign in with corporate identities and MFA | Active Directory or SAML federated authentication |
+
 ## EC2
 
 See [EC2](../services/ec2.md) for full details.
@@ -3567,6 +3591,7 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 | [Macie](../services/macie.md)                           | Regional (enable in each Region; findings and settings are per Region)                                                             |
 | [Inspector](../services/inspector.md)                   | Regional (activate scan types and designate the delegated administrator in each Region)                                            |
 | [Site-to-Site VPN](../services/site-to-site-vpn.md) VGW | Regional; each VPN connection has 2 tunnel endpoints in different AZs (your customer gateway is the usual single point of failure) |
+| [Client VPN](../services/client-vpn.md) endpoint        | Regional; one Client VPN ENI per associated subnet, at most one subnet per AZ (associate 2 or more AZs for HA)                     |
 | [SSM Parameter Store](../services/ssm.md) parameter     | Regional (multi-AZ within Region; no cross-Region replication)                                                                     |
 | [CloudTrail](../services/cloudtrail.md) trail           | Regional (all-regions trail spans every region; global service events → `us-east-1`)                                               |
 | [DMS](../services/dms.md)                               | Regional; DMS Standard replication instances are placed in VPC subnets, while DMS Serverless hides instance management             |

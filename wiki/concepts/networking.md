@@ -3,7 +3,7 @@ title: Networking Concepts
 type: concept
 tags: [networking, eni, elastic-network-interface, osi, firewall, layer-7-firewall, waf, ephemeral-ports, ip-addresses, routing, hybrid-networking, vpn, ipsec, bgp]
 certs: [aws-saa]
-updated: 2026-11-26
+updated: 2026-11-28
 ---
 
 # Networking Concepts
@@ -112,7 +112,7 @@ Connecting an on-premises network to a VPC raises three separate questions, and 
 
 1. **How is the traffic protected on the way?** An [IPsec](ipsec-vpn.md) tunnel encrypts it across the public internet. IKE Phase 1 authenticates the two peers and agrees on a key; Phase 2 builds the security associations that carry the data.
 2. **How does each side learn the other's networks?** Either you type the routes in (static routing), or the two sides exchange them with [BGP](bgp.md) (dynamic routing). BGP also notices when a path fails and withdraws its routes.
-3. **Which AWS product terminates the connection?** [AWS Site-to-Site VPN](../services/site-to-site-vpn.md) builds two IPsec tunnels from a virtual private gateway or transit gateway to your customer gateway device. AWS Direct Connect is a private physical link instead of the internet. A Site-to-Site VPN can back it up or encrypt traffic over it.
+3. **Which AWS product terminates the connection?** [AWS Site-to-Site VPN](../services/site-to-site-vpn.md) builds two IPsec tunnels from a virtual private gateway or transit gateway to your customer gateway device. AWS Direct Connect is a private physical link instead of the internet. A Site-to-Site VPN can back it up or encrypt traffic over it. For individual users rather than whole networks, [AWS Client VPN](../services/client-vpn.md) terminates OpenVPN (TLS) sessions from each device on an endpoint associated with VPC subnets or a transit gateway.
 
 The VPC side still follows the [routing hierarchy](#routing-hierarchy) above. Routes for the on-premises networks must reach the subnet route tables, by static entries or by route propagation, and security groups and NACLs must still allow the traffic.
 

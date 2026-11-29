@@ -18,7 +18,7 @@ Three things decide whether it works well:
 2. **Routing.** Routes are either typed in (static) or exchanged with [BGP](../concepts/bgp.md) (dynamic).
 3. **Limits of the internet.** Bandwidth is capped per tunnel, and latency varies.
 
-For how these pieces fit with the rest of AWS networking, see [Hybrid Connectivity](../concepts/networking.md#hybrid-connectivity-vpn-and-bgp).
+For how these pieces fit with the rest of AWS networking, see [Hybrid Connectivity](../concepts/networking.md#hybrid-connectivity-vpn-and-bgp). To connect individual laptops rather than a whole network, use [AWS Client VPN](client-vpn.md) instead; its page compares the two.
 
 > [!note] VPN over Direct Connect
 > "Over the public internet" is the default. You can also run Site-to-Site VPN over a Direct Connect connection, to encrypt traffic on that private link. See [VPN and Direct Connect](#vpn-and-direct-connect).
