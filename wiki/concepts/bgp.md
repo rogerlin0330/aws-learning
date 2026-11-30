@@ -8,7 +8,7 @@ updated: 2026-11-26
 
 # Border Gateway Protocol (BGP)
 
-**BGP** is a routing protocol. It decides how data gets from network A, through networks B and C, to network D. It is how the internet's core networks share routes with each other. In AWS, it is how routes are exchanged over [Site-to-Site VPN](../services/site-to-site-vpn.md) with dynamic routing and over AWS Direct Connect.
+**BGP** is a routing protocol. It decides how data gets from network A, through networks B and C, to network D. It is how the internet's core networks share routes with each other. In AWS, it is how routes are exchanged over [Site-to-Site VPN](../services/site-to-site-vpn.md) with dynamic routing and over [AWS Direct Connect](../services/direct-connect.md) virtual interfaces.
 
 BGP is a large topic. For AWS you need the model on this page: who talks to whom, what they exchange, how a path is chosen, and how to influence that choice. For where BGP fits beside IPsec, see [Hybrid Connectivity](networking.md#hybrid-connectivity-vpn-and-bgp).
 

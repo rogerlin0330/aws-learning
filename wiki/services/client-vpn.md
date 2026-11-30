@@ -76,7 +76,7 @@ An endpoint uses **one association type or the other**, never both. AWS's docume
 | Authorization                  | Network-based and security-group-based rules                | Network-based only; security groups are not supported                           |
 | Route propagation              | Associated VPC CIDR added automatically                     | Routes added by hand; no automatic propagation                                  |
 
-Source: [AWS: Client VPN with Transit Gateway](https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-tgw.html). A transit gateway association is the better fit when clients need many VPCs; a VPC association with peering grows awkward as the number of VPCs rises.
+Source: [AWS: Client VPN with Transit Gateway](https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-tgw.html). A [transit gateway](transit-gateway.md) association is the better fit when clients need many VPCs; a VPC association with peering grows awkward as the number of VPCs rises.
 
 ## Authentication and Authorization
 

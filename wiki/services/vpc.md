@@ -3,7 +3,7 @@ title: VPC — Virtual Private Cloud
 type: service
 tags: [vpc, networking, subnets, route-tables, internet-gateway, nacl, security-groups, nat-gateway, private-link, dns]
 certs: [aws-saa]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # VPC — Virtual Private Cloud
@@ -334,6 +334,14 @@ The packet translation steps are the same for both zonal and regional:
 ## Client VPN
 
 [AWS Client VPN](client-vpn.md) connects individual devices, rather than whole networks, to a VPC. It is managed OpenVPN: the endpoint is associated with subnets in one VPC (one per AZ, each getting a Client VPN ENI) or with a transit gateway. Connected clients behave like resources in the VPC, so reaching the internet or a peered VPC needs the same NAT gateway, internet gateway, peering, routes, and security groups that any VPC resource would. Authorization rules decide which networks each user may reach, and by default all client traffic goes through the tunnel unless split tunnel is enabled.
+
+## Direct Connect
+
+[AWS Direct Connect](direct-connect.md) is a private physical link to AWS through a Direct Connect location, instead of the internet. A **private virtual interface** reaches a VPC through its virtual private gateway, or many VPCs across Regions and accounts through a **Direct Connect gateway**. A **public virtual interface** reaches AWS public services but not the internet, and a **transit virtual interface** reaches transit gateways. Subnet route tables still need routes to the on-premises prefixes, usually by route propagation. A Direct Connect connection is neither encrypted nor resilient by default; the dedicated page covers the resilience designs, MACsec, and VPNs over Direct Connect.
+
+## Transit Gateway
+
+[AWS Transit Gateway](transit-gateway.md) is a Regional hub that routes between VPCs, VPNs, Direct Connect gateways, and peered transit gateways. Unlike [VPC peering](vpc-peering.md), it is transitive, so each VPC attaches once instead of peering with every other VPC. A VPC attachment uses one subnet per AZ, and the VPC's subnet route tables need routes that target the transit gateway; the transit gateway's own route tables decide which attachments can reach each other.
 
 ## AWS PrivateLink
 

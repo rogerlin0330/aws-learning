@@ -419,9 +419,14 @@ tags:
   - bgp
   - virtual-private-gateway
   - customer-gateway
+  - direct-connect
+  - virtual-interface
+  - direct-connect-gateway
+  - macsec
+  - transit-gateway
 certs:
   - aws-saa
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -1228,6 +1233,59 @@ See [AWS Client VPN](../services/client-vpn.md) for the architecture and split-t
 > | Client VPN users need access to many VPCs | Associate the endpoint with a transit gateway |
 > | Highly available Client VPN endpoint | Associate subnets in 2 or more AZs |
 > | Users sign in with corporate identities and MFA | Active Directory or SAML federated authentication |
+
+### Direct Connect
+
+See [AWS Direct Connect](../services/direct-connect.md) for the architecture, the four resilience diagrams, and both VPN-over-Direct-Connect diagrams.
+
+- **What it is:** a **physical** private connection from your network to AWS through a **Direct Connect location**, a third-party data center where AWS has routers. A **dedicated connection** is a **port** of 1, 10, 100, or 400 Gbps ordered from AWS. A **hosted connection** (50 Mbps to 25 Gbps) comes through a partner and carries 1 VIF.
+- **Physical pieces:** AWS DX router and port, a **cross connect** cable to your or a partner's router (authorized by the **LOA-CFA**), and an extension to your premises. Provisioning takes **weeks to months**.
+- **Virtual interfaces:** each is a VLAN with its own BGP session. **Private VIF** reaches VPCs (VGW, or a Direct Connect gateway). **Public VIF** reaches AWS public services in **all Regions**, but **not the internet**. **Transit VIF** reaches transit gateways through a Direct Connect gateway.
+- **Direct Connect gateway:** **global**; 1 private VIF reaches VGWs in many Regions and accounts, 1 transit VIF reaches transit gateways in many Regions. It does **not** route VPC to VPC.
+- **Performance:** low and consistent latency and the highest hybrid bandwidth, because traffic does not cross the internet.
+- **Not encrypted by default.** **MACsec** encrypts one hop (dedicated 10/100/400 Gbps). An **IPsec VPN** over Direct Connect encrypts from your router to the AWS VPN endpoint: over a **public VIF** (VGW or TGW, public IPs), or as **Private IP VPN** over a **transit VIF** (transit gateway only, private IPs).
+- **Not resilient by default.** One connection has single points of failure at the location, routers, cross connect, extension, and premises. AWS Resiliency Toolkit: **Development and test** (2 devices, 1 location), **High resiliency** (2 locations, 99.9% SLA), **Maximum resiliency** (2 connections on separate devices in each of 2 locations, 99.99% SLA). A **LAG** adds bandwidth on one device; it is not location resilience.
+- **Cost:** port hours plus data transfer **out**; data transfer in is free.
+
+> [!tip] Exam Tip
+>
+> | Requirement | Answer |
+> | --- | --- |
+> | Consistent low latency, high bandwidth, private link not over the internet | Direct Connect |
+> | Connectivity needed this week, Direct Connect takes months | Site-to-Site VPN now, Direct Connect later |
+> | Low-cost backup for Direct Connect | Site-to-Site VPN over the internet |
+> | Encrypt Direct Connect traffic end to end with standard routers | IPsec VPN over Direct Connect |
+> | Encrypt Direct Connect at line rate on a 10/100 Gbps dedicated connection | MACsec |
+> | VPN over Direct Connect with no public IP addresses | Private IP VPN: transit VIF, Direct Connect gateway, transit gateway |
+> | Reach S3 or other AWS public endpoints over Direct Connect | Public VIF |
+> | One Direct Connect link to VPCs in several Regions | Direct Connect gateway |
+> | Highest Direct Connect availability (99.99%) | 2 locations, 2 connections on separate devices in each |
+> | Less than 1 Gbps, no equipment at a Direct Connect location | Hosted connection through a partner |
+
+### Transit Gateway
+
+See [AWS Transit Gateway](../services/transit-gateway.md) for the full-mesh and hub diagrams, route tables, and the comparison with VPC peering.
+
+- **What it is:** a **Regional**, highly available network hub that supports **transitive routing**. It replaces a full mesh of VPC peering and per-VPC VPNs.
+- **Attachments:** VPC, Site-to-Site VPN, Direct Connect gateway (transit VIF), peering, Connect (SD-WAN), Client VPN, and network function.
+- **VPC attachment:** one subnet **per AZ**; AZs without one cannot reach the transit gateway. Add routes in the VPC route tables that target it. Overlapping VPC CIDRs are not supported.
+- **Route tables:** the default table gives full connectivity. Use several tables with **association** (1 per attachment) and **propagation** (to 1 or more tables) to isolate networks; **blackhole** routes drop traffic.
+- **Peering:** same or different Region, same or different account, **static routes only**. Inter-Region traffic stays on the AWS network and is encrypted.
+- **Sharing:** with other accounts through **AWS RAM**.
+- **Hybrid:** VPN **ECMP** (BGP), Large Bandwidth Tunnels, and Accelerated VPN need a transit gateway, as does **Private IP VPN** over Direct Connect.
+- **Cost:** per attachment-hour plus per GB processed. VPC peering has no hourly or processing charge.
+
+> [!tip] Exam Tip
+>
+> | Requirement | Answer |
+> | --- | --- |
+> | Connect dozens of VPCs and on-premises networks with the least management | Transit Gateway |
+> | VPC A must reach VPC C through VPC B | Transit Gateway (peering is not transitive) |
+> | Share one VPN or Direct Connect with many VPCs | Transit Gateway |
+> | Keep dev and prod VPCs apart on the same hub | Separate transit gateway route tables |
+> | Connect networks in two Regions through their hubs | Transit gateway peering, with static routes |
+> | Let other accounts attach their VPCs | Share the transit gateway with AWS RAM |
+> | Lowest cost for heavy traffic between just two VPCs | VPC peering |
 
 ## EC2
 
@@ -3592,6 +3650,9 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 | [Inspector](../services/inspector.md)                   | Regional (activate scan types and designate the delegated administrator in each Region)                                            |
 | [Site-to-Site VPN](../services/site-to-site-vpn.md) VGW | Regional; each VPN connection has 2 tunnel endpoints in different AZs (your customer gateway is the usual single point of failure) |
 | [Client VPN](../services/client-vpn.md) endpoint        | Regional; one Client VPN ENI per associated subnet, at most one subnet per AZ (associate 2 or more AZs for HA)                     |
+| [Direct Connect](../services/direct-connect.md) link    | A physical port in one Direct Connect location; no resilience unless you add connections on separate devices and locations         |
+| Direct Connect gateway                                  | Global (associates with VGWs and transit gateways in any Region except China)                                                      |
+| [Transit gateway](../services/transit-gateway.md)       | Regional and highly available; VPC attachments need a subnet in each AZ used                                                       |
 | [SSM Parameter Store](../services/ssm.md) parameter     | Regional (multi-AZ within Region; no cross-Region replication)                                                                     |
 | [CloudTrail](../services/cloudtrail.md) trail           | Regional (all-regions trail spans every region; global service events → `us-east-1`)                                               |
 | [DMS](../services/dms.md)                               | Regional; DMS Standard replication instances are placed in VPC subnets, while DMS Serverless hides instance management             |

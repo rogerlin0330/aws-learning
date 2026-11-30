@@ -10,7 +10,7 @@ updated: 2026-11-26
 
 AWS Site-to-Site VPN (S2S VPN) is a **logical connection between a [VPC](vpc.md) and a network outside AWS**, such as an office, a data center, or another cloud. The traffic is encrypted with [IPsec](../concepts/ipsec-vpn.md) because it normally travels over the **public internet**. Resources on both sides then talk to each other using **private IP addresses**.
 
-It is the quickest way to connect an outside network to AWS. Everything is software configuration, so you can have a connection working in **under an hour**, compared with the weeks or months a physical AWS Direct Connect link can take.
+It is the quickest way to connect an outside network to AWS. Everything is software configuration, so you can have a connection working in **under an hour**, compared with the weeks or months a physical [AWS Direct Connect](direct-connect.md) link can take.
 
 Three things decide whether it works well:
 
@@ -29,7 +29,7 @@ For how these pieces fit with the rest of AWS networking, see [Hybrid Connectivi
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **VPC**                             | The AWS network you want private connectivity to                                                                                                             |
 | **Virtual private gateway (VGW)**   | The VPN endpoint on the AWS side. You create it and attach it to **one** VPC. It is a gateway object that route tables can target, like an internet gateway. |
-| **Transit gateway / Cloud WAN**     | Alternative AWS-side endpoints. A transit gateway is a regional hub that many VPCs and VPNs attach to.                                                       |
+| **Transit gateway / Cloud WAN**     | Alternative AWS-side endpoints. A [transit gateway](transit-gateway.md) is a regional hub that many VPCs and VPNs attach to.                                 |
 | **Customer gateway device**         | The router or firewall on your side, physical or virtual                                                                                                     |
 | **Customer gateway (CGW) resource** | The AWS object that describes that device: its public IP address, and its ASN if you use BGP                                                                 |
 | **VPN connection**                  | The configuration that links **one** AWS-side gateway to **one** customer gateway. Creating it creates **two VPN tunnels**.                                  |
@@ -171,7 +171,7 @@ Sources: [AWS: quotas](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.
 
 ## VPN and Direct Connect
 
-AWS Direct Connect is a dedicated physical link to AWS. It is faster and more consistent than a VPN, but it can take weeks or months to provision. The two are often used together:
+[AWS Direct Connect](direct-connect.md) is a dedicated physical link to AWS. It is faster and more consistent than a VPN, but it can take weeks or months to provision. The two are often used together (the Direct Connect page has [diagrams of both VPN options](direct-connect.md#encryption-macsec-and-vpns-over-direct-connect)):
 
 - **VPN first, Direct Connect later.** Set up a VPN to get connected in hours, order Direct Connect, then replace the VPN or keep both.
 - **VPN as the backup.** Instead of a second physical link, use a VPN as the secondary path. With BGP on both, a VPC route table prefers the Direct Connect route for the same prefix and falls back to the VPN when Direct Connect withdraws it ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)).

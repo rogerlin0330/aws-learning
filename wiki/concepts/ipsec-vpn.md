@@ -111,7 +111,7 @@ AWS Site-to-Site VPN is **route-based**. AWS says you are "limited to one unique
 
 - **[AWS Site-to-Site VPN](../services/site-to-site-vpn.md)** builds two IPsec tunnels between a [VPC](../services/vpc.md) (through a virtual private gateway) or a transit gateway and your customer gateway device. AWS supports IKEv1 (main mode only) and IKEv2, AES-128 or AES-256, SHA-1 or SHA-2 (256), and DH groups 2 and 14 to 24 for Phase 1, plus group 5 for Phase 2 ([AWS: customer gateway device requirements](https://docs.aws.amazon.com/vpn/latest/s2svpn/CGRequirements.html), checked 2026-11-26).
 - Routes across the tunnels can be static or learned with [BGP](bgp.md).
-- **Private IP VPN** runs IPsec over AWS Direct Connect, so traffic on a private link is also encrypted ([AWS: Private IP VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html)).
+- **Private IP VPN** runs IPsec over [AWS Direct Connect](../services/direct-connect.md#private-ip-vpn-over-a-transit-vif), so traffic on a private link is also encrypted ([AWS: Private IP VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html)).
 
 > [!tip] Exam Tip
 >

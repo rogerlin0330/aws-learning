@@ -31,7 +31,7 @@ Suppose A is `10.16.0.0/16`, B is `10.17.0.0/16`, and C is `10.18.0.0/16`. With 
 
 The diagram's purple peering symbols represent `pcx-...` route targets, not deployed gateways. Its small `172.16.x.x` route labels do not match these VPC CIDRs; use the concrete destinations in the route table below.
 
-For all three VPCs to communicate directly, add A–C peering and its routes and rules. A full mesh of **n VPCs needs n(n − 1)/2 connections**: three VPCs need three, while ten need 45. Create only the relationships required by the architecture. For a routed hub connecting many networks, consider [AWS Transit Gateway](https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html), with its own attachments and route tables.
+For all three VPCs to communicate directly, add A–C peering and its routes and rules. A full mesh of **n VPCs needs n(n − 1)/2 connections**: three VPCs need three, while ten need 45. Create only the relationships required by the architecture. For a routed hub connecting many networks, consider [AWS Transit Gateway](transit-gateway.md), with its own attachments and route tables; its page compares the two.
 
 > [!warning] Gotcha
 > Peering also cannot make a peer's internet gateway, NAT device, VPN, Direct Connect connection, or [gateway endpoint](vpc-gateway-endpoints.md) available as a transit exit. A VPC peered to a shared-services VPC does not automatically inherit that VPC's internet or on-premises connectivity. See [AWS peering limitations](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html).
