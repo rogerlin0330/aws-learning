@@ -1,9 +1,9 @@
 ---
 title: Storage Fundamentals
 type: concept
-tags: [storage, block-storage, file-storage, object-storage, ebs, instance-store, s3, efs, fsx, iops, throughput, ephemeral, persistent, direct-attached, network-attached]
+tags: [storage, block-storage, file-storage, object-storage, ebs, instance-store, s3, efs, fsx, iops, throughput, ephemeral, persistent, direct-attached, network-attached, storage-gateway, hybrid-storage]
 certs: [aws-saa]
-updated: 2026-11-04
+updated: 2026-11-30
 ---
 
 # Storage Fundamentals
@@ -32,10 +32,10 @@ Storage created independently and accessed over a network fabric.
 
 ### Ephemeral vs Persistent
 
-| Type | Lifetime | AWS example |
-| --- | --- | --- |
-| **Ephemeral** | Tied to the device/instance — lost when the host or instance goes away | Instance store (local to EC2 host) |
-| **Persistent** | Independent of any compute; outlives the instance it's attached to | EBS network volumes |
+| Type           | Lifetime                                                               | AWS example                        |
+| -------------- | ---------------------------------------------------------------------- | ---------------------------------- |
+| **Ephemeral**  | Tied to the device/instance — lost when the host or instance goes away | Instance store (local to EC2 host) |
+| **Persistent** | Independent of any compute; outlives the instance it's attached to     | EBS network volumes                |
 
 > [!tip] Exam Tip
 > Distinguish ephemeral from persistent before picking a storage type. Instance store is fast and free but ephemeral. EBS costs money even when the instance is stopped — but survives stop/start and host failure.
@@ -71,12 +71,12 @@ For analytics, object storage holds the records while a **[Glue Data Catalog](..
 
 ### Quick Decision Guide
 
-| Need | Best category | AWS service |
-| --- | --- | --- |
-| Boot volume for an OS | Block | EBS |
-| High-performance disk inside an OS | Block | EBS / instance store |
-| Shared file system across multiple servers | File | [EFS](../services/efs.md) (Linux), FSx (Windows/Lustre) |
-| Whole-object HTTP access, data lake, web-scale | Object | S3 |
+| Need                                           | Best category | AWS service                                             |
+| ---------------------------------------------- | ------------- | ------------------------------------------------------- |
+| Boot volume for an OS                          | Block         | EBS                                                     |
+| High-performance disk inside an OS             | Block         | EBS / instance store                                    |
+| Shared file system across multiple servers     | File          | [EFS](../services/efs.md) (Linux), FSx (Windows/Lustre) |
+| Whole-object HTTP access, data lake, web-scale | Object        | S3                                                      |
 
 > [!tip] Exam Tip
 > The **access verb** picks the category. *Mount / drive letter / volume / format* → Block. *Shared file share between EC2 instances* → File (EFS/FSx). *Whole-object API / data lake / static assets / service output* → Object (S3). When S3, EBS, and EFS/FSx appear as options, find the verb.
@@ -90,11 +90,11 @@ Three metrics define storage performance — they are interconnected, not indepe
 
 ### The Three Metrics
 
-| Metric | What it measures | Unit |
-| --- | --- | --- |
-| **Block size (IO size)** | Size of each read/write chunk | KB or MB |
-| **IOPS** | Input/Output Operations per second | count/s |
-| **Throughput** | Total data transferred per second | MB/s |
+| Metric                   | What it measures                   | Unit     |
+| ------------------------ | ---------------------------------- | -------- |
+| **Block size (IO size)** | Size of each read/write chunk      | KB or MB |
+| **IOPS**                 | Input/Output Operations per second | count/s  |
+| **Throughput**           | Total data transferred per second  | MB/s     |
 
 ### Core Relationship
 
@@ -129,6 +129,35 @@ Any one link can be the bottleneck:
 > [!tip] Exam Tip
 > EBS-heavy workloads have **two** independent ceilings: the volume's provisioned IOPS/throughput, and the instance's storage network bandwidth. Both must be sized for the workload — either can be the bottleneck.
 
+## Hybrid Storage: AWS Storage Gateway
+
+**AWS Storage Gateway** lets on-premises servers use AWS storage through the protocols they already speak. You run a gateway close to the servers. It presents an NFS or SMB file share, iSCSI block volumes, or an iSCSI virtual tape library (VTL), keeps recently used data (or, for stored volumes, the whole dataset) on local disks, and stores the data in AWS. The servers see ordinary local storage, and the gateway turns their reads and writes into calls to AWS storage services.
+
+The gateway runs as a virtual machine on VMware ESXi, Microsoft Hyper-V, or Linux KVM, or as an EC2 instance. AWS stopped selling the Storage Gateway Hardware Appliance on 2025-05-12; existing appliances are supported until May 2028 ([AWS: Storage Gateway Hardware Appliance](https://docs.aws.amazon.com/storagegateway/latest/tgw/hardware-appliance.html), checked 2026-11-30).
+
+Each gateway type maps onto one of the [storage categories](#the-three-storage-categories) above:
+
+| Gateway type                | What on-premises servers see                               | Where the data lives in AWS                                                                                                                                                                                   |
+| --------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S3 File Gateway             | NFS or SMB file shares                                     | Objects in your own [S3](../services/s3.md) bucket, one object per file, readable with the S3 API                                                                                                             |
+| FSx File Gateway            | SMB file shares                                            | An Amazon FSx for Windows File Server file system. Closed to new customers since 2024-10-28 ([AWS: What is FSx File Gateway](https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html)) |
+| Volume Gateway, cached mode | iSCSI block volumes                                        | Primary data in S3 storage that AWS manages, which the S3 API and console cannot read; frequently used data cached on-premises. Point-in-time snapshots are EBS snapshots.                                    |
+| Volume Gateway, stored mode | iSCSI block volumes                                        | The full dataset stays on-premises; point-in-time snapshots are copied asynchronously to AWS as EBS snapshots                                                                                                 |
+| Tape Gateway                | An iSCSI virtual tape library for existing backup software | Virtual tapes in S3 storage that AWS manages, moved to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive when the backup software ejects them                                                          |
+
+Sources for the Volume and Tape Gateway rows: [AWS: How Volume Gateway works](https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html) and the [Storage Gateway FAQs](https://aws.amazon.com/storagegateway/faqs/), checked 2026-11-30.
+
+> [!warning] Gotcha
+> Volume Gateway does not create or write to [EBS](../services/ebs.md) volumes. Its data lives in AWS-managed S3 storage; only its snapshots are EBS snapshots, which you can restore as EBS volumes for EC2 or as new gateway volumes.
+
+Storage Gateway is an application-layer service, not part of the network path. Its traffic reaches AWS over the internet by default, or privately through VPC interface endpoints reached over a VPN or Direct Connect. [Gateways vs Endpoints](networking.md#gateways-vs-endpoints) explains how the gateway and those endpoints fit together, and how Storage Gateway differs from network gateways such as an internet gateway.
+
+> [!tip] Exam Tip
+>
+> - **On-premises NFS or SMB shares backed by S3**, with files usable as S3 objects, means **S3 File Gateway**.
+> - **Replace physical tape backups without changing the backup software** means **Tape Gateway**.
+> - **iSCSI volumes backed by AWS**: cached mode keeps the primary data in AWS with a local cache, and stored mode keeps the full dataset on-premises and backs it up to AWS.
+
 ## Key Takeaways
 
 - **Direct-attached** = fast but fragile (ephemeral); **network-attached** = resilient but adds a network hop.
@@ -142,3 +171,6 @@ Any one link can be the bottleneck:
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/general_storage_concepts.md`
 - [EC2 Storage Options](../services/ec2.md#storage-options)
 - [S3 — Object vs File vs Block](../services/s3.md#object-vs-file-vs-block-storage)
+- Source: [`aws_gateways_vs_endpoints.md`](../../raw/aws-cert-study-notes/aws-solution-architect/aws_gateways_vs_endpoints.md) (Storage Gateway definition)
+- [Gateways vs Endpoints](networking.md#gateways-vs-endpoints)
+- AWS: [Storage Gateway Hardware Appliance](https://docs.aws.amazon.com/storagegateway/latest/tgw/hardware-appliance.html), [What is FSx File Gateway](https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html), [How Volume Gateway works](https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html), [Storage Gateway FAQs](https://aws.amazon.com/storagegateway/faqs/) — checked 2026-11-30

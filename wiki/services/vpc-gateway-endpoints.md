@@ -3,7 +3,7 @@ title: VPC Gateway Endpoints
 type: service
 tags: [vpc, gateway-endpoints, networking, s3, dynamodb, prefix-lists, endpoint-policies, private-access]
 certs: [aws-saa]
-updated: 2026-11-05
+updated: 2026-11-30
 ---
 
 # VPC Gateway Endpoints
@@ -40,11 +40,11 @@ A [prefix list](https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-
 
 An illustrative route table is:
 
-| Destination | Target | Purpose |
-| --- | --- | --- |
-| `10.16.0.0/16` | `local` | Within-VPC traffic |
-| `pl-<regional-s3-prefix-list>` | `vpce-<s3-endpoint>` | Regional S3 traffic |
-| `0.0.0.0/0` | `nat-<optional-nat-gateway>` | Other IPv4 destinations, only if general egress is intended |
+| Destination                    | Target                       | Purpose                                                     |
+| ------------------------------ | ---------------------------- | ----------------------------------------------------------- |
+| `10.16.0.0/16`                 | `local`                      | Within-VPC traffic                                          |
+| `pl-<regional-s3-prefix-list>` | `vpce-<s3-endpoint>`         | Regional S3 traffic                                         |
+| `0.0.0.0/0`                    | `nat-<optional-nat-gateway>` | Other IPv4 destinations, only if general egress is intended |
 
 The service route is more specific than the default route, so matching S3 traffic bypasses NAT. A matching explicit service CIDR route can take precedence over the prefix-list route; check all matching routes when troubleshooting. AWS manages endpoint-route insertion/removal through route-table associations. ([AWS routing rules](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html))
 
@@ -54,18 +54,18 @@ Unlike a [PrivateLink interface endpoint](vpc-interface-endpoints.md), a gateway
 
 The endpoint belongs to one VPC, serves its Region, and is highly available across the VPC's AZs by design. There is no per-AZ gateway endpoint placement to manage. This is [regional availability](../concepts/resource-scope.md), not cross-Region disaster recovery.
 
-| Requirement | Gateway endpoint fit |
-| --- | --- |
-| Private VPC workloads need same-Region S3 or DynamoDB | Yes; use the relevant service endpoint and route tables |
-| Reach a bucket or table in another Region through this endpoint | No; the endpoint does not provide that route |
-| Reuse the endpoint from another VPC or on-premises network | No; peering, Transit Gateway, VPN, and Direct Connect do not extend its use |
-| Private access to other supported services | Consider an interface endpoint using [AWS PrivateLink](vpc.md#aws-privatelink) |
-| Need S3/DynamoDB access from hybrid or connected networks | Consider an interface endpoint and its DNS/connectivity design |
+| Requirement                                                     | Gateway endpoint fit                                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Private VPC workloads need same-Region S3 or DynamoDB           | Yes; use the relevant service endpoint and route tables                        |
+| Reach a bucket or table in another Region through this endpoint | No; the endpoint does not provide that route                                   |
+| Reuse the endpoint from another VPC or on-premises network      | No; peering, Transit Gateway, VPN, and Direct Connect do not extend its use    |
+| Private access to other supported services                      | Consider an interface endpoint using [AWS PrivateLink](vpc.md#aws-privatelink) |
+| Need S3/DynamoDB access from hybrid or connected networks       | Consider an interface endpoint and its DNS/connectivity design                 |
 
 S3 and DynamoDB support both gateway and interface endpoints; they are not exclusively gateway-accessible services. Gateway endpoints have no additional endpoint charge; normal service charges still apply. ([AWS S3 endpoint considerations](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html), [AWS DynamoDB endpoint considerations](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html))
 
 > [!warning] Gotcha
-> Gateway endpoints **do not use AWS PrivateLink**. Gateway and interface endpoints are two service-access mechanisms; other VPC endpoint types also exist. ([AWS PrivateLink overview](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html))
+> Gateway endpoints **do not use AWS PrivateLink**. Gateway and interface endpoints are two service-access mechanisms; other VPC endpoint types also exist (see [Gateways vs Endpoints](../concepts/networking.md#vpc-endpoint-types)). Despite its name, a gateway endpoint is an endpoint scoped to one service, not a gateway between networks. ([AWS PrivateLink overview](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html))
 
 For the full side-by-side comparison of routing, DNS, ENIs, security groups, availability, hybrid access, and cost, see [Gateway Endpoint vs Interface Endpoint](vpc-interface-endpoints.md#gateway-endpoint-vs-interface-endpoint). The [SNS private hosted zone walkthrough](vpc-interface-endpoints.md#sns-walkthrough-keep-the-hostname-change-the-dns-answer) shows how DNS selects the interface path instead of a service-prefix-list route.
 
@@ -73,11 +73,11 @@ For the full side-by-side comparison of routing, DNS, ENIs, security groups, ava
 
 These controls answer different questions. Review [resource versus identity policies](../concepts/resource-vs-identity-policies.md) for the underlying authorization model.
 
-| Control | Question it answers | Example |
-| --- | --- | --- |
-| Endpoint policy | What may callers access **through this endpoint**? | Only read an approved software bucket |
-| S3 bucket policy | Under what conditions may requests access **this bucket**? | Deny data access unless the approved endpoint was used |
-| IAM identity policy | What may this workload's identity do? | Permit its EC2 role to list the bucket and read objects |
+| Control             | Question it answers                                        | Example                                                 |
+| ------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| Endpoint policy     | What may callers access **through this endpoint**?         | Only read an approved software bucket                   |
+| S3 bucket policy    | Under what conditions may requests access **this bucket**? | Deny data access unless the approved endpoint was used  |
+| IAM identity policy | What may this workload's identity do?                      | Permit its EC2 role to list the bucket and read objects |
 
 An endpoint policy is an additional restriction, not a replacement for IAM or bucket authorization. The default endpoint policy permits full use of the endpoint; it does not make resources public or grant otherwise missing permissions. A custom policy can restrict resources/actions. Gateway endpoint policies use `Principal: "*"`; filter an intended identity with `aws:PrincipalArn` where needed. ([AWS endpoint policy rules](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html))
 

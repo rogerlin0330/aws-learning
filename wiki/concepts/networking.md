@@ -1,14 +1,14 @@
 ---
 title: Networking Concepts
 type: concept
-tags: [networking, eni, elastic-network-interface, osi, firewall, layer-7-firewall, waf, ephemeral-ports, ip-addresses, routing, hybrid-networking, vpn, ipsec, bgp]
+tags: [networking, eni, elastic-network-interface, osi, firewall, layer-7-firewall, waf, ephemeral-ports, ip-addresses, routing, hybrid-networking, vpn, ipsec, bgp, vpc-endpoints, gateways, privatelink, storage-gateway]
 certs: [aws-saa]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Networking Concepts
 
-Cross-cutting networking ideas that span multiple AWS services. The foundational service is [VPC](../services/vpc.md); [EC2](../services/ec2.md) instances (and other resources) run inside it. For name resolution see [DNS](dns.md); for encrypted transport see [TLS/HTTPS](tls-https.md); for connecting on-premises networks see [Hybrid Connectivity](#hybrid-connectivity-vpn-and-bgp).
+Cross-cutting networking ideas that span multiple AWS services. The foundational service is [VPC](../services/vpc.md); [EC2](../services/ec2.md) instances (and other resources) run inside it. For name resolution see [DNS](dns.md); for encrypted transport see [TLS/HTTPS](tls-https.md); for connecting on-premises networks see [Hybrid Connectivity](#hybrid-connectivity-vpn-and-bgp); for what separates AWS gateways from VPC endpoints see [Gateways vs Endpoints](#gateways-vs-endpoints).
 
 ## Elastic Network Interfaces (ENIs)
 
@@ -137,6 +137,60 @@ For an interface endpoint, DNS supplies an endpoint ENI address and the ordinary
 
 A prefix list is a reusable set of CIDRs: the route destination references the list, while the route target identifies the next hop. Routes determine reachability; [IAM and resource policies](resource-vs-identity-policies.md) independently determine authorization. A gateway endpoint policy constrains requests using that path; a bucket policy can enforce the required path. Neither creating the endpoint nor restricting its policy removes other egress routes.
 
+## Gateways vs Endpoints
+
+AWS uses the words "gateway" and "endpoint" loosely, so a resource's name is a weak guide to what it does. A more reliable test is what the resource is scoped to:
+
+- An **endpoint** is scoped to a **service**. A VPC endpoint gives resources in one VPC a private way to reach one specific service, such as S3, SNS, a partner's application, or a database shared from another account, without an internet gateway, NAT device, VPN, or Direct Connect.
+- A **gateway** is scoped to a **network or system**. It is either a door or hub that routes traffic between networks (the internet, other VPCs, on-premises) for any destination its routes cover, or an application-layer service that accepts one kind of request and makes AWS calls on the client's behalf.
+
+### VPC endpoint types
+
+Study material, including the SAA course, usually presents two endpoint types. AWS currently documents five ([AWS PrivateLink concepts](https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html), checked 2026-11-30):
+
+| Endpoint type                                                                              | How traffic reaches it                                                | What it reaches                                                                                                                    | Uses PrivateLink |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| [Gateway endpoint](../services/vpc-gateway-endpoints.md)                                   | A route table entry whose destination is the service's prefix list    | Amazon S3 and DynamoDB in the same Region                                                                                          | No               |
+| [Interface endpoint](../services/vpc-interface-endpoints.md)                               | ENIs in chosen subnets, found through DNS                             | Supported AWS services, partner services, and endpoint services that other VPCs or accounts publish behind a Network Load Balancer | Yes              |
+| [Gateway Load Balancer endpoint](../services/elb.md#gateway-load-balancer-gwlb--deep-dive) | A route table entry that uses it as the next hop, for any destination | A fleet of security appliances behind a Gateway Load Balancer                                                                      | Yes              |
+| Resource endpoint                                                                          | ENIs in chosen subnets                                                | One resource shared from another VPC, such as a database, with no load balancer in front of it                                     | Yes              |
+| Service-network endpoint                                                                   | ENIs in chosen subnets                                                | Every service and resource associated with a VPC Lattice service network                                                           | Yes              |
+
+A gateway endpoint is an endpoint, not a gateway. It takes the name only because a route table selects it as a target, the way it selects an internet gateway. The Gateway Load Balancer endpoint is the exception to the "endpoints are scoped to a service" test: it carries traffic for any destination so that appliances can inspect it.
+
+Endpoints are not limited to what Cantrill's course calls the **AWS public zone** (the AWS network that hosts public service endpoints such as S3 and SNS). Interface, resource, and service-network endpoints also reach private applications and resources in other VPCs and accounts.
+
+> [!warning] Gotcha
+> Some resources use "endpoint" in a different sense. A [Client VPN endpoint](../services/client-vpn.md) terminates VPN sessions from users' devices, and an [EC2 Instance Connect Endpoint](../services/vpc-interface-endpoints.md#ec2-instance-connect-endpoint-vs-sns-interface-endpoint) tunnels administrator sessions to private instances. Neither gives a VPC access to a service.
+
+### AWS gateways by role
+
+| Role                    | Examples                                                                                                                                                                                                             | What it does                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| VPC edge                | [Internet gateway](../services/vpc.md#internet-gateway-igw), egress-only internet gateway, [NAT gateway](../services/vpc.md#nat--nat-gateway), [virtual private gateway](../services/site-to-site-vpn.md#components) | An internet gateway connects a VPC with the internet in both directions. An egress-only internet gateway allows outbound IPv6 only. A NAT gateway translates private addresses for outbound connections. A virtual private gateway is the AWS end of a Site-to-Site VPN or Direct Connect private VIF for one VPC. |
+| Hub                     | [Transit Gateway](../services/transit-gateway.md), [Direct Connect gateway](../services/direct-connect.md#direct-connect-gateway)                                                                                    | A transit gateway is a Regional router that routes between all of its VPC, VPN, Direct Connect, and peering attachments. A Direct Connect gateway is a global resource that links Direct Connect to VPCs or transit gateways in many Regions, but it does not route between VPCs.                                  |
+| Description of a device | [Customer gateway](../services/site-to-site-vpn.md#components)                                                                                                                                                       | Not a device at all: an AWS resource that records the IP address and BGP settings of your on-premises VPN device.                                                                                                                                                                                                  |
+| Application layer       | [Storage Gateway](storage.md#hybrid-storage-aws-storage-gateway), [API Gateway](../services/api-gateway.md)                                                                                                          | Does not route packets. Storage Gateway presents file, block, or tape storage to on-premises servers and stores the data in AWS. API Gateway accepts HTTP or WebSocket requests and calls backends such as Lambda, HTTP services, or AWS service APIs.                                                             |
+| Load balancer           | [Gateway Load Balancer](../services/elb.md#gateway-load-balancer-gwlb--deep-dive)                                                                                                                                    | A Layer 3 load balancer for appliance fleets. Consumers reach it through Gateway Load Balancer endpoints.                                                                                                                                                                                                          |
+
+Two details are easy to get wrong when the NAT gateway is filed with the internet-facing gateways. A public NAT gateway does not reach the internet by itself; it sends traffic through the VPC's internet gateway. A private NAT gateway cannot reach the internet at all: it translates addresses for traffic to other VPCs or on-premises networks through a transit gateway or virtual private gateway, and AWS drops any traffic it sends to an internet gateway ([AWS NAT gateways](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html), checked 2026-11-30).
+
+### Where gateways and endpoints meet
+
+An application-layer gateway still needs a network path, and that path can use endpoints. An on-premises [S3 File Gateway](storage.md#hybrid-storage-aws-storage-gateway) uploads data to S3 over the internet by default. To keep that traffic private, you:
+
+1. Create an interface endpoint for the Storage Gateway service in a VPC and activate the gateway with it.
+2. Choose an S3 VPC endpoint for each file share.
+3. Connect the on-premises network to the VPC with [Site-to-Site VPN](../services/site-to-site-vpn.md) or [Direct Connect](../services/direct-connect.md), so the gateway can reach both endpoints.
+
+([AWS: activating a gateway in a VPC](https://docs.aws.amazon.com/filegateway/latest/files3/gateway-private-link.html), checked 2026-11-30.) Because a [gateway endpoint](../services/vpc-gateway-endpoints.md#scope-availability-and-endpoint-choice) cannot be reused from on-premises, a gateway running on-premises needs an S3 interface endpoint. AWS describes this design in [Connect Amazon S3 File Gateway using AWS PrivateLink for Amazon S3](https://aws.amazon.com/blogs/architecture/connect-amazon-s3-file-gateway-using-aws-privatelink-for-amazon-s3/); older guidance that requires an EC2 proxy predates S3 interface endpoints.
+
+> [!tip] Exam Tip
+>
+> - **Private access from a VPC to one service** (S3, SNS, KMS, a partner SaaS) means an **endpoint**. **Connecting networks** (internet, other VPCs, on-premises) means a **gateway** or a peering connection.
+> - "Gateway endpoint" means S3 or DynamoDB, a route table entry, and no PrivateLink. Every other VPC endpoint type uses PrivateLink.
+> - **On-premises file, block, or tape storage backed by AWS** means Storage Gateway, which sits on top of the network path. It still needs the internet, a VPN, or Direct Connect to reach AWS.
+
 ## Ephemeral Ports
 
 When a client connects to a server, the OS assigns a random **ephemeral (source) port** for the return traffic — typically in the range **1024–65535**.
@@ -177,3 +231,5 @@ When a client connects to a server, the OS assigns a random **ephemeral (source)
 - [IPsec VPN Fundamentals](ipsec-vpn.md)
 - [BGP](bgp.md)
 - [AWS Site-to-Site VPN](../services/site-to-site-vpn.md)
+- Source: [`aws_gateways_vs_endpoints.md`](../../raw/aws-cert-study-notes/aws-solution-architect/aws_gateways_vs_endpoints.md) (gateways vs endpoints mental model)
+- AWS: [PrivateLink concepts](https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html), [NAT gateways](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html), [Activating a gateway in a VPC](https://docs.aws.amazon.com/filegateway/latest/files3/gateway-private-link.html), [Connect Amazon S3 File Gateway using AWS PrivateLink for Amazon S3](https://aws.amazon.com/blogs/architecture/connect-amazon-s3-file-gateway-using-aws-privatelink-for-amazon-s3/) — checked 2026-11-30

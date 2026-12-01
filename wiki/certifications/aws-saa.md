@@ -424,9 +424,10 @@ tags:
   - direct-connect-gateway
   - macsec
   - transit-gateway
+  - storage-gateway
 certs:
   - aws-saa
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -1142,6 +1143,19 @@ See [VPC Interface Endpoints](../services/vpc-interface-endpoints.md) and its [g
 > - **Default name still resolves publicly** → check Private DNS/custom zone, VPC association, and the resolver used. **Private address but timeout** → check normal routes, endpoint SG inbound TCP 443, client egress, and NACLs.
 > - Interface endpoints use normal routing to ENIs; they do not add a gateway-style service-prefix-list route. They charge per AZ-hour and data processed.
 > - [S3](../services/s3.md) and [DynamoDB](../services/dynamodb.md) support both types, but service DNS rules differ: [DynamoDB](../services/dynamodb.md) interface clients must use endpoint-specific URLs, not the SNS private-zone recipe.
+
+### Gateways vs Endpoints
+
+See [Gateways vs Endpoints](../concepts/networking.md#gateways-vs-endpoints) for the full endpoint-type and gateway-role tables.
+
+> [!tip] Exam Tip
+>
+> - **An endpoint is scoped to a service; a gateway is scoped to a network or system.** Private access from a VPC to one service means a VPC endpoint. Connecting the VPC to the internet, other VPCs, or on-premises means a gateway (internet, NAT, virtual private, transit, or Direct Connect gateway) or a peering connection.
+> - **A gateway endpoint is an endpoint, not a gateway.** The name comes from being a route table target. It serves only same-Region S3 and DynamoDB and is the only endpoint type that does not use PrivateLink.
+> - AWS documents **five endpoint types**: gateway, interface, Gateway Load Balancer, resource, and service-network. Exam questions mostly contrast the first two.
+> - **A private NAT gateway never reaches the internet.** It translates addresses for traffic to other VPCs or on-premises through a transit gateway or virtual private gateway. A public NAT gateway still depends on the VPC's internet gateway.
+> - A **customer gateway** is an AWS resource that describes your on-premises VPN device, not a device AWS runs.
+> - [Storage Gateway](../concepts/storage.md#hybrid-storage-aws-storage-gateway) and [API Gateway](../services/api-gateway.md) work at the application layer and do not route packets.
 
 ### IGW vs NAT GW
 
@@ -2102,6 +2116,21 @@ See [EFS](../services/efs.md) for full details.
 
 > [!warning] Gotcha — shifted defaults
 > The course says the default throughput mode is **Bursting** and teaches 2 performance / 2 throughput / 2 storage-class options. Current AWS: default throughput is **Elastic**, Max I/O is previous-generation, and there are additional storage classes (One Zone, Archive). Older exam questions follow the course framing; watch the phrasing.
+
+## AWS Storage Gateway
+
+See [Hybrid Storage: AWS Storage Gateway](../concepts/storage.md#hybrid-storage-aws-storage-gateway) for the gateway types and where each stores data.
+
+> [!tip] Exam Tip
+>
+> - **On-premises NFS/SMB shares whose files should become S3 objects** means **S3 File Gateway**.
+> - **Replace physical tape backups without changing the backup software** means **Tape Gateway**, which archives ejected tapes to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive.
+> - **iSCSI volumes backed by AWS**: **cached** mode keeps primary data in AWS with a local cache of frequently used data; **stored** mode keeps the full dataset on-premises and backs it up to AWS as EBS snapshots.
+> - Storage Gateway runs as a VM (VMware ESXi, Hyper-V, KVM) or an EC2 instance. Treat the hardware appliance (no longer sold since 2025-05-12) and FSx File Gateway (closed to new customers since 2024-10-28) as legacy options.
+> - It reaches AWS over the internet, a VPN, or Direct Connect. For private connectivity from on-premises, it uses VPC interface endpoints for Storage Gateway and S3.
+
+> [!warning] Gotcha
+> Volume Gateway data is not in your S3 buckets or EBS volumes. AWS stores it in managed S3 storage that the S3 API cannot read; only its snapshots are EBS snapshots.
 
 ## RDS
 

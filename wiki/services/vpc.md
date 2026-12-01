@@ -3,7 +3,7 @@ title: VPC — Virtual Private Cloud
 type: service
 tags: [vpc, networking, subnets, route-tables, internet-gateway, nacl, security-groups, nat-gateway, private-link, dns]
 certs: [aws-saa]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # VPC — Virtual Private Cloud
@@ -345,7 +345,7 @@ The packet translation steps are the same for both zonal and regional:
 
 ## AWS PrivateLink
 
-AWS PrivateLink provides private connectivity to supported services and resources. An **[interface endpoint](vpc-interface-endpoints.md)** uses [ENIs](../concepts/networking.md#elastic-network-interfaces-enis) with private IPs in selected subnets; private DNS can make the usual service hostname resolve to those addresses. Interface endpoints support many AWS/partner services and appropriate hybrid-connectivity designs. [Gateway endpoints](vpc-gateway-endpoints.md) use service-prefix-list routes instead and **do not use PrivateLink**. “VPC endpoint” is the broader category, not a synonym for PrivateLink. ([AWS PrivateLink overview](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html), [AWS gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html))
+AWS PrivateLink provides private connectivity to supported services and resources. An **[interface endpoint](vpc-interface-endpoints.md)** uses [ENIs](../concepts/networking.md#elastic-network-interfaces-enis) with private IPs in selected subnets; private DNS can make the usual service hostname resolve to those addresses. Interface endpoints support many AWS/partner services and appropriate hybrid-connectivity designs. [Gateway endpoints](vpc-gateway-endpoints.md) use service-prefix-list routes instead and **do not use PrivateLink**. “VPC endpoint” is the broader category, not a synonym for PrivateLink; [Gateways vs Endpoints](../concepts/networking.md#gateways-vs-endpoints) lists the endpoint types and contrasts them with the VPC's gateways. ([AWS PrivateLink overview](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html), [AWS gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html))
 
 The [interface endpoint guide](vpc-interface-endpoints.md) compares gateway and interface endpoints and walks through [SNS DNS overrides](vpc-interface-endpoints.md#sns-walkthrough-keep-the-hostname-change-the-dns-answer): AWS-managed Private DNS or a customer-managed Route 53 private hosted zone with an alias to the endpoint.
 
