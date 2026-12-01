@@ -1,9 +1,9 @@
 ---
 title: AWS Site-to-Site VPN
 type: service
-tags: [site-to-site-vpn, pfsense, demo, vpn, ipsec, bgp, virtual-private-gateway, vgw, customer-gateway, cgw, transit-gateway, hybrid-networking, high-availability, route-propagation, ecmp, direct-connect, accelerated-vpn, vpn-concentrator]
+tags: [site-to-site-vpn, pfsense, demo, vpn, ipsec, bgp, virtual-private-gateway, vgw, customer-gateway, cgw, transit-gateway, hybrid-networking, high-availability, route-propagation, ecmp, direct-connect, accelerated-vpn, vpn-concentrator, outside-ip, inside-ip]
 certs: [aws-saa]
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 
 # AWS Site-to-Site VPN
@@ -25,15 +25,15 @@ For how these pieces fit with the rest of AWS networking, see [Hybrid Connectivi
 
 ## Components
 
-| Component                           | What it is                                                                                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **VPC**                             | The AWS network you want private connectivity to                                                                                                             |
-| **Virtual private gateway (VGW)**   | The VPN endpoint on the AWS side. You create it and attach it to **one** VPC. It is a gateway object that route tables can target, like an internet gateway. |
-| **Transit gateway / Cloud WAN**     | Alternative AWS-side endpoints. A [transit gateway](transit-gateway.md) is a regional hub that many VPCs and VPNs attach to.                                 |
-| **Customer gateway device**         | The router or firewall on your side, physical or virtual                                                                                                     |
-| **Customer gateway (CGW) resource** | The AWS object that describes that device: its public IP address, and its ASN if you use BGP                                                                 |
-| **VPN connection**                  | The configuration that links **one** AWS-side gateway to **one** customer gateway. Creating it creates **two VPN tunnels**.                                  |
-| **VPN tunnel**                      | An encrypted link from one AWS endpoint to your device. Data flows both ways.                                                                                |
+| Component                           | What it is                                                                                                                                                                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **VPC**                             | The AWS network you want private connectivity to                                                                                                                                                                                         |
+| **Virtual private gateway (VGW)**   | The AWS-side gateway for **one** VPC. You create it and attach it to the VPC. It is a gateway object that route tables can target, like an internet gateway. It has no tunnel endpoints of its own: those come with each VPN connection. |
+| **Transit gateway / Cloud WAN**     | Alternative AWS-side endpoints. A [transit gateway](transit-gateway.md) is a regional hub that many VPCs and VPNs attach to.                                                                                                             |
+| **Customer gateway device**         | The router or firewall on your side, physical or virtual                                                                                                                                                                                 |
+| **Customer gateway (CGW) resource** | The AWS object that describes that device: its public IP address, and its ASN if you use BGP                                                                                                                                             |
+| **VPN connection**                  | The resource that links **one** AWS-side gateway to **one** customer gateway. Creating it creates **two AWS-managed tunnel endpoints**, each with a public IP, and **two VPN tunnels**.                                                  |
+| **VPN tunnel**                      | An encrypted link from one AWS endpoint to your device. Data flows both ways.                                                                                                                                                            |
 
 The term **customer gateway** can mean either the AWS object or the real device. The lecture uses it for both. AWS's documentation keeps them apart as "customer gateway" and "customer gateway device" ([AWS: how Site-to-Site VPN works](https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html)).
 
@@ -46,6 +46,22 @@ The lecture uses a virtual private gateway throughout. That is still the simples
 - **An ASN** only if you use dynamic routing. A static-routing customer gateway does not need one. AWS reserves some ASNs, such as 7224 in every Region ([AWS: customer gateway options](https://docs.aws.amazon.com/vpn/latest/s2svpn/cgw-options.html)).
 - **A route-based IPsec setup**, or a policy-based one limited to a single security association pair per tunnel ([IPsec: what this means on AWS](../concepts/ipsec-vpn.md#what-this-means-on-aws)).
 
+### Outside and inside IP addresses
+
+The virtual private gateway is a gateway object for the VPC's routing. It has no IP address that your device connects to. The addresses you configure on your device belong to the **VPN connection's tunnels**:
+
+| Address                                               | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Used for                                                                                                     |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Outside IP, AWS side**                              | A public IP address for each AWS tunnel endpoint, assigned by AWS. Each tunnel has its own ([AWS: tunnel options](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html)).                                                                                                                                                                                                                                                                                    | The remote peer your device builds IKE and IPsec with                                                        |
+| **Outside IP, your side**                             | The customer gateway's public IP                                                                                                                                                                                                                                                                                                                                                                                                                                      | The address AWS builds the tunnels to                                                                        |
+| **Inside tunnel IPs** (the tunnel's inside IPv4 CIDR) | A /30 from `169.254.0.0/16` for each tunnel, which you choose or AWS picks. It must be unique across the VPN connections on the same virtual private gateway, and a few blocks, such as `169.254.0.0/30` to `169.254.5.0/30` and `169.254.169.252/30`, are reserved. IPv6 inside addresses are a /126 from `fd00::/8` ([AWS API: tunnel options](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpnTunnelOptionsSpecification.html), checked 2026-11-30). | The addresses of the tunnel interfaces at each end. With dynamic routing, the BGP session runs between them. |
+| **Your networks**                                     | The VPC CIDR and the on-premises prefixes                                                                                                                                                                                                                                                                                                                                                                                                                             | The application traffic carried inside the tunnel                                                            |
+
+Like the BGP peer addresses on a Direct Connect virtual interface, the inside addresses belong to the **control plane**: they let the two ends exchange routes, while your traffic keeps its own addresses ([Direct Connect: BGP peer addresses](direct-connect.md#bgp-peer-addresses-are-not-your-traffics-addresses)). AWS manages the path from each tunnel endpoint to the virtual private gateway or transit gateway.
+
+> [!warning] Gotcha: the addresses belong to the VPN connection
+> Deleting a VPN connection and creating a new one creates new tunnel endpoints. Expect new outside IP addresses and pre-shared keys, and new inside addresses unless you set them yourself, and update your device from the new configuration file. AWS documents that each tunnel has its own public IP; that a new connection gets new ones is an inference from how connections are created, not a quoted AWS statement.
+
 ## Architecture
 
 ![Single customer gateway design. A VPC (10.16.0.0/16) with private subnets in AZ-A, AZ-B, and AZ-C connects through the VPC router to a virtual private gateway. The VGW's VPN connection has endpoint 1 and endpoint 2 in the AWS public zone, each with a tunnel across the public internet to one customer gateway with external IP 1.3.3.7 in the corporate office (192.168.10.0/24). Static config 192.168.10.0/24 is set on the AWS side and 10.16.0.0/16 on the customer side. The VGW is labeled highly available and the customer gateway is labeled a single point of failure](../assets/site-to-site-vpn-architecture.png)
@@ -55,7 +71,7 @@ The lecture's example connects the Aussie Mart VPC (`10.16.0.0/16`, private subn
 1. **Gather the information.** You need the VPC's CIDR, the on-premises network's CIDR, and the public IP of the on-premises router.
 2. **Create a virtual private gateway** and attach it to the VPC.
 3. **Create a customer gateway** with the router's public IP, so AWS knows where to build the tunnels.
-4. **Create a VPN connection** that links the VGW and the customer gateway, and choose static or dynamic routing. AWS creates **two tunnels**, one from each of two AWS endpoints. Each endpoint has its own public IP and sits in a **different Availability Zone** ([AWS: tunnel options](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html)).
+4. **Create a VPN connection.** This is the step that **creates the VPN endpoints** on the AWS side and **links the VGW to them**. When you configure the VPN connection, you need to choose the VGW as the target gateway, the customer gateway for the other end, and whether to use static or dynamic routing. AWS then provisions **two tunnel endpoints**, which AWS manages. Each has its own public IP and sits in a **different Availability Zone**, and each carries one of the connection's **two tunnels** ([AWS: tunnel options](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html)). Step 2 only gave the VPC a gateway to route to; until this step, there is nothing on the AWS side for your router to connect to.
 5. **Configure your device** with both tunnels. AWS provides a downloadable configuration file for common devices.
 6. **Add routes.** In this static example, the AWS side is told about `192.168.10.0/24` and your router is told about `10.16.0.0/16`. The VPC route tables need a route to `192.168.10.0/24` with the VGW as the target, added by hand or by [route propagation](#route-propagation).
 7. **Allow the traffic.** [Security groups and NACLs](vpc.md#security-groups-sg) must still permit it. The VPN only provides the path.
@@ -64,7 +80,7 @@ Traffic then flows from an instance, through the VPC router, to the VGW, over a 
 
 ## High Availability
 
-The AWS side of this design is already highly available. The VGW is a highly available gateway object, and its two endpoints are in different AZs, so losing one AZ leaves one tunnel working.
+The AWS side of this design is already highly available. The VGW is a highly available gateway object, and the VPN connection's two endpoints are in different AZs, so losing one AZ leaves one tunnel working.
 
 The design as a whole is **not** highly available. Both tunnels end at **one customer router** on **one internet connection**. If that router or line fails, the whole connection is down.
 
@@ -175,7 +191,9 @@ Sources: [AWS: quotas](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.
 
 - **VPN first, Direct Connect later.** Set up a VPN to get connected in hours, order Direct Connect, then replace the VPN or keep both.
 - **VPN as the backup.** Instead of a second physical link, use a VPN as the secondary path. With BGP on both, a VPC route table prefers the Direct Connect route for the same prefix and falls back to the VPN when Direct Connect withdraws it ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)).
-- **VPN over Direct Connect.** Direct Connect is private but not encrypted by itself. Running IPsec over it adds encryption. With **Private IP VPN**, the tunnels use private IP addresses over a Direct Connect transit virtual interface to a transit gateway, with no public IPs ([AWS: Private IP VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html)).
+- **VPN over Direct Connect.** Direct Connect is private but not encrypted by itself. Running IPsec over it adds encryption, in one of two ways:
+  - **Over a public VIF.** The same VPN, to a virtual private gateway or transit gateway, reaches the endpoints' public outside IPs over Direct Connect instead of the internet. The public VIF always runs BGP; with dynamic routing, the tunnels run a second BGP layer inside them. You must advertise the customer gateway's public prefix on the public VIF, or the replies come back over the internet. See [VPN over a public VIF](direct-connect.md#vpn-over-a-public-vif).
+  - **Private IP VPN.** The tunnels use private IP addresses over a Direct Connect transit virtual interface to a transit gateway, with no public IPs ([AWS: Private IP VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html)).
 
 ## Monitoring
 
@@ -355,6 +373,7 @@ The steps stay the same with other vendors' devices: create the AWS side, config
 - [AWS: route tables and route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)
 - [AWS: your customer gateway device](https://docs.aws.amazon.com/vpn/latest/s2svpn/your-cgw.html)
 - [AWS: customer gateway options](https://docs.aws.amazon.com/vpn/latest/s2svpn/cgw-options.html)
+- [AWS API: VpnTunnelOptionsSpecification](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpnTunnelOptionsSpecification.html) (inside tunnel CIDRs; checked 2026-11-30)
 - [AWS: customer gateway device requirements](https://docs.aws.amazon.com/vpn/latest/s2svpn/CGRequirements.html)
 - [AWS: example configuration files](https://docs.aws.amazon.com/vpn/latest/s2svpn/example-configuration-files.html)
 - [AWS: accelerated Site-to-Site VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/accelerated-vpn.html)

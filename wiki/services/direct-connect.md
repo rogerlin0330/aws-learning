@@ -1,9 +1,9 @@
 ---
 title: AWS Direct Connect
 type: service
-tags: [direct-connect, dx, hybrid-networking, dx-location, cross-connect, loa-cfa, hosted-connection, virtual-interface, vif, private-vif, public-vif, transit-vif, direct-connect-gateway, bgp, vlan, resilience, high-availability, resiliency-toolkit, lag, macsec, vpn, private-ip-vpn, transit-gateway]
+tags: [direct-connect, dx, hybrid-networking, dx-location, cross-connect, loa-cfa, hosted-connection, virtual-interface, vif, private-vif, public-vif, transit-vif, direct-connect-gateway, bgp, vlan, subinterface, bgp-peer-ip, bgp-communities, local-preference, vrf, resilience, high-availability, resiliency-toolkit, lag, macsec, vpn, private-ip-vpn, transit-gateway]
 certs: [aws-saa]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # AWS Direct Connect
@@ -12,19 +12,19 @@ AWS Direct Connect (DX) is a **private physical network connection** between you
 
 It is the other main way, besides [AWS Site-to-Site VPN](site-to-site-vpn.md), to connect an on-premises network to AWS. The two make opposite tradeoffs:
 
-| | Site-to-Site VPN | Direct Connect |
-| --- | --- | --- |
-| Path | The public internet | A private physical link |
-| Setup time | Minutes to hours, all software | Days to months, because cables and ports are involved |
-| Latency | Varies with the internet path | Low and consistent |
-| Bandwidth | 1.25 Gbps per tunnel (5 Gbps with Large Bandwidth Tunnels) | 1, 10, 100, or 400 Gbps per dedicated port |
-| Encryption | Always ([IPsec](../concepts/ipsec-vpn.md)) | **None by default**; add MACsec or a VPN |
-| Resilience | Two tunnels in different AZs by default | **None by default**; you design it |
+|            | Site-to-Site VPN                                           | Direct Connect                                        |
+| ---------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| Path       | The public internet                                        | A private physical link                               |
+| Setup time | Minutes to hours, all software                             | Days to months, because cables and ports are involved |
+| Latency    | Varies with the internet path                              | Low and consistent                                    |
+| Bandwidth  | 1.25 Gbps per tunnel (5 Gbps with Large Bandwidth Tunnels) | 1, 10, 100, or 400 Gbps per dedicated port            |
+| Encryption | Always ([IPsec](../concepts/ipsec-vpn.md))                 | **None by default**; add MACsec or a VPN              |
+| Resilience | Two tunnels in different AZs by default                    | **None by default**; you design it                    |
 
 Three ideas explain most of how Direct Connect behaves:
 
 1. **It is physical.** What you buy from AWS is a **port**. Cables, cross connects, and routers must then be arranged around it, and each of them can fail.
-2. **It is divided logically into virtual interfaces (VIFs).** Each VIF is a VLAN with its own [BGP](../concepts/bgp.md) session, and its type decides what it reaches: VPCs (private), AWS public services (public), or transit gateways (transit).
+2. **It is divided logically into virtual interfaces (VIFs).** Each VIF is a VLAN with its own [BGP](../concepts/bgp.md) session ([how a VIF works](#how-a-vif-works-on-the-wire)), and its type decides what it reaches: VPCs (private), AWS public services (public), or transit gateways (transit).
 3. **It is not encrypted and not resilient unless you make it so.** Both are design work layered on top.
 
 For how Direct Connect fits with VPNs, BGP, and VPC routing, see [Hybrid Connectivity](../concepts/networking.md#hybrid-connectivity-vpn-and-bgp).
@@ -35,11 +35,11 @@ For how Direct Connect fits with VPNs, BGP, and VPC routing, see [Hybrid Connect
 
 A connection involves three places:
 
-| Place | What is there |
-| --- | --- |
-| **AWS Region** | AWS's infrastructure, for example `ap-southeast-2`. Each Region is connected to its Direct Connect locations by redundant high-speed links, which you can treat as always available. |
+| Place                       | What is there                                                                                                                                                                                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AWS Region**              | AWS's infrastructure, for example `ap-southeast-2`. Each Region is connected to its Direct Connect locations by redundant high-speed links, which you can treat as always available.                                                                                                      |
 | **Direct Connect location** | A large data center, usually in a major metro area, that AWS **does not own**. AWS rents space there for its **AWS Direct Connect cage**, which holds the **AWS DX routers** (the DX endpoints). Large customers may rent their own cage; otherwise a **communications partner** has one. |
-| **Business premises** | Your office or data center, with a **customer premises router** or firewall |
+| **Business premises**       | Your office or data center, with a **customer premises router** or firewall                                                                                                                                                                                                               |
 
 The pieces that join them:
 
@@ -51,13 +51,13 @@ The pieces that join them:
 
 The lecture describes **dedicated connections**, ordered from AWS. There is a second model, **hosted connections**, provisioned by an AWS Direct Connect Partner ([AWS: dedicated connections](https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html); [AWS: hosted connections](https://docs.aws.amazon.com/directconnect/latest/UserGuide/hosted_connection.html), checked 2026-11-29):
 
-| | Dedicated connection | Hosted connection |
-| --- | --- | --- |
-| Ordered from | AWS (console or API) | A Direct Connect Partner; you then accept it in your account |
-| Speeds | 1, 10, 100, or 400 Gbps; cannot be changed after the request | 50 Mbps to 25 Gbps (1 Gbps and above only from some partners; 25 Gbps only where 100 Gbps is offered) |
-| Port | A whole physical port for you | Capacity on the partner's connection. AWS polices it: traffic above the rate is dropped. |
-| Virtual interfaces | Up to 50 private or public VIFs, plus up to 4 transit VIFs (51 in total) | **1** VIF |
-| MACsec | Supported on 10, 100, and 400 Gbps at selected locations | Not supported |
+|                    | Dedicated connection                                                     | Hosted connection                                                                                     |
+| ------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Ordered from       | AWS (console or API)                                                     | A Direct Connect Partner; you then accept it in your account                                          |
+| Speeds             | 1, 10, 100, or 400 Gbps; cannot be changed after the request             | 50 Mbps to 25 Gbps (1 Gbps and above only from some partners; 25 Gbps only where 100 Gbps is offered) |
+| Port               | A whole physical port for you                                            | Capacity on the partner's connection. AWS polices it: traffic above the rate is dropped.              |
+| Virtual interfaces | Up to 50 private or public VIFs, plus up to 4 transit VIFs (51 in total) | **1** VIF                                                                                             |
+| MACsec             | Supported on 10, 100, and 400 Gbps at selected locations                 | Not supported                                                                                         |
 
 A hosted connection suits a smaller organization without equipment at a Direct Connect location, or one that needs less than 1 Gbps.
 
@@ -80,11 +80,11 @@ Your equipment must use **single-mode fiber** with the matching transceiver (100
 
 A connection is a physical pipe. **Virtual interfaces** divide it logically. Each VIF is a separate **802.1Q VLAN** with its own **BGP session** between your router and AWS, so one physical connection can carry both private and public traffic, as the VLAN1 and VLAN2 labels on the diagram show. AWS requires an MD5 key on every DX BGP session; see [BGP authentication in AWS](../concepts/bgp.md#bgp-authentication-in-aws).
 
-| VIF type | Connects to | Reaches | Addressing |
-| --- | --- | --- | --- |
-| **Private VIF** | A **virtual private gateway** on one VPC, or a **Direct Connect gateway** | VPC resources by private IP. Directly to a VGW: one VPC in the same Region. Through a Direct Connect gateway: VPCs in many Regions and accounts. | Private |
-| **Public VIF** | The AWS network edge | **All AWS public IP addresses and services, in all public Regions**, but not the rest of the internet | Public IPs; you advertise public prefixes you own |
-| **Transit VIF** | A **Direct Connect gateway** associated with **transit gateways** | Everything attached to those [transit gateways](transit-gateway.md) | Private |
+| VIF type        | Connects to                                                               | Reaches                                                                                                                                          | Addressing                                        |
+| --------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| **Private VIF** | A **virtual private gateway** on one VPC, or a **Direct Connect gateway** | VPC resources by private IP. Directly to a VGW: one VPC in the same Region. Through a Direct Connect gateway: VPCs in many Regions and accounts. | Private                                           |
+| **Public VIF**  | The AWS network edge                                                      | **All AWS public IP addresses and services, in all public Regions**, but not the rest of the internet                                            | Public IPs; you advertise public prefixes you own |
+| **Transit VIF** | A **Direct Connect gateway** associated with **transit gateways**         | Everything attached to those [transit gateways](transit-gateway.md)                                                                              | Private                                           |
 
 Sources: [AWS: What is Direct Connect?](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html), [AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html), checked 2026-11-29.
 
@@ -94,6 +94,168 @@ Sources: [AWS: What is Direct Connect?](https://docs.aws.amazon.com/directconnec
 **Jumbo frames.** A private VIF supports an MTU of 1500 or **9001**; a transit VIF supports 1500 or **8500** ([AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html)).
 
 **Route limits.** A private or transit VIF accepts 100 IPv4 and 100 IPv6 routes from you by default (up to 1,000 with prefix controls). A public VIF accepts up to 1,000. If you advertise more, the BGP session goes idle and the VIF goes down ([AWS: quotas](https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html)). Summarize your prefixes.
+
+## How a VIF Works on the Wire
+
+Most confusion about VIFs comes from mixing up layers: treating the link as the gateway, or a BGP address as an address your traffic uses. It is clearer to build a VIF one layer at a time. Each layer answers one question.
+
+| Layer              | Question it answers                               | Direct Connect piece                                                         |
+| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Physical           | How does a cable get from your router to AWS?     | Port, cross connect, and extension. There are no IP addresses at this layer. |
+| Layer 2            | How does one cable carry several separate links?  | An **802.1Q VLAN tag** for each VIF                                          |
+| Layer 3            | How does each link get IP addresses?              | A **subinterface** at each end of the link, with a **BGP peer IP**           |
+| Control plane      | How do the two sides learn each other's networks? | A **BGP session** on each VIF, one per address family                        |
+| Your routing table | Where does your router send each packet?          | Your router's main table, or a separate table (VRF) per VIF                  |
+
+### VLANs and subinterfaces
+
+Each VIF has a **VLAN ID** from 1 to 4094 that is not already in use on that connection. You choose it when you create the VIF, and you cannot change it afterward. On a hosted connection, the Direct Connect Partner provides it ([AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html), checked 2026-11-30). A VLAN tag is only a Layer 2 label. It has no relationship with any IP address.
+
+A VIF, like a cable, has **two ends**, and each end is a **subinterface**: a logical port, with its own IP address, on top of the physical port. "Subinterface" is a router term (AWS's documentation talks about the VLAN and the peer IP addresses), and "AWS DX router" is the course's name for what AWS calls the Direct Connect endpoint. The physical port itself has no IP address and acts as a trunk that carries all the VLANs. This is the same "router on a stick" design used on a LAN, with one VLAN for each Layer 3 interface.
+
+| Your router                         | VLAN              | AWS DX router  |
+| ----------------------------------- | ----------------- | -------------- |
+| Subinterface `.101`, `169.254.11.2` | 101 (private VIF) | `169.254.11.1` |
+| Subinterface `.102`, `203.0.113.2`  | 102 (public VIF)  | `203.0.113.1`  |
+| Subinterface `.103`, `169.254.13.2` | 103 (transit VIF) | `169.254.13.1` |
+
+AWS creates its end automatically when you create the VIF; you never configure the AWS DX router. You configure your end on your own router. The **VLAN ID must match at both ends**. If it does not, the frames are not recognized, BGP never comes up, and the VIF stays down.
+
+Your router adds the VLAN tag **after** it makes its routing decision. It looks up the destination, picks the next hop and therefore the subinterface, and that subinterface tags the frame. Servers on your network know nothing about VLANs or AWS; they send traffic to their default gateway as usual. The tag exists only on the link between your router and the AWS DX router.
+
+### BGP peer addresses are not your traffic's addresses
+
+The addresses on the subinterfaces exist to run BGP. They are not the addresses your applications use. In the console they are the **Your router peer IP** and **Amazon router peer IP** fields of the VIF.
+
+|              | Control plane                                                  | Data plane                                                       |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| What it does | The two routers tell each other which networks are behind them | Carries your application traffic                                 |
+| Addresses    | BGP peer IPs, for example `169.254.11.1` and `169.254.11.2`    | Your hosts' addresses, for example `10.10.5.10` to `172.31.1.20` |
+| Protocol     | BGP over TCP 179                                               | Ordinary IP packets                                              |
+
+- **Private and transit VIFs** use private peer addresses. You can enter your own, or have AWS assign them from the **link-local range 169.254.0.0/16**, which AWS says should be used only for the eBGP peering with the Direct Connect endpoint ([AWS: create a private VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-private-vif.html)).
+- **Public VIFs** use public IPv4 peer addresses, as in the `203.0.113.x` example above. AWS's guide says not to use Elastic IPs or BYOIP addresses from the Amazon pool for them, but it does not spell out the other rules, such as whether AWS can supply the addresses ([AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html), checked 2026-11-30). Check the console when you create one.
+- **IPv6:** AWS always allocates a /125 for the peering, and you cannot choose your own. A VIF can have one IPv4 BGP session, one IPv6 session, or one of each. Each is a separate session, so **one pair of peer addresses means one session** ([AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html)).
+- **ASNs on the AWS side:** a private VIF attached to a virtual private gateway uses the gateway's **Amazon side ASN**, and a VIF attached to a Direct Connect gateway uses that gateway's ASN. A public VIF uses Amazon's ASN **7224**. Your router must use a different ASN ([AWS: create a VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-vif.html)).
+- **Router configuration:** when the VIF is up, the console can generate a configuration file for your router's vendor, platform, and software ([AWS: download router configuration](https://docs.aws.amazon.com/directconnect/latest/UserGuide/vif-router-config.html)).
+
+So you never need an IP address for the AWS DX router itself. You need each VIF's **Amazon router peer IP**.
+
+### A packet's journey over a private VIF
+
+An on-premises server at `10.10.5.10` sends traffic to an EC2 instance at `172.31.1.20`. A private VIF on VLAN 101 is already up, and your router has learned `172.31.0.0/16` over BGP, with next hop `169.254.11.1` on subinterface `.101`.
+
+1. **Server.** The destination is not on its own subnet, so the server sends the packet to its default gateway. It knows nothing about VLANs or AWS.
+2. **Your router, Layer 3.** It looks up `172.31.1.20`, finds next hop `169.254.11.1`, and so chooses subinterface `.101`.
+3. **Your router, Layer 2.** It resolves the next hop's MAC address on `.101`, builds the Ethernet frame, and adds **VLAN tag 101**.
+4. **Fiber.** The frame crosses the cross connect to the AWS DX router.
+5. **AWS DX router.** Tag 101 identifies the frame as your private VIF.
+6. **AWS network.** AWS carries the packet through the Direct Connect gateway, if there is one, to the virtual private gateway. The VPC's local route delivers it to the instance, provided the security group and network ACL allow it. For the reply, the subnet's route table needs a route to `10.10.0.0/16` that targets the virtual private gateway, usually added by route propagation.
+
+The return path is the same in reverse: AWS tags the frame with 101, your router hands it to `.101`, removes the tag, looks up `10.10.5.10`, and forwards the packet to the server. The `169.254.x.x` addresses never appear as the source or destination of the packet; they only decided the next hop.
+
+### Routing tables on your router: one table or VRFs
+
+Each VIF has its own BGP session, but a session is **not** a separate routing table. By default, your router puts the routes from every VIF into **one routing table** and forwards each packet by its destination, whichever interface the packet arrived on.
+
+With only a private VIF, that is usually fine, and route filters (prefix lists, route maps) are enough. With a private VIF and a public VIF on the same router, think about what one table means. The public VIF teaches your router many AWS public prefixes. They are more specific than your default route to the internet, so any of your hosts that reach AWS public services, such as S3, may start using Direct Connect instead of your normal internet path and its firewalls. AWS tags those routes with `NO_EXPORT`, which tells your router not to pass them to other external BGP peers such as your internet provider ([BGP routing policies](#public-vifs)). The prefixes you advertise to AWS still need filtering, so that each VIF gets only the routes meant for it.
+
+A **VRF (virtual routing and forwarding)** instance is a separate routing table inside one router. Putting each VIF's subinterface in its own VRF keeps the routes apart. Your LAN interfaces must then also belong to the matching VRF, or you configure route leaking between VRFs; otherwise traffic from your servers stays in the main table, which has no AWS routes. The AWS side already keeps each VIF separate. VRFs, filters, and their tradeoffs are general router design, not something AWS requires.
+
+An illustrative Cisco IOS XE sketch with one private and one public VIF, each in its own VRF. It has not been run, and the syntax varies by platform and software version; for a real device, start from the configuration file AWS generates. A `network` statement advertises a prefix only if a matching route exists in that VRF, which is why your LAN interfaces must be in it too.
+
+```text
+vrf definition AWS-PRIVATE
+ rd 65000:101
+ address-family ipv4
+!
+vrf definition AWS-PUBLIC
+ rd 65000:102
+ address-family ipv4
+!
+interface TenGigabitEthernet0/0/0
+ description Direct Connect port: trunk, no IP address
+ no ip address
+ mtu 9100
+!
+interface TenGigabitEthernet0/0/0.101
+ description Private VIF: VLAN must match the VIF
+ encapsulation dot1Q 101
+ vrf forwarding AWS-PRIVATE
+ ip address 169.254.11.2 255.255.255.252
+ ip mtu 9001
+!
+interface TenGigabitEthernet0/0/0.102
+ description Public VIF
+ encapsulation dot1Q 102
+ vrf forwarding AWS-PUBLIC
+ ip address 203.0.113.2 255.255.255.252
+!
+router bgp 65000
+ address-family ipv4 vrf AWS-PRIVATE
+  ! AWS side: the virtual private gateway or Direct Connect gateway ASN
+  neighbor 169.254.11.1 remote-as 64512
+  neighbor 169.254.11.1 password <bgp-authentication-key>
+  neighbor 169.254.11.1 activate
+  network 10.10.0.0 mask 255.255.0.0
+ address-family ipv4 vrf AWS-PUBLIC
+  ! AWS side of a public VIF is always ASN 7224
+  neighbor 203.0.113.1 remote-as 7224
+  neighbor 203.0.113.1 password <bgp-authentication-key>
+  neighbor 203.0.113.1 activate
+  network 198.51.100.0 mask 255.255.255.0
+```
+
+### Who is responsible for what
+
+| Segment                                                                                | Owner                                 | What you do                                                                               |
+| -------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Circuit from your site to the Direct Connect location                                  | You, or your carrier or partner       | Order the circuit                                                                         |
+| Cross connect                                                                          | You, through the data center operator | Submit the LOA-CFA                                                                        |
+| Your router                                                                            | **You**                               | Subinterfaces, VLANs, peer IPs, BGP and its authentication (MD5) key, route filters, VRFs |
+| AWS DX router and its subinterfaces                                                    | AWS                                   | Nothing. They are configured when you create the VIF.                                     |
+| AWS network to the virtual private gateway, Direct Connect gateway, or transit gateway | AWS                                   | Nothing                                                                                   |
+| VPC route tables, security groups, and NACLs                                           | You, inside AWS                       | Route propagation and allow rules                                                         |
+
+The rule is the same as for a [Site-to-Site VPN](site-to-site-vpn.md): you are responsible up to AWS's point of entry, and AWS handles the path beyond it.
+
+## BGP Routing Policies
+
+AWS applies different routing rules to public VIFs and to private and transit VIFs. Source for this section: [AWS: routing policies and BGP communities](https://docs.aws.amazon.com/directconnect/latest/UserGuide/routing-and-bgp.html), checked 2026-11-30. For BGP itself, see [BGP](../concepts/bgp.md).
+
+### Public VIFs
+
+- **You must own what you advertise.** The public prefixes must be registered to you with the regional internet registry. If you use a public ASN, you must own it too, and AWS verifies this. If you use a private ASN, AWS replaces it with its own ASN, 7224. AWS can take up to 72 business hours to review a new public VIF ([AWS: create a public VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-public-vif.html)).
+- **Source filtering.** AWS checks that traffic arriving on the public VIF comes from a prefix you advertised.
+- **Your prefixes stay inside AWS.** AWS does not re-advertise them to other Direct Connect customers, to networks that peer with AWS, or to its transit providers. It treats them as if tagged with the `NO_EXPORT` community, and it tags every route it sends you with `NO_EXPORT` as well.
+- **Same prefix on the internet and on Direct Connect.** AWS uses AS_PATH and longest prefix match. It recommends advertising **more specific** prefixes over Direct Connect if you also advertise the prefix to the internet.
+
+BGP communities control how far routes spread in each direction:
+
+| Community   | Who sets it                    | Meaning                                                                     |
+| ----------- | ------------------------------ | --------------------------------------------------------------------------- |
+| `7224:9100` | You, on prefixes you advertise | AWS advertises your prefix to the local AWS Regions only                    |
+| `7224:9200` | You                            | All AWS Regions on the same continent                                       |
+| `7224:9300` | You                            | All public AWS Regions. This is also the default when you set no community. |
+| `7224:8100` | AWS, on prefixes it sends you  | The route comes from the same Region as the Direct Connect location         |
+| `7224:8200` | AWS                            | The route comes from the same continent                                     |
+| No tag      | AWS                            | The route comes from another continent                                      |
+
+You can filter on AWS's tags. For example, accept only `7224:8100` routes to use the public VIF only for the local Region's services.
+
+### Private and transit VIFs
+
+When AWS has several paths back to the same prefix of yours, it chooses by **longest prefix**, then **local preference**, then **AS_PATH length**, then **MED**. AWS does not recommend MED because it is evaluated so late.
+
+To make one VIF the primary and another the backup, for example across two Direct Connect locations, tag your prefixes with a local preference community. These are evaluated **before** AS_PATH:
+
+| Community   | Preference |
+| ----------- | ---------- |
+| `7224:7100` | Low        |
+| `7224:7200` | Medium     |
+| `7224:7300` | High       |
+
+Each Direct Connect location is associated with one AWS Region. Without these tags, AWS gives a lower preference to paths through a location that is not associated with the Region the traffic comes from. These communities control the traffic **from AWS to you**. Your own router chooses the path for traffic from you to AWS, usually with local preference.
 
 ## Direct Connect Gateway
 
@@ -162,12 +324,12 @@ This is AWS's **Maximum resiliency** model, "separate connections that terminate
 
 ### Resiliency Toolkit and SLA
 
-| Lecture tier | AWS Resiliency Toolkit model | Protects against | SLA |
-| --- | --- | --- | --- |
-| No resilience | (none) | Nothing | Single-connection credits only; AWS does not recommend this for production |
-| OK | Development and test | Device failure in one location | Not covered by the multi-site tiers |
-| Better | High resiliency | Fiber cut or device failure, and loss of one location | 99.9% |
-| Great | Maximum resiliency | Device, connectivity, and complete location failure | 99.99% |
+| Lecture tier  | AWS Resiliency Toolkit model | Protects against                                      | SLA                                                                        |
+| ------------- | ---------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| No resilience | (none)                       | Nothing                                               | Single-connection credits only; AWS does not recommend this for production |
+| OK            | Development and test         | Device failure in one location                        | Not covered by the multi-site tiers                                        |
+| Better        | High resiliency              | Fiber cut or device failure, and loss of one location | 99.9%                                                                      |
+| Great         | Maximum resiliency           | Device, connectivity, and complete location failure   | 99.99%                                                                     |
 
 The **Resiliency Toolkit** in the console walks you through ordering connections for a chosen model and places them on separate AWS devices. Its **failover testing** feature brings down a BGP session for a set time so you can confirm traffic moves to your redundant VIFs ([AWS: Resiliency Toolkit](https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html)).
 
@@ -176,17 +338,19 @@ The **Resiliency Toolkit** in the console walks you through ordering connections
 
 **A cheaper backup.** If a second Direct Connect link is too expensive, a [Site-to-Site VPN](site-to-site-vpn.md#vpn-and-direct-connect) over the internet can be the backup path. With BGP on both, a VPC route table prefers the Direct Connect route for the same prefix and falls back to the VPN ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)).
 
+**Choosing the primary path.** With connections in two locations, AWS's traffic towards you can use either. To make one primary, tag your prefixes with the [local preference communities](#private-and-transit-vifs) on each VIF.
+
 ## Encryption: MACsec and VPNs over Direct Connect
 
 Direct Connect is private, but it does **not encrypt** your traffic. There are two ways to add encryption, and they do different jobs.
 
-| | MACsec | IPsec VPN over Direct Connect |
-| --- | --- | --- |
-| Layer | Layer 2 (IEEE 802.1AE) | Layer 3 ([IPsec](../concepts/ipsec-vpn.md)) |
-| Scope | **One hop**: between the AWS DX router and the device your cross connect ends on | **From your customer gateway to the AWS VPN endpoint** (virtual private gateway or transit gateway) |
-| Speed | Line rate | Limited by tunnel bandwidth (1.25 Gbps per tunnel, 5 Gbps with Large Bandwidth Tunnels) and crypto overhead |
-| Requirements | Dedicated connection at 10, 100, or 400 Gbps at a supporting location, and a MACsec-capable device. Not on hosted connections. | Any router that supports IPsec |
-| Extra cost | None for MACsec itself | VPN connection-hours |
+|              | MACsec                                                                                                                         | IPsec VPN over Direct Connect                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Layer        | Layer 2 (IEEE 802.1AE)                                                                                                         | Layer 3 ([IPsec](../concepts/ipsec-vpn.md))                                                                 |
+| Scope        | **One hop**: between the AWS DX router and the device your cross connect ends on                                               | **From your customer gateway to the AWS VPN endpoint** (virtual private gateway or transit gateway)         |
+| Speed        | Line rate                                                                                                                      | Limited by tunnel bandwidth (1.25 Gbps per tunnel, 5 Gbps with Large Bandwidth Tunnels) and crypto overhead |
+| Requirements | Dedicated connection at 10, 100, or 400 Gbps at a supporting location, and a MACsec-capable device. Not on hosted connections. | Any router that supports IPsec                                                                              |
+| Extra cost   | None for MACsec itself                                                                                                         | VPN connection-hours                                                                                        |
 
 Sources: [AWS: MACsec](https://docs.aws.amazon.com/directconnect/latest/UserGuide/MACsec.html), [AWS: Site-to-Site VPN quotas](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html), checked 2026-11-29.
 
@@ -206,6 +370,40 @@ The AWS endpoints of a normal [Site-to-Site VPN](site-to-site-vpn.md) have **pub
 - Works with a **virtual private gateway or a transit gateway**.
 - Because a public VIF reaches AWS public addresses in every Region, the same public VIF can reach **VPN endpoints in other Regions** across the AWS global network.
 - It still uses **public IP addresses**, and a public VIF opens a path between your network and **all** AWS public services ([AWS: Private IP VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html)).
+
+The public VIF only **provides a path** to the VPN endpoints' public IP addresses (AWS's VPN documentation calls them the tunnel endpoints' outside IP addresses). It is not attached to the virtual private gateway; a public VIF is not attached to any gateway. The virtual private gateway itself has no IP address you connect to. The public addresses belong to the VPN connection's tunnel endpoints ([Site-to-Site VPN: outside and inside addresses](site-to-site-vpn.md#outside-and-inside-ip-addresses)).
+
+#### Two layers of BGP
+
+A VPN with dynamic routing over a public VIF runs **two separate BGP sessions**. Keep them apart:
+
+|                   | Outer BGP                                                                                                                         | Inner BGP                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Where it runs     | On the public VIF                                                                                                                 | Inside each IPsec tunnel                                      |
+| Between           | Your router and the AWS DX router                                                                                                 | Your customer gateway device and the AWS tunnel endpoint      |
+| Addresses         | The public VIF's public peer IPs                                                                                                  | The tunnel's inside IP addresses (169.254.x.x)                |
+| What is exchanged | **Public prefixes**: AWS's, which include the VPN endpoints' addresses, and yours, which include the customer gateway's public IP | **Your networks**: the VPC CIDR and your on-premises prefixes |
+| Purpose           | Lets the two tunnel ends reach each other over Direct Connect                                                                     | Lets application traffic use the tunnel                       |
+
+The AWS DX router sees only encrypted IPsec packets. It takes no part in the inner BGP and never sees your VPC routes.
+
+#### What you must configure
+
+| Task                                                                                    | Who                                     |
+| --------------------------------------------------------------------------------------- | --------------------------------------- |
+| Advertise AWS public prefixes, including the VPN endpoints', on the public VIF          | AWS, automatically                      |
+| Forward traffic from the AWS DX router to the VPN endpoint                              | AWS, automatically                      |
+| Create the VPN endpoints and their outside IP addresses                                 | AWS, when you create the VPN connection |
+| Create the customer gateway and the VPN connection                                      | You                                     |
+| **Advertise a public prefix that contains the customer gateway's IP** on the public VIF | **You**                                 |
+| Configure the IPsec tunnels and the inner BGP                                           | You                                     |
+| Turn on route propagation in the VPC route tables                                       | You                                     |
+
+- **Traffic to AWS.** The VPN endpoint prefixes learned over the public VIF are more specific than your default route to the internet, so longest prefix match sends the tunnel traffic over Direct Connect.
+- **Traffic back from AWS.** AWS can send the return traffic over Direct Connect only to a prefix you advertised on the public VIF. If you do not advertise the customer gateway's prefix there, the replies reach you over the internet. If you also advertise that prefix to the internet, advertise a more specific one over Direct Connect ([BGP routing policies](#public-vifs)).
+- **Other Regions.** To reach a VPN endpoint in another Region, the prefix you advertise must be allowed to spread that far: `7224:9200` if that Region is on the same continent, or `7224:9300` or no community for any Region. With `7224:9100`, only the local Regions learn it. This follows from the community definitions above; it is not a separate AWS rule.
+- **Only the VPN over Direct Connect.** A public VIF advertises a large number of AWS prefixes. If you want only the VPN traffic to use it, accept only the prefixes that contain the VPN endpoints, with a prefix list.
+- **An internet VPN as backup.** Choose between the two VPN connections in the **inner** BGP. Prepend your AS on the backup connection so that AWS prefers the primary, and use local preference on your side ([BGP: AS path prepending](../concepts/bgp.md#as-path-prepending)).
 
 **A common pattern:** start with a VPN over the internet while Direct Connect is being provisioned, which takes minutes rather than weeks. When Direct Connect is ready, keep one VPN over a public VIF as the primary encrypted path and another over the internet as a fully separate backup. Traffic is always encrypted, and the backup shares nothing physical with the primary.
 
@@ -231,12 +429,12 @@ Sources: [AWS: Private IP VPN](https://docs.aws.amazon.com/vpn/latest/s2svpn/pri
 
 You pay for **port hours**, whether or not data flows, and for **data transfer out** of AWS. Data transfer **in** is free at all locations. Examples from the [pricing page](https://aws.amazon.com/directconnect/pricing/), checked 2026-11-29:
 
-| Item | Example rate |
-| --- | --- |
-| Dedicated port, 1 / 10 / 100 / 400 Gbps | $0.30 / $2.25 / $22.50 / $85.00 per hour (all locations except Japan) |
-| Hosted connection, 50 Mbps to 25 Gbps | $0.03 to $6.20 per hour, by capacity |
-| Data transfer out, US East (Ohio) to a nearby US location | $0.02 per GB |
-| Data transfer in | $0.00 |
+| Item                                                      | Example rate                                                          |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| Dedicated port, 1 / 10 / 100 / 400 Gbps                   | $0.30 / $2.25 / $22.50 / $85.00 per hour (all locations except Japan) |
+| Hosted connection, 50 Mbps to 25 Gbps                     | $0.03 to $6.20 per hour, by capacity                                  |
+| Data transfer out, US East (Ohio) to a nearby US location | $0.02 per GB                                                          |
+| Data transfer in                                          | $0.00                                                                 |
 
 Partner, carrier, and data center charges (cross connects, extensions, rack space) are separate and often significant.
 
@@ -244,18 +442,18 @@ Partner, carrier, and data center charges (cross connects, extensions, rack spac
 
 Selected defaults, checked 2026-11-29 ([AWS: Direct Connect quotas](https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html)):
 
-| Quota | Value |
-| --- | --- |
-| Private or public VIFs per dedicated connection | 50 (not adjustable) |
-| Transit VIFs per dedicated connection | 4 |
-| VIFs per hosted connection | 1 |
-| Routes from you per BGP session, private or transit VIF | 100 per address family (up to 1,000 with prefix controls) |
-| Routes from you per BGP session, public VIF | 1,000 (not adjustable) |
-| Prefixes from AWS per transit gateway association, transit VIF | 200 |
-| Direct Connect gateways per account | 200 |
-| Virtual private gateways per Direct Connect gateway | 20 |
-| Transit gateways per Direct Connect gateway | 6 |
-| Connections per LAG | 4 below 100 Gbps, 2 at 100 or 400 Gbps |
+| Quota                                                          | Value                                                     |
+| -------------------------------------------------------------- | --------------------------------------------------------- |
+| Private or public VIFs per dedicated connection                | 50 (not adjustable)                                       |
+| Transit VIFs per dedicated connection                          | 4                                                         |
+| VIFs per hosted connection                                     | 1                                                         |
+| Routes from you per BGP session, private or transit VIF        | 100 per address family (up to 1,000 with prefix controls) |
+| Routes from you per BGP session, public VIF                    | 1,000 (not adjustable)                                    |
+| Prefixes from AWS per transit gateway association, transit VIF | 200                                                       |
+| Direct Connect gateways per account                            | 200                                                       |
+| Virtual private gateways per Direct Connect gateway            | 20                                                        |
+| Transit gateways per Direct Connect gateway                    | 6                                                         |
+| Connections per LAG                                            | 4 below 100 Gbps, 2 at 100 or 400 Gbps                    |
 
 ## Exam Recap
 
@@ -270,6 +468,8 @@ Selected defaults, checked 2026-11-29 ([AWS: Direct Connect quotas](https://docs
 > - **VPN without public IPs over Direct Connect** = **Private IP VPN** (transit VIF, Direct Connect gateway, **transit gateway** only).
 > - **Cost:** port hours plus data transfer **out**; inbound is free.
 > - **Hosted connection** = sub-1 Gbps or no presence at a Direct Connect location; ordered through a partner, one VIF.
+> - **A VIF = a VLAN plus BGP peering** (one session per address family). One dedicated connection carries many VIFs of different types. BGP peer IPs only exchange routes; your traffic keeps its own addresses.
+> - **Public VIF:** you advertise **public prefixes you own**, and AWS does not pass them to the internet. **Primary and backup VIFs:** local preference communities (`7224:7100` to `7224:7300`).
 
 ## References
 
@@ -280,7 +480,11 @@ Selected defaults, checked 2026-11-29 ([AWS: Direct Connect quotas](https://docs
 - [AWS: dedicated connections](https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html)
 - [AWS: hosted connections](https://docs.aws.amazon.com/directconnect/latest/UserGuide/hosted_connection.html)
 - [AWS: requesting cross connects](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Colocation.html)
-- [AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html)
+- [AWS: virtual interfaces](https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html) (checked 2026-11-30)
+- [AWS: create a VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-vif.html), [private VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-private-vif.html), [public VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-public-vif.html) (checked 2026-11-30)
+- [AWS: download router configuration](https://docs.aws.amazon.com/directconnect/latest/UserGuide/vif-router-config.html)
+- [AWS: routing policies and BGP communities](https://docs.aws.amazon.com/directconnect/latest/UserGuide/routing-and-bgp.html) (checked 2026-11-30)
+- [Personal study notes: Direct Connect and VIFs](../../raw/aws-cert-study-notes/aws-solution-architect/aws_direct_connect.md)
 - [AWS: Direct Connect gateways](https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html)
 - [AWS: link aggregation groups](https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html)
 - [AWS: Resiliency Toolkit](https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html)

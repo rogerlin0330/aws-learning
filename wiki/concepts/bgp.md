@@ -1,9 +1,9 @@
 ---
 title: Border Gateway Protocol (BGP)
 type: concept
-tags: [bgp, routing, autonomous-system, asn, as-path, as-path-prepending, local-preference, med, ebgp, ibgp, dynamic-routing, hybrid-networking, networking, bgp-authentication, tcp-md5, tcp-ao]
+tags: [bgp, routing, autonomous-system, asn, as-path, as-path-prepending, local-preference, med, ebgp, ibgp, dynamic-routing, hybrid-networking, networking, bgp-authentication, tcp-md5, tcp-ao, bgp-communities]
 certs: [aws-saa]
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 
 # Border Gateway Protocol (BGP)
@@ -113,6 +113,8 @@ The pattern follows from the transport. Direct Connect is a private physical lin
 - **AWS route choice.** When a virtual private gateway has the same prefix from several BGP-based VPN connections, it prefers the **shortest AS_PATH**, then the **lowest MED** ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)).
 - **AWS advice on prepending.** If your device supports asymmetric routing, AWS does **not** recommend AS_PATH prepending across the two tunnels. Equal AS_PATHs let AWS use the MED it sets during tunnel maintenance to pick the tunnel. Prepending and local preference are for devices that cannot handle asymmetric routing, and AWS warns that a change in the egress path "may cause traffic to drop" ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)).
 - **Direct Connect** uses BGP on its virtual interfaces ([AWS: Direct Connect routing policies](https://docs.aws.amazon.com/directconnect/latest/UserGuide/routing-and-bgp.html)). When a VPC route table has the same prefix from Direct Connect and from a VPN, it prefers the Direct Connect route ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)). This is why a Site-to-Site VPN works as a backup for Direct Connect.
+- **Direct Connect BGP communities.** On a public VIF, communities such as `7224:9100` limit how far AWS spreads your prefixes, and AWS tags the routes it sends you by origin. On private and transit VIFs, the local preference communities `7224:7100` to `7224:7300` choose a primary VIF, and they are evaluated before AS_PATH. See [Direct Connect: BGP routing policies](../services/direct-connect.md#bgp-routing-policies).
+- **BGP addresses are control plane only.** A Direct Connect VIF's peer IPs and a VPN tunnel's inside IPs exist to run the BGP session; your traffic keeps its own addresses. With a VPN over a Direct Connect public VIF, two BGP layers run at once: one on the VIF and one inside the tunnel ([Two layers of BGP](../services/direct-connect.md#two-layers-of-bgp)).
 
 > [!tip] Exam Tip
 >

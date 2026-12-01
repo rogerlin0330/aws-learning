@@ -1,9 +1,9 @@
 ---
 title: AWS Transit Gateway
 type: service
-tags: [transit-gateway, tgw, networking, hybrid-networking, transitive-routing, hub-and-spoke, vpc-attachment, vpn-attachment, direct-connect-gateway, transit-vif, tgw-peering, route-tables, appliance-mode, aws-ram, vpc-peering, ecmp]
+tags: [transit-gateway, tgw, networking, hybrid-networking, transitive-routing, hub-and-spoke, vpc-attachment, vpn-attachment, direct-connect-gateway, transit-vif, tgw-peering, route-tables, appliance-mode, aws-ram, vpc-peering, ecmp, allowed-prefixes, asn]
 certs: [aws-saa]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # AWS Transit Gateway
@@ -109,6 +109,21 @@ A transit gateway is also the more capable AWS end for hybrid links:
 
 AWS recommends BGP for VPN attachments and route propagation for Direct Connect gateway and BGP VPN attachments ([AWS: design best practices](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-best-design-practices.html)).
 
+To **encrypt** traffic between on-premises and a transit gateway over Direct Connect, there are two options: a Site-to-Site VPN to the transit gateway's public VPN endpoints over a **public VIF**, or **Private IP VPN** over a **transit VIF**. See [VPNs over Direct Connect](direct-connect.md#encryption-macsec-and-vpns-over-direct-connect).
+
+### What on-premises learns through a Direct Connect gateway
+
+The BGP session on a transit VIF runs between your router and the **Direct Connect gateway**, not the transit gateway. What your router learns depends on the Direct Connect gateway's **allowed prefixes** for each transit gateway association, not on the attached VPCs ([AWS: allowed prefixes](https://docs.aws.amazon.com/directconnect/latest/UserGuide/allowed-to-prefixes.html), checked 2026-11-30):
+
+- **Only the allowed prefixes are advertised.** For a transit gateway association, "only the allowed prefixes entered will be advertised to on-premises," and they appear to come from the Direct Connect gateway's ASN. VPC CIDRs are not advertised automatically.
+- **They are advertised exactly as entered.** An allowed prefix of `10.0.0.0/24` is advertised as `10.0.0.0/24`, even if the VPC is `10.0.0.0/16`. So you can advertise one summary, such as `10.0.0.0/8`, for many VPCs.
+- **A virtual private gateway association is different.** There the allowed list is only a filter, and the VPC CIDR is what is advertised.
+- AWS advertises at most **200 prefixes** per transit gateway association on a transit VIF ([AWS: Direct Connect quotas](https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html)).
+
+In the other direction, the on-premises routes learned over the transit VIF reach the transit gateway through the Direct Connect gateway attachment. Propagate that attachment into the transit gateway route tables that need them.
+
+**ASNs.** The Direct Connect gateway and the transit gateway need **different ASNs**: if both use the default 64512, the association fails. Transit gateways in different Regions behind one Direct Connect gateway each need a **unique ASN** ([AWS: create a VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-vif.html); [AWS: transit gateway associations](https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html)). Your router's ASN must differ from the Direct Connect gateway's.
+
 ## Performance and Limits
 
 From [AWS: transit gateway quotas](https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-quotas.html), checked 2026-11-29:
@@ -162,6 +177,7 @@ Normal data transfer charges, such as inter-Region transfer across a peering att
 > - **Share across accounts** with **AWS RAM**.
 > - **More VPN bandwidth** with ECMP across tunnels needs a **transit gateway** and BGP. **Private IP VPN** over Direct Connect needs a **transit gateway**.
 > - **Overlapping VPC CIDRs** cannot be routed through a transit gateway.
+> - **Direct Connect to a transit gateway:** on-premises learns only the Direct Connect gateway's **allowed prefixes**, not the VPC CIDRs. The two gateways need different ASNs.
 > - **Cost:** per attachment-hour plus per GB processed. For heavy traffic between two VPCs, **peering** has no processing charge.
 
 ## References
@@ -178,3 +194,7 @@ Normal data transfer charges, such as inter-Region transfer across a peering att
 - [AWS: Transit Gateway pricing](https://aws.amazon.com/transit-gateway/pricing/) (checked 2026-11-29)
 - [AWS: VPC peering](https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html)
 - [AWS: Private IP VPN with Direct Connect](https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html)
+- [AWS: Direct Connect allowed prefixes](https://docs.aws.amazon.com/directconnect/latest/UserGuide/allowed-to-prefixes.html) (checked 2026-11-30)
+- [AWS: Direct Connect transit gateway associations](https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html) (checked 2026-11-30)
+- [AWS: create a Direct Connect VIF](https://docs.aws.amazon.com/directconnect/latest/UserGuide/create-vif.html) (ASN rules; checked 2026-11-30)
+- [AWS: Direct Connect quotas](https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html)
