@@ -3,7 +3,7 @@ title: AWS Directory Service
 type: service
 tags: [directory-service, active-directory, ad-ds, simple-ad, samba, aws-managed-microsoft-ad, ad-connector, hybrid-edition, trusts, workspaces, domain-join, ldap, kerberos, hybrid-identity, windows]
 certs: [aws-saa]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # AWS Directory Service
@@ -147,15 +147,15 @@ The resilience difference is the one the course stresses. Managed Microsoft AD k
 
 ## Which Services Use a Directory
 
-| Service                            | What the directory does                                                                                                                                                                                                                                          |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Amazon WorkSpaces                  | Signs users in to their virtual desktops. WorkSpaces Personal now also accepts IAM Identity Center and Microsoft Entra ID directories ([AWS: WorkSpaces directories](https://docs.aws.amazon.com/workspaces/latest/adminguide/manage-workspaces-directory.html)) |
-| [EC2](ec2.md) (Windows and Linux)  | Seamless domain join at launch, so directory users can sign in and Group Policy can manage the instance                                                                                                                                                          |
-| [RDS](rds.md) for SQL Server       | Windows Authentication; needs AWS Managed Microsoft AD or a self-managed AD, not Simple AD or AD Connector                                                                                                                                                       |
-| Amazon FSx for Windows File Server | Authenticates SMB users and applies Windows file permissions                                                                                                                                                                                                     |
-| IAM Identity Center                | Uses directory users and groups as its identity source (Managed Microsoft AD or AD Connector)                                                                                                                                                                    |
-| AWS Management Console             | Directory users sign in and receive an [IAM role](iam.md#iam-roles)                                                                                                                                                                                              |
-| [Client VPN](client-vpn.md)        | Active Directory authentication for VPN users (Managed Microsoft AD or AD Connector)                                                                                                                                                                             |
+| Service                                                       | What the directory does                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Amazon WorkSpaces                                             | Signs users in to their virtual desktops. WorkSpaces Personal now also accepts IAM Identity Center and Microsoft Entra ID directories ([AWS: WorkSpaces directories](https://docs.aws.amazon.com/workspaces/latest/adminguide/manage-workspaces-directory.html)) |
+| [EC2](ec2.md) (Windows and Linux)                             | Seamless domain join at launch, so directory users can sign in and Group Policy can manage the instance                                                                                                                                                          |
+| [RDS](rds.md) for SQL Server                                  | Windows Authentication; needs AWS Managed Microsoft AD or a self-managed AD, not Simple AD or AD Connector                                                                                                                                                       |
+| [Amazon FSx for Windows File Server](fsx.md#active-directory) | Authenticates SMB users and applies Windows file permissions; needs AWS Managed Microsoft AD or a self-managed AD, not Simple AD or AD Connector                                                                                                                 |
+| IAM Identity Center                                           | Uses directory users and groups as its identity source (Managed Microsoft AD or AD Connector)                                                                                                                                                                    |
+| AWS Management Console                                        | Directory users sign in and receive an [IAM role](iam.md#iam-roles)                                                                                                                                                                                              |
+| [Client VPN](client-vpn.md)                                   | Active Directory authentication for VPN users (Managed Microsoft AD or AD Connector)                                                                                                                                                                             |
 
 A WorkSpaces gotcha: shared directories are not supported, and WorkSpaces deregisters a directory that has had no WorkSpaces for 30 consecutive days ([AWS: WorkSpaces directories](https://docs.aws.amazon.com/workspaces/latest/adminguide/manage-workspaces-directory.html), checked 2026-12-01).
 

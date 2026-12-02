@@ -29,12 +29,12 @@ Kubernetes is **cloud-agnostic**, and that portability is the whole reason to ch
 
 EKS is not only an in-AWS product. The deployment modes:
 
-| Mode | What it means |
-| --- | --- |
-| **AWS** | Normal mode — EKS runs as a managed product inside AWS. *Assume this unless told otherwise.* |
-| **AWS Outposts** | EKS running on Outposts — conceptually a small slice of AWS hardware on-premises. |
-| **EKS Anywhere** | Create and run EKS clusters on-premises or anywhere else. |
-| **EKS Distro** | The EKS Kubernetes distribution released as **open source**. |
+| Mode             | What it means                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| **AWS**          | Normal mode — EKS runs as a managed product inside AWS. *Assume this unless told otherwise.* |
+| **AWS Outposts** | EKS running on Outposts — conceptually a small slice of AWS hardware on-premises.            |
+| **EKS Anywhere** | Create and run EKS clusters on-premises or anywhere else.                                    |
+| **EKS Distro**   | The EKS Kubernetes distribution released as **open source**.                                 |
 
 > For the exam and the rest of this page, "EKS" means the **normal in-AWS deployment** unless a question specifies otherwise.
 
@@ -62,12 +62,12 @@ This matters for the architecture below: worker-node `kubelet` traffic can flow 
 
 EKS integrates with AWS the way a native product would:
 
-| Need | AWS service |
-| --- | --- |
-| Container images | **[ECR](ecr.md)** (Elastic Container Registry) |
+| Need                                          | AWS service                                                                                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Container images                              | **[ECR](ecr.md)** (Elastic Container Registry)                                                                                                            |
 | Load balancing (wherever Kubernetes needs it) | **Elastic Load Balancers** (via the AWS Load Balancer Controller acting as the [ingress controller](../concepts/kubernetes.md#services-ingress-and-jobs)) |
-| Security / identity | **[IAM](iam.md)** |
-| Networking | **[VPC](vpc.md)** |
+| Security / identity                           | **[IAM](iam.md)**                                                                                                                                         |
+| Networking                                    | **[VPC](vpc.md)**                                                                                                                                         |
 
 ## EKS Cluster = Control Plane + Nodes
 
@@ -75,11 +75,11 @@ An **EKS cluster** is the AWS-managed **control plane** plus the **worker nodes*
 
 ### Node options
 
-| Node type | Compute | Who manages provisioning & lifecycle |
-| --- | --- | --- |
-| **Self-managed nodes** | [EC2](ec2.md) (in a group) | **You** — billed at normal EC2 pricing |
-| **Managed node groups** | EC2 | **EKS** handles provisioning and lifecycle |
-| **Fargate** | Serverless | **AWS** — no instance provisioning, type selection, scaling decisions, or cluster packing to optimize |
+| Node type               | Compute                    | Who manages provisioning & lifecycle                                                                  |
+| ----------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Self-managed nodes**  | [EC2](ec2.md) (in a group) | **You** — billed at normal EC2 pricing                                                                |
+| **Managed node groups** | EC2                        | **EKS** handles provisioning and lifecycle                                                            |
+| **Fargate**             | Serverless                 | **AWS** — no instance provisioning, type selection, scaling decisions, or cluster packing to optimize |
 
 **Fargate specifics:** you define **Fargate profiles**, which tell EKS which pods should launch onto Fargate. This is conceptually the same as [ECS on Fargate](ecs.md#fargate-launch-type) — no instance type to choose and no scaling decisions to make for that capacity.
 
@@ -92,7 +92,7 @@ Recall from [Kubernetes](../concepts/kubernetes.md#storage-and-state) that stora
 
 - **EBS**
 - **[EFS](efs.md)**
-- **FSx**
+- **[FSx](fsx.md)**
 
 ## Architecture Walkthrough
 

@@ -14,7 +14,7 @@ Before DataSync, getting large datasets into AWS usually meant scripted uploads 
 
 AWS lists four kinds of use ([AWS: What is DataSync](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html)):
 
-- **Migration.** Move file shares, object stores, or Hadoop data into [S3](s3.md), [EFS](efs.md), or Amazon FSx.
+- **Migration.** Move file shares, object stores, or Hadoop data into [S3](s3.md), [EFS](efs.md), or [Amazon FSx](fsx.md).
 - **Archiving cold data.** Copy data straight into low-cost [S3 storage classes](s3.md#storage-classes) such as S3 Glacier Flexible Retrieval or Deep Archive, and free up on-premises storage.
 - **Replication.** Keep a copy in S3, EFS, or FSx for disaster recovery or business continuity.
 - **Data processing.** Copy data into AWS for processing, and copy results back out.
@@ -41,12 +41,12 @@ Transfers work in both directions. A task can copy from AWS back to an on-premis
 
 AWS defines four building blocks ([AWS: How DataSync transfers work](https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html)):
 
-| Component | AWS definition | In practice |
-| --- | --- | --- |
-| Agent | "A virtual machine (VM) appliance that DataSync uses to read from and write to storage during a transfer" | Runs near storage that AWS cannot reach directly, such as an on-premises NFS share |
-| Location | "Where you're copying data from or to" | An NFS or SMB share, an S3 bucket and prefix, an EFS file system, and so on |
-| Task | "Describes a DataSync transfer": a source and destination location plus how to copy | Holds the options: what to include, bandwidth limit, schedule, metadata, verification, task mode |
-| Task execution | "An individual run of a DataSync transfer task" | Each scheduled or manual run; you can watch progress and see errors per run |
+| Component      | AWS definition                                                                                            | In practice                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Agent          | "A virtual machine (VM) appliance that DataSync uses to read from and write to storage during a transfer" | Runs near storage that AWS cannot reach directly, such as an on-premises NFS share               |
+| Location       | "Where you're copying data from or to"                                                                    | An NFS or SMB share, an S3 bucket and prefix, an EFS file system, and so on                      |
+| Task           | "Describes a DataSync transfer": a source and destination location plus how to copy                       | Holds the options: what to include, bandwidth limit, schedule, metadata, verification, task mode |
+| Task execution | "An individual run of a DataSync transfer task"                                                           | Each scheduled or manual run; you can watch progress and see errors per run                      |
 
 The lecture calls a task a "job": it defines what is synced, how quickly, from where, and to where. Every task has exactly two locations, a source and a destination.
 
@@ -54,14 +54,14 @@ The lecture calls a task a "job": it defines what is synced, how quickly, from w
 
 The lecture says you install an agent on-premises, which is the usual exam scenario. An agent is needed only when DataSync cannot reach the storage itself ([AWS: Do I need an agent?](https://docs.aws.amazon.com/datasync/latest/userguide/do-i-need-datasync-agent.html), checked 2026-12-01):
 
-| Transfer | Agent? |
-| --- | --- |
-| On-premises NFS, SMB, HDFS, or self-managed object storage to or from AWS storage | Yes |
-| Between AWS storage services (S3, EFS, FSx) in the same account, same Region or across Regions | No |
-| S3 and another AWS storage service across accounts | No |
-| Between AWS storage services across accounts when neither end is S3 | Yes |
-| EFS or FSx to or from another cloud's storage | Yes |
-| Another cloud's object storage to or from S3 | No in Enhanced mode; Basic mode needs one |
+| Transfer                                                                                       | Agent?                                    |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| On-premises NFS, SMB, HDFS, or self-managed object storage to or from AWS storage              | Yes                                       |
+| Between AWS storage services (S3, EFS, FSx) in the same account, same Region or across Regions | No                                        |
+| S3 and another AWS storage service across accounts                                             | No                                        |
+| Between AWS storage services across accounts when neither end is S3                            | Yes                                       |
+| EFS or FSx to or from another cloud's storage                                                  | Yes                                       |
+| Another cloud's object storage to or from S3                                                   | No in Enhanced mode; Basic mode needs one |
 
 For on-premises storage, the agent runs on VMware ESXi, Linux KVM, Microsoft Hyper-V, or Red Hat OpenShift Virtualization. It can also run on EC2 as an AMI, for example to copy between a self-managed file server in AWS and EFS ([AWS: Agent requirements](https://docs.aws.amazon.com/datasync/latest/userguide/agent-requirements.html)). Basic and Enhanced mode use different agents (see [Task modes](#task-modes-basic-and-enhanced)). An Enhanced agent VM needs 8 vCPUs and 32 GB of RAM. A Basic agent needs 4 vCPUs and 32 GB, or 64 GB for more than 20 million files.
 
@@ -118,11 +118,11 @@ The lecture's example is medical records and scans: data arriving in AWS must ma
 
 A separate option controls verification after the copy:
 
-| Option | What it checks | Notes |
-| --- | --- | --- |
-| Verify only transferred data | Data and metadata copied in this run | AWS's recommended option; the only one in Enhanced mode |
-| Verify all data | The whole source against the whole destination | Basic mode's default; slow for large datasets; not available for S3 Glacier Flexible Retrieval or Deep Archive destinations |
-| Don't verify | Nothing after the transfer | In-transit integrity checks still run |
+| Option                       | What it checks                                 | Notes                                                                                                                       |
+| ---------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Verify only transferred data | Data and metadata copied in this run           | AWS's recommended option; the only one in Enhanced mode                                                                     |
+| Verify all data              | The whole source against the whole destination | Basic mode's default; slow for large datasets; not available for S3 Glacier Flexible Retrieval or Deep Archive destinations |
+| Don't verify                 | Nothing after the transfer                     | In-transit integrity checks still run                                                                                       |
 
 Verification failures report causes such as checksum or metadata mismatches, or files added or removed during the run, which usually means the source changed while it was being copied.
 
@@ -130,15 +130,15 @@ Verification failures report causes such as checksum or metadata mismatches, or 
 
 The lecture predates task modes. Every task now has one, chosen at creation and not changeable afterwards ([AWS: Choosing a task mode](https://docs.aws.amazon.com/datasync/latest/userguide/choosing-task-mode.html), checked 2026-12-01):
 
-| | Basic mode | Enhanced mode |
-| --- | --- | --- |
-| Phases | Prepare, transfer, and verify run in sequence | Phases run in parallel |
-| Files per execution | Quota: 50 million (on-premises or other cloud to AWS) or 25 million (between AWS services) | "Virtually unlimited" |
-| Verification | Verifies all data by default | Verifies only transferred data |
-| Agent | Basic agent | Enhanced agent (more CPU) |
-| Logs | Unstructured | Structured JSON |
-| Location support | All location types | All except S3 on Outposts |
-| Price | Per GB | Per GB plus a fee per task execution |
+|                     | Basic mode                                                                                 | Enhanced mode                        |
+| ------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Phases              | Prepare, transfer, and verify run in sequence                                              | Phases run in parallel               |
+| Files per execution | Quota: 50 million (on-premises or other cloud to AWS) or 25 million (between AWS services) | "Virtually unlimited"                |
+| Verification        | Verifies all data by default                                                               | Verifies only transferred data       |
+| Agent               | Basic agent                                                                                | Enhanced agent (more CPU)            |
+| Logs                | Unstructured                                                                               | Structured JSON                      |
+| Location support    | All location types                                                                         | All except S3 on Outposts            |
+| Price               | Per GB                                                                                     | Per GB plus a fee per task execution |
 
 The lecture's "50 million files per job" is the Basic mode quota, and it is adjustable ([AWS: DataSync quotas](https://docs.aws.amazon.com/datasync/latest/userguide/datasync-limits.html)).
 
@@ -154,12 +154,12 @@ The FAQ still describes Enhanced mode as covering only S3, other clouds to S3, a
 
 The lecture says each agent handles 10 Gbps, around 100 TB a day, and that you add agents for more. The 100 TB figure checks out: 10 Gbps for 24 hours is about 108 TB. AWS now states the limit **per task**, not per agent, and neither figure can be raised ([AWS: DataSync quotas](https://docs.aws.amazon.com/datasync/latest/userguide/datasync-limits.html), checked 2026-12-01):
 
-| Quota | Value |
-| --- | --- |
-| Throughput per task, with an agent | 10 Gbps |
-| Throughput per task, without an agent | 5 Gbps |
-| Tasks per account per Region | 100 (adjustable) |
-| Agents per location | Up to 4 |
+| Quota                                 | Value            |
+| ------------------------------------- | ---------------- |
+| Throughput per task, with an agent    | 10 Gbps          |
+| Throughput per task, without an agent | 5 Gbps           |
+| Tasks per account per Region          | 100 (adjustable) |
+| Agents per location                   | Up to 4          |
 
 Adding agents (up to four per location) helps one task reach its limit on a large dataset ([AWS: Do I need an agent?](https://docs.aws.amazon.com/datasync/latest/userguide/do-i-need-datasync-agent.html)). Going beyond 10 Gbps in total means splitting the dataset across several tasks, for example by folder. That second point is inference from the per-task quota, not an AWS sizing rule. In practice the source storage's read speed or the WAN link is usually the bottleneck long before the quota.
 
@@ -188,15 +188,15 @@ Data between the agent and AWS is encrypted with mutual TLS 1.3 ([AWS: Encryptio
 
 The lecture says exam questions about DataSync rarely test its features. They ask whether DataSync or another method fits.
 
-| Need | Better fit | Why |
-| --- | --- | --- |
-| Copy large file or object datasets online, once or on a schedule, with metadata and verification | **DataSync** | Managed, incremental, scheduled, throttled copies |
-| On-premises applications keep using AWS storage through NFS, SMB, or iSCSI | [Storage Gateway](storage-gateway.md) | Ongoing access with a local cache, not a copy job |
-| Move existing data into AWS, then keep on-premises access to it | DataSync, then S3 File Gateway | AWS's FAQ suggests this pairing |
-| Not enough bandwidth to move the data in a reasonable time | Offline transfer | Snowball Edge for existing customers only, since 2025-11-07; AWS points new customers to DataSync, AWS Data Transfer Terminal, or Partner solutions ([AWS: Snowball Edge availability change](https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html)) |
-| An application uploads to S3 from far away | [S3 Transfer Acceleration](s3.md#s3-transfer-acceleration) and multipart upload | Speeds up the application's own S3 API calls |
-| Partners send files over SFTP, FTPS, or FTP | AWS Transfer Family | Managed protocol endpoints, not bulk copy |
-| Migrate a database and keep replicating changes | [DMS](dms.md) | Understands database engines and change data capture |
+| Need                                                                                             | Better fit                                                                      | Why                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copy large file or object datasets online, once or on a schedule, with metadata and verification | **DataSync**                                                                    | Managed, incremental, scheduled, throttled copies                                                                                                                                                                                                                                                  |
+| On-premises applications keep using AWS storage through NFS, SMB, or iSCSI                       | [Storage Gateway](storage-gateway.md)                                           | Ongoing access with a local cache, not a copy job                                                                                                                                                                                                                                                  |
+| Move existing data into AWS, then keep on-premises access to it                                  | DataSync, then S3 File Gateway                                                  | AWS's FAQ suggests this pairing                                                                                                                                                                                                                                                                    |
+| Not enough bandwidth to move the data in a reasonable time                                       | Offline transfer                                                                | Snowball Edge for existing customers only, since 2025-11-07; AWS points new customers to DataSync, AWS Data Transfer Terminal, or Partner solutions ([AWS: Snowball Edge availability change](https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html)) |
+| An application uploads to S3 from far away                                                       | [S3 Transfer Acceleration](s3.md#s3-transfer-acceleration) and multipart upload | Speeds up the application's own S3 API calls                                                                                                                                                                                                                                                       |
+| Partners send files over SFTP, FTPS, or FTP                                                      | AWS Transfer Family                                                             | Managed protocol endpoints, not bulk copy                                                                                                                                                                                                                                                          |
+| Migrate a database and keep replicating changes                                                  | [DMS](dms.md)                                                                   | Understands database engines and change data capture                                                                                                                                                                                                                                               |
 
 To estimate whether online transfer is realistic, divide the data by the link speed you can spare. At 1 Gbps fully used, 100 TB takes about nine days. Over a busy 100 Mbps link it takes months.
 

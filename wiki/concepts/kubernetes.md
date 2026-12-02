@@ -114,7 +114,7 @@ On AWS, the ingress controller is the seam where Kubernetes meets AWS networking
 
 - **State** can mean session data or data in the traditional sense.
 - **Default Kubernetes storage is ephemeral**, provided locally by a node. If a pod **moves to another node, that storage is lost.** The AWS analogy is [EC2 instance store](../services/ec2.md#instance-store) (local, non-persistent) — *not* EBS.
-- **Persistent Volumes (PVs)** provide storage whose lifecycle **outlives any single pod**. This is how you give containerized apps normal long-running storage. On AWS, [EKS](../services/eks.md) backs PVs with EBS, EFS, or FSx.
+- **Persistent Volumes (PVs)** provide storage whose lifecycle **outlives any single pod**. This is how you give containerized apps normal long-running storage. On AWS, [EKS](../services/eks.md) backs PVs with EBS, EFS, or [FSx](../services/fsx.md).
 
 > [!warning] Gotcha
 > Default pod storage is **ephemeral and node-local** — lost on pod relocation. Mentally map it to **EC2 instance store, not EBS**. Persistent storage requires a Persistent Volume.

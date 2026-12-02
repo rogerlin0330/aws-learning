@@ -226,7 +226,7 @@ Limits: up to **32 volumes** per gateway, each up to **32 TiB**, for **1,024 TiB
 
 ## FSx File Gateway
 
-FSx File Gateway presents SMB shares backed by an [Amazon FSx for Windows File Server](../concepts/storage.md#file-storage) file system, with a local cache for low-latency access from branch offices. It has not been available to new customers since 2024-10-28 ([AWS: What is FSx File Gateway](https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html)), and the lectures do not cover it.
+FSx File Gateway presents SMB shares backed by an [Amazon FSx for Windows File Server](fsx.md#fsx-for-windows-file-server) file system, with a local cache for low-latency access from branch offices. It has not been available to new customers since 2024-10-28 ([AWS: What is FSx File Gateway](https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html)), and the lectures do not cover it.
 
 ## Pricing
 

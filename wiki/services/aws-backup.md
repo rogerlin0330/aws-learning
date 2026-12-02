@@ -17,13 +17,13 @@ AWS Backup is a **fully managed data protection service**. At the SAA level, thi
 
 AWS Backup covers most of the stateful services documented in this wiki:
 
-| Category | Services |
-| --- | --- |
-| Compute | [EC2](ec2.md), VMware running within AWS |
-| Block storage | [EBS](ebs.md) |
-| File storage | [EFS](efs.md), FSx (all variants) |
-| Databases | [Aurora](aurora.md), [RDS](rds.md), [Neptune](neptune.md), [DynamoDB](dynamodb.md), DocumentDB |
-| Object storage | [S3](s3.md) |
+| Category       | Services                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Compute        | [EC2](ec2.md), VMware running within AWS                                                       |
+| Block storage  | [EBS](ebs.md)                                                                                  |
+| File storage   | [EFS](efs.md), [FSx](fsx.md) (all variants)                                                    |
+| Databases      | [Aurora](aurora.md), [RDS](rds.md), [Neptune](neptune.md), [DynamoDB](dynamodb.md), DocumentDB |
+| Object storage | [S3](s3.md)                                                                                    |
 
 ![AWS Backup supported products diagram: a context bar at the top reads "Supports a wide range of AWS products"; below it, color-coded columns group services by category — Compute (EC2, VMware), Block Storage (EBS), File Storage (EFS, FSx), Databases (Aurora, RDS, Neptune, DynamoDB, DocumentDB), Object Storage (S3) — with arrows from every service flowing right into a single central AWS Backup icon, reinforcing the central-management theme.](../assets/aws-backup-supported-products.png)
 
@@ -78,10 +78,10 @@ Vault Lock enables **Write Once, Read Many (WORM)** mode on a vault — an addit
 
 There are **two modes** ([AWS Backup Vault Lock docs](https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html)):
 
-| Mode | Removable? | Cool-off period | Use case |
-| --- | --- | --- | --- |
-| **Governance** | Yes — users with sufficient IAM permissions can remove or change the lock | None | Restrict backup management to authorized personnel; testing before committing to Compliance |
-| **Compliance** | No — once the grace time expires, the vault is **immutable**; not even AWS can change or delete it | **Grace time of at least 3 days (72 hours)** | Strict regulatory or compliance requirements |
+| Mode           | Removable?                                                                                         | Cool-off period                              | Use case                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Governance** | Yes — users with sufficient IAM permissions can remove or change the lock                          | None                                         | Restrict backup management to authorized personnel; testing before committing to Compliance |
+| **Compliance** | No — once the grace time expires, the vault is **immutable**; not even AWS can change or delete it | **Grace time of at least 3 days (72 hours)** | Strict regulatory or compliance requirements                                                |
 
 - The **`ChangeableForDays`** parameter (CLI: `--changeable-for-days`) is what makes a lock **Compliance mode**; omit it and you get **Governance mode**.
 - In Compliance mode, the lock can still be removed or reconfigured **during** the grace time. **After** the grace time it is permanent — the only escape is closing the AWS account.
@@ -99,19 +99,19 @@ There are **two modes** ([AWS Backup Vault Lock docs](https://docs.aws.amazon.co
 
 ## Exam Quick Reference
 
-| Concept | Key fact | Trigger keywords |
-| --- | --- | --- |
-| AWS Backup | Fully managed, centralized data protection | "consolidate / centralize backups", "one place" |
-| Backup plan | Frequency, window, lifecycle, vault, region copy | "schedule backups", "retention rules" |
-| Backup resource | What is backed up (RDS DB, S3 bucket, …) | "resources to protect" |
-| Vault | Destination for backups; at least 1 required | "backup storage location" |
+| Concept                 | Key fact                                                                  | Trigger keywords                                   |
+| ----------------------- | ------------------------------------------------------------------------- | -------------------------------------------------- |
+| AWS Backup              | Fully managed, centralized data protection                                | "consolidate / centralize backups", "one place"    |
+| Backup plan             | Frequency, window, lifecycle, vault, region copy                          | "schedule backups", "retention rules"              |
+| Backup resource         | What is backed up (RDS DB, S3 bucket, …)                                  | "resources to protect"                             |
+| Vault                   | Destination for backups; at least 1 required                              | "backup storage location"                          |
 | Vault Lock (Compliance) | WORM; 72-hour minimum grace, then fully immutable (even AWS can't delete) | "immutable", "WORM", "cannot be deleted by anyone" |
-| Vault Lock (Governance) | WORM; removable by privileged IAM users | "flexible", "removable lock" |
-| Cold storage | Minimum 90 days; only eligible resource types | "lower-cost tier", "archive backups" |
-| PITR / continuous | Restore to a point in time; select services (S3, RDS) | "point-in-time restore", "specific date/time" |
-| On-demand backup | Ad-hoc backup outside a plan | "manual backup", "one-off" |
-| Cross-account | Uses Organizations + Control Tower | "across multiple accounts" |
-| Cross-region copy | Copy backups to another region | "DR", "copy to another region" |
+| Vault Lock (Governance) | WORM; removable by privileged IAM users                                   | "flexible", "removable lock"                       |
+| Cold storage            | Minimum 90 days; only eligible resource types                             | "lower-cost tier", "archive backups"               |
+| PITR / continuous       | Restore to a point in time; select services (S3, RDS)                     | "point-in-time restore", "specific date/time"      |
+| On-demand backup        | Ad-hoc backup outside a plan                                              | "manual backup", "one-off"                         |
+| Cross-account           | Uses Organizations + Control Tower                                        | "across multiple accounts"                         |
+| Cross-region copy       | Copy backups to another region                                            | "DR", "copy to another region"                     |
 
 > [!tip] Depth Note
 > For SAA, AWS Backup is a **high-level awareness** topic — recognize *what it does* and *when to choose it*, not deep operational detail.

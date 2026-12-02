@@ -426,9 +426,12 @@ tags:
   - transit-gateway
   - storage-gateway
   - datasync
+  - fsx-for-windows
+  - fsx-for-lustre
+  - lustre
 certs:
   - aws-saa
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -598,7 +601,7 @@ See [Resource Policies vs Identity Policies](../concepts/resource-vs-identity-po
 
 See [S3 — Foundations](../services/s3.md#foundations) for full details.
 
-- S3 is **object storage** — distinct from **file** (EFS / FSx) and **block** ([EBS](../services/ec2.md)). The access verb in the question picks the family: *mount* / *drive* / *volume* → not S3; *shared file share between EC2s* → EFS or FSx; *whole-object HTTP* / *data lake* / *land service output* → S3
+- S3 is **object storage** — distinct from **file** ([EFS](../services/efs.md) / [FSx](../services/fsx.md)) and **block** ([EBS](../services/ec2.md)). The access verb in the question picks the family: *mount* / *drive* / *volume* → not S3; *shared file share between EC2s* → EFS or FSx; *whole-object HTTP* / *data lake* / *land service output* → S3
 - Buckets are **regional**. Classic S3 bucket names live in a **shared global namespace** across all AWS accounts and regions; newer bucket creation flows can also choose an **account-scoped regional namespace**
 - Bucket name rules: **3–63 chars**, lowercase letters + digits + hyphens + periods only, must start with a letter or digit, **cannot be IP-address-shaped** (`10.0.0.1` is invalid), **no underscores**. Avoid periods for Transfer Acceleration
 - **Object size: 0 B – 5 TB.** Single PUT cap is 5 GB → use [multipart upload](../services/s3.md#upload-performance) above that
@@ -2096,7 +2099,7 @@ A single DEK threads through: **original volume → its snapshots → restored v
 See [EFS](../services/efs.md) for full details.
 
 - **Network file system for Linux** — AWS's implementation of **NFS v4** (current docs: v4.0 and v4.1). Mounted by **many EC2 instances simultaneously, across AZs**; contrast with [EBS](../services/ebs.md) = block, one instance, one AZ
-- **Linux only** — a question mentioning **Windows** shared file storage disqualifies EFS; the answer is **FSx for Windows File Server**
+- **Linux only** — a question mentioning **Windows** shared file storage disqualifies EFS; the answer is **[FSx for Windows File Server](../services/fsx.md#fsx-for-windows-file-server)**
 - Uses **POSIX permissions**; created **inside a [VPC](../services/vpc.md)**
 - **Access is via mount targets**, never directly to the file system — mount targets live in **subnets** and take an **IP from the subnet's range**
 - **HA rule:** a mount target in **every AZ the VPC uses** (same rule as NAT gateways). One mount target in one AZ is **not** highly available
@@ -2117,6 +2120,32 @@ See [EFS](../services/efs.md) for full details.
 
 > [!warning] Gotcha — shifted defaults
 > The course says the default throughput mode is **Bursting** and teaches 2 performance / 2 throughput / 2 storage-class options. Current AWS: default throughput is **Elastic**, Max I/O is previous-generation, and there are additional storage classes (One Zone, Archive). Older exam questions follow the course framing; watch the phrasing.
+
+## Amazon FSx
+
+See [Amazon FSx](../services/fsx.md) for the lecture architecture slides, deployment types, S3 data repositories, and the full list of course figures that changed.
+
+| Question wording | Answer |
+| --- | --- |
+| Windows file shares, SMB, NTFS permissions, Active Directory, without running Windows Server yourself | **FSx for Windows File Server** |
+| Users restore earlier versions of files themselves (right-click, Previous Versions) | FSx for Windows **shadow copies (VSS)** |
+| Group shares from many file servers under one namespace, scale beyond one file system | FSx for Windows with **DFS Namespaces** |
+| Windows file shares that survive an AZ failure | FSx for Windows **Multi-AZ** (standby in a second AZ, failover in under 30 seconds) |
+| HPC, machine learning, big data, or financial modelling on Linux; POSIX; hundreds of GB/s or more | **FSx for Lustre** |
+| Process data held in S3 at file system speed, then write results back | FSx for Lustre **linked to S3** (lazy loading, then automatic export or export tasks) |
+| Cheapest, fastest temporary Lustre file system; losing data on hardware failure is acceptable | Lustre **scratch** |
+| Long-running Lustre workload that must survive hardware failure | Lustre **persistent** (replicated within one AZ) |
+| One file system serving NFS, SMB, and iSCSI, or moving from NetApp | **FSx for NetApp ONTAP** |
+
+> [!tip] Exam Tip
+>
+> - **SMB** or **Windows** means FSx for Windows; **NFS for Linux** means [EFS](../services/efs.md); **Lustre, HPC, or POSIX at very high throughput** means FSx for Lustre.
+> - FSx for Windows joins **AWS Managed Microsoft AD or a self-managed (for example on-premises) AD** directly. It does not work with AD Connector or Simple AD.
+> - FSx for Windows and FSx for Lustre are reachable from on-premises over a **VPN or Direct Connect**, and from peered VPCs or a Transit Gateway.
+> - **FSx for Lustre is single-AZ.** Scratch has no replication and does not replace failed servers. Persistent replicates within one AZ and self-heals, but an AZ failure can still take the data with it.
+
+> [!warning] Gotcha — course figures that changed
+> The Windows lecture quotes 8 MB/s to 2 GB/s; the console now offers 32 MBps to 12,288 MBps, with up to 400,000 IOPS in six Regions. The Lustre lecture says both deployment types back up to S3 with 0–35 days' retention: only persistent file systems not linked to S3 support backups, with 0–90 days. Its "50/100/200 MB/s per TiB" applies only to Persistent 1 SSD, and data repository associations now sync with S3 automatically, so `hsm_archive` is no longer the only way back.
 
 ## AWS Storage Gateway
 
@@ -3740,6 +3769,8 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 | [Storage Gateway](../services/storage-gateway.md)       | One VM or EC2 instance activated in one Region; no built-in redundancy beyond the host (e.g. vSphere HA)                           |
 | [DataSync](../services/datasync.md) task                | Regional; cross-Region copies need one location in the task's Region, and agent-based locations cannot cross Regions               |
 | [Directory Service](../services/directory-service.md)   | Regional, in 1 VPC: 2 domain controllers or connector endpoints in 2 AZs; Managed AD Enterprise can replicate to other Regions     |
+| [FSx for Windows](../services/fsx.md) file system       | Single-AZ (about 30 minutes to recover) or Multi-AZ (standby file server in a second AZ, failover in under 30 seconds)             |
+| [FSx for Lustre](../services/fsx.md) file system        | One AZ: scratch has no replication; persistent replicates within the AZ (Intelligent-Tiering across AZs)                           |
 | [SSM Parameter Store](../services/ssm.md) parameter     | Regional (multi-AZ within Region; no cross-Region replication)                                                                     |
 | [CloudTrail](../services/cloudtrail.md) trail           | Regional (all-regions trail spans every region; global service events → `us-east-1`)                                               |
 | [DMS](../services/dms.md)                               | Regional; DMS Standard replication instances are placed in VPC subnets, while DMS Serverless hides instance management             |

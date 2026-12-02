@@ -9,7 +9,7 @@ updated: 2026-12-01
 # Storage Fundamentals
 
 A cross-cutting reference for storage terminology, the three storage categories, and performance mechanics.
-AWS services map directly onto these general concepts: [EC2 instance store](../services/ec2.md#storage-options) = direct-attached ephemeral block; [EBS](../services/ec2.md#storage-options) = network-attached persistent block; [S3](../services/s3.md) = object; [EFS](../services/efs.md)/FSx = file.
+AWS services map directly onto these general concepts: [EC2 instance store](../services/ec2.md#storage-options) = direct-attached ephemeral block; [EBS](../services/ec2.md#storage-options) = network-attached persistent block; [S3](../services/s3.md) = object; [EFS](../services/efs.md)/[FSx](../services/fsx.md) = file.
 
 ## Delivery Mode
 
@@ -56,7 +56,7 @@ Storage created independently and accessed over a network fabric.
 - Access by traversing the directory tree (NFS, SMB/CIFS paths).
 - Typically delivered over a network from a dedicated file server.
 - **Can be mounted** but **cannot be booted from** — the OS doesn't get low-level block access.
-- **AWS services:** [EFS](../services/efs.md) (Linux NFS), FSx (Windows / Lustre / NetApp / OpenZFS).
+- **AWS services:** [EFS](../services/efs.md) (Linux NFS), [FSx](../services/fsx.md) (Windows / Lustre / NetApp / OpenZFS).
 
 ### Object Storage
 
