@@ -133,7 +133,9 @@ Any one link can be the bottleneck:
 
 **AWS Storage Gateway** lets on-premises servers use AWS storage through the protocols they already speak. You run a gateway close to the servers. It presents an NFS or SMB file share, iSCSI block volumes, or an iSCSI virtual tape library (VTL), keeps recently used data (or, for stored volumes, the whole dataset) on local disks, and stores the data in AWS. The servers see ordinary local storage, and the gateway turns their reads and writes into calls to AWS storage services.
 
-The gateway runs as a virtual machine on VMware ESXi, Microsoft Hyper-V, or Linux KVM, or as an EC2 instance. AWS stopped selling the Storage Gateway Hardware Appliance on 2025-05-12; existing appliances are supported until May 2028 ([AWS: Storage Gateway Hardware Appliance](https://docs.aws.amazon.com/storagegateway/latest/tgw/hardware-appliance.html), checked 2026-11-30).
+This section places Storage Gateway among the storage categories. The [AWS Storage Gateway](../services/storage-gateway.md) page covers how each type works, its limits, multi-site file sharing, tape archiving, and how to choose between stored and cached volumes.
+
+The gateway runs as a virtual machine on VMware ESXi, Microsoft Hyper-V, Linux KVM, or Nutanix AHV, or as an EC2 instance (except for stored volumes, which must keep their data on-premises). AWS stopped selling the Storage Gateway Hardware Appliance on 2025-05-12; existing appliances are supported until May 2028 ([AWS: Storage Gateway Hardware Appliance](https://docs.aws.amazon.com/storagegateway/latest/tgw/hardware-appliance.html), checked 2026-11-30).
 
 Each gateway type maps onto one of the [storage categories](#the-three-storage-categories) above:
 
@@ -142,7 +144,7 @@ Each gateway type maps onto one of the [storage categories](#the-three-storage-c
 | S3 File Gateway             | NFS or SMB file shares                                     | Objects in your own [S3](../services/s3.md) bucket, one object per file, readable with the S3 API                                                                                                             |
 | FSx File Gateway            | SMB file shares                                            | An Amazon FSx for Windows File Server file system. Closed to new customers since 2024-10-28 ([AWS: What is FSx File Gateway](https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html)) |
 | Volume Gateway, cached mode | iSCSI block volumes                                        | Primary data in S3 storage that AWS manages, which the S3 API and console cannot read; frequently used data cached on-premises. Point-in-time snapshots are EBS snapshots.                                    |
-| Volume Gateway, stored mode | iSCSI block volumes                                        | The full dataset stays on-premises; point-in-time snapshots are copied asynchronously to AWS as EBS snapshots                                                                                                 |
+| Volume Gateway, stored mode | iSCSI block volumes                                        | The full dataset stays on-premises; changes upload asynchronously, and scheduled snapshots (daily by default) are kept in AWS as EBS snapshots                                                                |
 | Tape Gateway                | An iSCSI virtual tape library for existing backup software | Virtual tapes in S3 storage that AWS manages, moved to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive when the backup software ejects them                                                          |
 
 Sources for the Volume and Tape Gateway rows: [AWS: How Volume Gateway works](https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html) and the [Storage Gateway FAQs](https://aws.amazon.com/storagegateway/faqs/), checked 2026-11-30.
@@ -156,7 +158,7 @@ Storage Gateway is an application-layer service, not part of the network path. I
 >
 > - **On-premises NFS or SMB shares backed by S3**, with files usable as S3 objects, means **S3 File Gateway**.
 > - **Replace physical tape backups without changing the backup software** means **Tape Gateway**.
-> - **iSCSI volumes backed by AWS**: cached mode keeps the primary data in AWS with a local cache, and stored mode keeps the full dataset on-premises and backs it up to AWS.
+> - **iSCSI volumes backed by AWS**: cached mode keeps the primary data in AWS with a local cache and extends capacity; stored mode keeps the full dataset on-premises, backs it up to AWS, and adds no capacity.
 
 ## Key Takeaways
 
@@ -173,4 +175,5 @@ Storage Gateway is an application-layer service, not part of the network path. I
 - [S3 — Object vs File vs Block](../services/s3.md#object-vs-file-vs-block-storage)
 - Source: [`aws_gateways_vs_endpoints.md`](../../raw/aws-cert-study-notes/aws-solution-architect/aws_gateways_vs_endpoints.md) (Storage Gateway definition)
 - [Gateways vs Endpoints](networking.md#gateways-vs-endpoints)
+- Wiki: [AWS Storage Gateway](../services/storage-gateway.md) (detailed coverage from the Adrian Cantrill Storage Gateway lectures)
 - AWS: [Storage Gateway Hardware Appliance](https://docs.aws.amazon.com/storagegateway/latest/tgw/hardware-appliance.html), [What is FSx File Gateway](https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html), [How Volume Gateway works](https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html), [Storage Gateway FAQs](https://aws.amazon.com/storagegateway/faqs/) — checked 2026-11-30

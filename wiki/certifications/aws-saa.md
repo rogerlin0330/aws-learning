@@ -1155,7 +1155,7 @@ See [Gateways vs Endpoints](../concepts/networking.md#gateways-vs-endpoints) for
 > - AWS documents **five endpoint types**: gateway, interface, Gateway Load Balancer, resource, and service-network. Exam questions mostly contrast the first two.
 > - **A private NAT gateway never reaches the internet.** It translates addresses for traffic to other VPCs or on-premises through a transit gateway or virtual private gateway. A public NAT gateway still depends on the VPC's internet gateway.
 > - A **customer gateway** is an AWS resource that describes your on-premises VPN device, not a device AWS runs.
-> - [Storage Gateway](../concepts/storage.md#hybrid-storage-aws-storage-gateway) and [API Gateway](../services/api-gateway.md) work at the application layer and do not route packets.
+> - [Storage Gateway](../services/storage-gateway.md) and [API Gateway](../services/api-gateway.md) work at the application layer and do not route packets.
 
 ### IGW vs NAT GW
 
@@ -2119,18 +2119,31 @@ See [EFS](../services/efs.md) for full details.
 
 ## AWS Storage Gateway
 
-See [Hybrid Storage: AWS Storage Gateway](../concepts/storage.md#hybrid-storage-aws-storage-gateway) for the gateway types and where each stores data.
+See [AWS Storage Gateway](../services/storage-gateway.md) for how each gateway type works, and [Hybrid Storage: AWS Storage Gateway](../concepts/storage.md#hybrid-storage-aws-storage-gateway) for where it fits among storage categories.
+
+| Gateway type                | Servers see         | Primary copy of the data                     | Pick it when the question says                                         |
+| --------------------------- | ------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
+| S3 File Gateway             | NFS or SMB shares   | Your S3 bucket, one object per file          | Files, NFS, SMB, file shares backed by S3, use files with AWS services |
+| Tape Gateway                | iSCSI tape library  | AWS-managed S3; archived tapes in S3 Glacier | Tapes, VTL, replace a physical tape library, keep backup software      |
+| Volume Gateway, stored mode | iSCSI block volumes | On-premises; EBS snapshots in AWS            | Volumes, low latency for all data, full-disk backup, DR, migration     |
+| Volume Gateway, cached mode | iSCSI block volumes | AWS-managed S3; hot data cached on-premises  | Volumes, out of local capacity, extend the data center into AWS        |
 
 > [!tip] Exam Tip
 >
-> - **On-premises NFS/SMB shares whose files should become S3 objects** means **S3 File Gateway**.
-> - **Replace physical tape backups without changing the backup software** means **Tape Gateway**, which archives ejected tapes to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive.
-> - **iSCSI volumes backed by AWS**: **cached** mode keeps primary data in AWS with a local cache of frequently used data; **stored** mode keeps the full dataset on-premises and backs it up to AWS as EBS snapshots.
-> - Storage Gateway runs as a VM (VMware ESXi, Hyper-V, KVM) or an EC2 instance. Treat the hardware appliance (no longer sold since 2025-05-12) and FSx File Gateway (closed to new customers since 2024-10-28) as legacy options.
-> - It reaches AWS over the internet, a VPN, or Direct Connect. For private connectivity from on-premises, it uses VPC interface endpoints for Storage Gateway and S3.
+> - **Match the keyword first:** volumes means **Volume Gateway**, tapes means **Tape Gateway**, files/NFS/SMB means **S3 File Gateway**. Move away only if something rules it out.
+> - **Stored vs cached:** stored keeps everything on-premises and **adds no capacity**; cached keeps primary data in AWS and is the **data center extension** answer.
+> - **Volume limits:** stored 16 TiB per volume, 512 TiB per gateway; cached 32 TiB per volume, 1 PiB per gateway; 32 volumes either way.
+> - **Tape Gateway:** virtual tapes 100 GiB to **15 TiB**, 1,500 tapes or 1 PiB per gateway; ejected tapes archive to **S3 Glacier Flexible Retrieval or Deep Archive** (unlimited) and must be retrieved to the library before reading.
+> - **S3 File Gateway** files are ordinary objects in your bucket, so S3 events, Lambda, Athena, lifecycle, and cross-Region replication work on them. Up to **50** shares per gateway.
+> - **Several sites, one bucket:** NotifyWhenUploaded plus RefreshCache (or automated cache refresh) makes new files visible elsewhere. There is **no file locking across gateways**, so use one writer and read-only shares elsewhere.
+> - Storage Gateway runs as a VM (VMware ESXi, Hyper-V, KVM, Nutanix AHV) or on EC2, but **stored volumes cannot run on EC2**. Put the gateway **on the same side as the servers that use it**: on-premises by default, on EC2 only when its clients are in AWS (for example disaster recovery). Treat the hardware appliance (no longer sold since 2025-05-12) and FSx File Gateway (closed to new customers since 2024-10-28) as legacy options.
+> - It reaches AWS over the internet, a Direct Connect public VIF, or privately through VPC interface endpoints for Storage Gateway and S3 over a VPN or Direct Connect.
 
 > [!warning] Gotcha
-> Volume Gateway data is not in your S3 buckets or EBS volumes. AWS stores it in managed S3 storage that the S3 API cannot read; only its snapshots are EBS snapshots.
+> Volume Gateway data is not in your S3 buckets or EBS volumes. AWS stores it in managed S3 storage that the S3 API cannot read; only its snapshots are EBS snapshots. Files that a lifecycle rule moves to S3 Glacier Flexible Retrieval or Deep Archive stay listed on a File Gateway share but return I/O errors until restored, and S3 Glacier Instant Retrieval is not supported.
+
+> [!warning] Gotcha — course figures that changed
+> The older three-part series says virtual tapes reach 5 TiB (now 15 TiB) and a file gateway holds 10 shares (now 50). It quotes LTO-9 at 24 TB native; the cartridge is 18 TB native, 45 TB compressed. Stored-volume backups are scheduled EBS snapshots (daily by default), not a continuous copy.
 
 ## RDS
 
@@ -3682,6 +3695,7 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 | [Direct Connect](../services/direct-connect.md) link    | A physical port in one Direct Connect location; no resilience unless you add connections on separate devices and locations         |
 | Direct Connect gateway                                  | Global (associates with VGWs and transit gateways in any Region except China)                                                      |
 | [Transit gateway](../services/transit-gateway.md)       | Regional and highly available; VPC attachments need a subnet in each AZ used                                                       |
+| [Storage Gateway](../services/storage-gateway.md)       | One VM or EC2 instance activated in one Region; no built-in redundancy beyond the host (e.g. vSphere HA)                           |
 | [SSM Parameter Store](../services/ssm.md) parameter     | Regional (multi-AZ within Region; no cross-Region replication)                                                                     |
 | [CloudTrail](../services/cloudtrail.md) trail           | Regional (all-regions trail spans every region; global service events → `us-east-1`)                                               |
 | [DMS](../services/dms.md)                               | Regional; DMS Standard replication instances are placed in VPC subnets, while DMS Serverless hides instance management             |

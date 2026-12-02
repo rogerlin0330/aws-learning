@@ -3,7 +3,7 @@ title: EBS — Elastic Block Store
 type: service
 tags: [ebs, block-storage, storage, gp2, gp3, io1, io2, block-express, volume-types, iops, throughput, elastic-volumes, credit-bucket, ssd, general-purpose, provisioned-iops, latency, per-instance-ceiling, ebs-optimized, az-boundary, snapshot, incremental-backup, fsr, fast-snapshot-restore, lazy-restore, lifecycle, multi-attach, billing, resilience, hdd, st1, sc1, throughput-optimized-hdd, cold-hdd, encryption, kms, dek, envelope-encryption, aes-256, at-rest-encryption, dek-reuse, default-encryption]
 certs: [aws-saa]
-updated: 2026-11-03
+updated: 2026-11-30
 ---
 
 # EBS — Elastic Block Store
@@ -22,10 +22,10 @@ For the broader vocabulary (direct-attached vs network-attached, ephemeral vs pe
 
 EBS takes allocations of physical disks and presents them to EC2 as **raw block devices** — indistinguishable from a locally attached disk. The EC2 instance's OS is then responsible for putting a **file system** on top:
 
-| OS | Common file systems |
-| --- | --- |
-| Linux | EXT3, EXT4, XFS |
-| Windows | NTFS |
+| OS      | Common file systems |
+| ------- | ------------------- |
+| Linux   | EXT3, EXT4, XFS     |
+| Windows | NTFS                |
 
 > [!warning] Gotcha
 > EBS provides the *raw disk*. The file system (EXT4, NTFS) comes from the **instance's OS**, not from EBS.
@@ -52,13 +52,13 @@ EBS takes allocations of physical disks and presents them to EC2 as **raw block 
 
 EBS volumes exist independently of any EC2 instance.
 
-| EC2 instance event | Effect on attached EBS volume |
-| --- | --- |
-| Stop & start | Volume persists, stays attached |
-| Restart (reboot) | Volume persists, stays attached |
-| Move to another host (after stop/start) | Volume follows the instance |
-| Terminated | Volume persists **unless** `DeleteOnTermination` was set |
-| Detached | Volume persists; can be reattached to another instance in the same AZ |
+| EC2 instance event                      | Effect on attached EBS volume                                         |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| Stop & start                            | Volume persists, stays attached                                       |
+| Restart (reboot)                        | Volume persists, stays attached                                       |
+| Move to another host (after stop/start) | Volume follows the instance                                           |
+| Terminated                              | Volume persists **unless** `DeleteOnTermination` was set              |
+| Detached                                | Volume persists; can be reattached to another instance in the same AZ |
 
 > [!tip] Exam Tip
 > EBS volumes **keep billing** even when the EC2 instance is stopped. Storage charges accrue against the volume, not the instance state.
@@ -79,14 +79,16 @@ From S3, a snapshot can restore a new volume into:
 
 #### Incremental Storage
 
-| Snapshot | What is physically stored |
-| --- | --- |
-| **First** | Full copy of **used data only** — not the allocated volume size |
-| **2nd onward** | Only the data **changed since the previous snapshot** |
+| Snapshot       | What is physically stored                                       |
+| -------------- | --------------------------------------------------------------- |
+| **First**      | Full copy of **used data only** — not the allocated volume size |
+| **2nd onward** | Only the data **changed since the previous snapshot**           |
 
 - A 40 GB volume with 10 GB written → the first snapshot stores and bills for **10 GB**, not 40 GB
 - Later snapshots **reference** earlier ones for unchanged blocks instead of re-storing them
 - The first snapshot can take time (copying all used data to S3 in the background); **EBS performance is unaffected** during this
+
+EBS snapshots are also how on-premises block data reaches EC2: [Volume Gateway](storage-gateway.md#volume-gateway) stores its point-in-time snapshots as EBS snapshots, which can be restored as EBS volumes for disaster recovery or migration.
 
 > [!warning] Gotcha — Incrementals are self-sufficient
 > With traditional backup software, deleting an incremental breaks every backup after it. **EBS does not work this way.** Deleting any snapshot causes AWS to automatically relocate the referenced data — all later snapshots remain fully restorable. You can safely delete any individual snapshot.
@@ -103,19 +105,19 @@ Three billing rules:
 
 **Worked example (the diagram):**
 
-| Snapshot | Volume | Data stored | References | Billed |
-| --- | --- | --- | --- | --- |
-| **Snap A** | 10 GiB | 10 GiB (full) | — | **10 GiB** |
-| **Snap B** | 10 GiB | 4 GiB (changed) | 6 GiB → Snap A | **4 GiB** |
-| **Snap C** | 12 GiB | 2 GiB (new) | 6 GiB → A, 4 GiB → B | **2 GiB** |
+| Snapshot   | Volume | Data stored     | References           | Billed     |
+| ---------- | ------ | --------------- | -------------------- | ---------- |
+| **Snap A** | 10 GiB | 10 GiB (full)   | —                    | **10 GiB** |
+| **Snap B** | 10 GiB | 4 GiB (changed) | 6 GiB → Snap A       | **4 GiB**  |
+| **Snap C** | 12 GiB | 2 GiB (new)     | 6 GiB → A, 4 GiB → B | **2 GiB**  |
 
 Total physical storage: **16 GiB** — not 10 + 10 + 12 = 32 GiB.
 
 #### Restore Performance
 
-| Scenario | Performance |
-| --- | --- |
-| **New blank volume** | Full performance immediately |
+| Scenario                          | Performance                                                                            |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| **New blank volume**              | Full performance immediately                                                           |
 | **Volume restored from snapshot** | **Lazy restore** — blocks pulled from S3 on first access; unrestored blocks are slower |
 
 Two ways to force full performance immediately after restoring from a snapshot:
@@ -134,11 +136,11 @@ Two ways to force full performance immediately after restoring from a snapshot:
 
 ### Resilience Hierarchy
 
-| Tier | Mechanism | Protects against |
-| --- | --- | --- |
-| 1 | EBS internal replication within the AZ | Individual disk failure |
-| 2 | Snapshot to S3 | AZ-level failure → restore to another AZ |
-| 3 | Snapshot copy across regions | Region-level failure → restore in another region |
+| Tier | Mechanism                              | Protects against                                 |
+| ---- | -------------------------------------- | ------------------------------------------------ |
+| 1    | EBS internal replication within the AZ | Individual disk failure                          |
+| 2    | Snapshot to S3                         | AZ-level failure → restore to another AZ         |
+| 3    | Snapshot copy across regions           | Region-level failure → restore in another region |
 
 ### Multi-Attach
 
@@ -159,12 +161,12 @@ EBS bills by **GB-per-month**:
 
 EBS offers multiple volume types across two media families:
 
-| Family | Types | Primary use |
-| --- | --- | --- |
-| **General Purpose SSD** | GP2, GP3 | Most workloads; default choice |
-| **Provisioned IOPS SSD** | io1, io2, io2 Block Express | High-throughput databases; latency-critical |
-| **Throughput Optimised HDD** | st1 | Big data, log processing; sequential reads |
-| **Cold HDD** | sc1 | Archival; infrequent access |
+| Family                       | Types                       | Primary use                                 |
+| ---------------------------- | --------------------------- | ------------------------------------------- |
+| **General Purpose SSD**      | GP2, GP3                    | Most workloads; default choice              |
+| **Provisioned IOPS SSD**     | io1, io2, io2 Block Express | High-throughput databases; latency-critical |
+| **Throughput Optimised HDD** | st1                         | Big data, log processing; sequential reads  |
+| **Cold HDD**                 | sc1                         | Archival; infrequent access                 |
 
 This page covers the **General Purpose SSD** types, the **Provisioned IOPS SSD** types, and the **HDD-based** types in depth.
 
@@ -232,12 +234,12 @@ GP2 performance is governed by an **I/O credit bucket** that sits between the vo
 
 The bucket refills at the volume's baseline rate, which is size-dependent:
 
-| Volume size | Baseline IOPS |
-| --- | --- |
-| < 33.33 GB | **100 IOPS** (floor — minimum regardless of size) |
-| 33.33 GB – 1 TB | **3 IOPS/GB** (formula beats floor above 33.33 GB) |
-| 1 TB – 5.33 TB | **3,000 IOPS** (baseline = burst; credit system irrelevant) |
-| ≥ 5.33 TB | **16,000 IOPS** (hard ceiling; constant regardless of further size increase) |
+| Volume size     | Baseline IOPS                                                                |
+| --------------- | ---------------------------------------------------------------------------- |
+| < 33.33 GB      | **100 IOPS** (floor — minimum regardless of size)                            |
+| 33.33 GB – 1 TB | **3 IOPS/GB** (formula beats floor above 33.33 GB)                           |
+| 1 TB – 5.33 TB  | **3,000 IOPS** (baseline = burst; credit system irrelevant)                  |
+| ≥ 5.33 TB       | **16,000 IOPS** (hard ceiling; constant regardless of further size increase) |
 
 **Key crossover points:**
 
@@ -253,14 +255,14 @@ Any GP2 volume can **burst to 3,000 IOPS** by drawing down the credit bucket fas
 
 ### GP2 Summary
 
-| Attribute | Value |
-| --- | --- |
-| Performance model | Credit bucket — size-dependent |
-| Baseline IOPS | 3 IOPS/GB (min 100, max 16,000) |
-| Burst IOPS | 3,000 (via credit bucket) |
-| Credit bucket capacity | 5.4 million credits |
+| Attribute              | Value                              |
+| ---------------------- | ---------------------------------- |
+| Performance model      | Credit bucket — size-dependent     |
+| Baseline IOPS          | 3 IOPS/GB (min 100, max 16,000)    |
+| Burst IOPS             | 3,000 (via credit bucket)          |
+| Credit bucket capacity | 5.4 million credits                |
 | Initial credit balance | Full (5.4 M = 30 min @ 3,000 IOPS) |
-| Max throughput | 250 MB/s |
+| Max throughput         | 250 MB/s                           |
 
 ## GP3 — General Purpose SSD (Flat-Rate Model)
 
@@ -320,28 +322,28 @@ No formula, no bucket, no crossover points. A 1 GB GP3 volume and a 16 TB GP3 vo
 
 ### GP3 Summary
 
-| Attribute | Value |
-| --- | --- |
-| Performance model | Flat standard + paid extras (size-independent) |
-| Standard IOPS | 3,000 (all volumes, all sizes) |
-| Standard throughput | 125 MB/s (all volumes, all sizes) |
-| Max IOPS (provisioned) | 16,000 |
-| Max throughput (provisioned) | 1,000 MB/s |
-| Base price vs GP2 | ~20% cheaper |
+| Attribute                    | Value                                          |
+| ---------------------------- | ---------------------------------------------- |
+| Performance model            | Flat standard + paid extras (size-independent) |
+| Standard IOPS                | 3,000 (all volumes, all sizes)                 |
+| Standard throughput          | 125 MB/s (all volumes, all sizes)              |
+| Max IOPS (provisioned)       | 16,000                                         |
+| Max throughput (provisioned) | 1,000 MB/s                                     |
+| Base price vs GP2            | ~20% cheaper                                   |
 
 ## GP2 vs GP3 — Side-by-Side
 
-| Attribute | GP2 | GP3 |
-| --- | --- | --- |
-| Performance model | Credit bucket — size-dependent | Flat standard + paid extras |
-| Baseline IOPS (= credit refill rate for GP2) | 3 IOPS/GB (min 100, max 16,000) | 3,000 for all volumes |
-| Burst IOPS | Up to 3,000 (via credits) | N/A — no bursting concept |
-| Max IOPS | 16,000 (at ≥ 5.33 TB) | 16,000 (paid extra) |
-| Standard throughput | Scales with size | 125 MB/s for all volumes |
-| Max throughput | **250 MB/s** | **1,000 MB/s** — 4× GP2 |
-| Initial credit balance | 5.4 M credits (≈ 30 min @ 3,000 IOPS) | N/A |
-| Base price | Higher | **~20% cheaper than GP2** |
-| AWS default today | No (was default; AWS switched to GP3) | **Yes — current default** |
+| Attribute                                    | GP2                                   | GP3                         |
+| -------------------------------------------- | ------------------------------------- | --------------------------- |
+| Performance model                            | Credit bucket — size-dependent        | Flat standard + paid extras |
+| Baseline IOPS (= credit refill rate for GP2) | 3 IOPS/GB (min 100, max 16,000)       | 3,000 for all volumes       |
+| Burst IOPS                                   | Up to 3,000 (via credits)             | N/A — no bursting concept   |
+| Max IOPS                                     | 16,000 (at ≥ 5.33 TB)                 | 16,000 (paid extra)         |
+| Standard throughput                          | Scales with size                      | 125 MB/s for all volumes    |
+| Max throughput                               | **250 MB/s**                          | **1,000 MB/s** — 4× GP2     |
+| Initial credit balance                       | 5.4 M credits (≈ 30 min @ 3,000 IOPS) | N/A                         |
+| Base price                                   | Higher                                | **~20% cheaper than GP2**   |
+| AWS default today                            | No (was default; AWS switched to GP3) | **Yes — current default**   |
 
 ## Migration and Elastic Volumes
 
@@ -409,15 +411,15 @@ The pink panel in the middle, labelled "Per Instance Performance," calls out a c
 
 ### The Three Variants
 
-| Attribute | IO1 | IO2 | IO2 Block Express |
-| --- | --- | --- | --- |
-| Release status | GA | GA | Preview (at time of notes) |
-| Size range | 4 GB – 16 TB | 4 GB – 16 TB | 4 GB – **64 TB** |
-| Max IOPS per volume | 64,000 | 64,000 | **256,000** |
-| Max throughput per volume | 1,000 MB/s | 1,000 MB/s | **4,000 MB/s** |
-| Max IOPS/GB ratio | 50 | 500 | 1,000 |
-| Per-instance max IOPS | 260,000 | 160,000 | 260,000 |
-| Per-instance max throughput | 7,500 MB/s | 4,750 MB/s | 7,500 MB/s |
+| Attribute                   | IO1          | IO2          | IO2 Block Express          |
+| --------------------------- | ------------ | ------------ | -------------------------- |
+| Release status              | GA           | GA           | Preview (at time of notes) |
+| Size range                  | 4 GB – 16 TB | 4 GB – 16 TB | 4 GB – **64 TB**           |
+| Max IOPS per volume         | 64,000       | 64,000       | **256,000**                |
+| Max throughput per volume   | 1,000 MB/s   | 1,000 MB/s   | **4,000 MB/s**             |
+| Max IOPS/GB ratio           | 50           | 500          | 1,000                      |
+| Per-instance max IOPS       | 260,000      | 160,000      | 260,000                    |
+| Per-instance max throughput | 7,500 MB/s   | 4,750 MB/s   | 7,500 MB/s                 |
 
 **Common to all three:**
 
@@ -431,11 +433,11 @@ The pink panel in the middle, labelled "Per Instance Performance," calls out a c
 
 IOPS are decoupled from size, but there is a ceiling on how aggressively you can dial performance up relative to how small the disk is:
 
-| Volume type | Max IOPS/GB |
-| --- | --- |
-| IO1 | 50 (16× GP2's 3 IOPS/GB) |
-| IO2 | 500 (10× IO1) |
-| IO2 Block Express | 1,000 (2× IO2) |
+| Volume type       | Max IOPS/GB              |
+| ----------------- | ------------------------ |
+| IO1               | 50 (16× GP2's 3 IOPS/GB) |
+| IO2               | 500 (10× IO1)            |
+| IO2 Block Express | 1,000 (2× IO2)           |
 
 > [!tip] Exam Tip
 > "MAX" is a hard upper bound, not a default. A 10 GB IO2 volume can be provisioned with up to 5,000 IOPS (500 × 10), not the full 64,000 — to reach 64,000 IOPS you need at least 128 GB.
@@ -449,28 +451,28 @@ This is the concept most likely to appear as an exam trick. There are **two inde
 
 To reach the per-instance ceiling you almost always need multiple volumes working in parallel:
 
-| Volume type | Per-instance IOPS | Per-instance throughput | Volumes needed to saturate (IO1 example) |
-| --- | --- | --- | --- |
-| IO1 | 260,000 | 7,500 MB/s | ~4+ volumes at max |
-| IO2 | 160,000 | 4,750 MB/s | ~3+ volumes at max |
-| IO2 Block Express | 260,000 | 7,500 MB/s | ~2 volumes (256,000 per volume) |
+| Volume type       | Per-instance IOPS | Per-instance throughput | Volumes needed to saturate (IO1 example) |
+| ----------------- | ----------------- | ----------------------- | ---------------------------------------- |
+| IO1               | 260,000           | 7,500 MB/s              | ~4+ volumes at max                       |
+| IO2               | 160,000           | 4,750 MB/s              | ~3+ volumes at max                       |
+| IO2 Block Express | 260,000           | 7,500 MB/s              | ~2 volumes (256,000 per volume)          |
 
 > [!warning] Gotcha — Three things must align for top performance
 > The per-instance ceiling is also gated by **EC2 instance type and size** — only the newest, largest instances support these peak numbers. The formula for maximum performance: **volume type + instance type + instance size** must all be at the top tier simultaneously. Part of what that instance gating buys you is the dedicated storage-networking lane of an [EBS-optimized instance](../services/ec2.md#ebs-optimized-instances) — the per-instance IOPS still have to *reach* the instance over the network.
 
 ### EBS Volume Type Selection Guide
 
-| Need | Pick |
-| --- | --- |
-| Default, general-purpose boot/app volume | **GP3** |
-| Up to 16,000 IOPS, cost-effective | **GP3** |
-| Up to 64,000 IOPS, consistent low latency | **IO1** or **IO2** |
-| Small volume with extreme IOPS (size-independent dial) | **IO1/IO2** |
-| Up to 256,000 IOPS, up to 64 TB | **IO2 Block Express** |
+| Need                                                          | Pick                                                                                                                                      |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Default, general-purpose boot/app volume                      | **GP3**                                                                                                                                   |
+| Up to 16,000 IOPS, cost-effective                             | **GP3**                                                                                                                                   |
+| Up to 64,000 IOPS, consistent low latency                     | **IO1** or **IO2**                                                                                                                        |
+| Small volume with extreme IOPS (size-independent dial)        | **IO1/IO2**                                                                                                                               |
+| Up to 256,000 IOPS, up to 64 TB                               | **IO2 Block Express**                                                                                                                     |
 | RAID 0 for combined IOPS (per-instance ceiling ~260,000 IOPS) | Multiple **IO2 Block Express** volumes + large instance — see [RAID 0 and the Per-Instance Ceiling](#raid-0-and-the-per-instance-ceiling) |
-| Frequent sequential access, big data / logs / data warehouses | **ST1** |
-| Infrequent / cold access, lowest cost | **SC1** |
-| Maximum possible performance, persistence not required | [Instance Store](../services/ec2.md#instance-store) |
+| Frequent sequential access, big data / logs / data warehouses | **ST1**                                                                                                                                   |
+| Infrequent / cold access, lowest cost                         | **SC1**                                                                                                                                   |
+| Maximum possible performance, persistence not required        | [Instance Store](../services/ec2.md#instance-store)                                                                                       |
 
 > [!tip] Exam Tip
 > Instance store can exceed even Block Express performance numbers, but the storage is **ephemeral** — it lives and dies with the instance. Provisioned IOPS SSD is the top choice when you need both extreme performance **and** durability.
@@ -513,27 +515,27 @@ Large I/O blocks play to a spinning disk's strength — sequential reads of big 
 
 ### ST1 vs SC1 — Comparison
 
-| Attribute | ST1 (Throughput Optimized) | SC1 (Cold HDD) |
-| --- | --- | --- |
-| Relative cost | Cheap (less than any SSD) | **Cheapest EBS storage of all** |
-| Size range | 125 GB – 16 TB | 125 GB – 16 TB |
-| I/O block size | 1 MB | 1 MB |
-| Max IOPS | 500 | 250 |
-| Max throughput | 500 MB/s | 250 MB/s |
-| Baseline performance | 40 MB/s per TB | 12 MB/s per TB |
-| Burst performance | 250 MB/s per TB | 80 MB/s per TB |
-| Access pattern | Frequent, sequential, throughput | Infrequent, cold, archival |
-| Typical use cases | Big data, data warehouses, log processing | Cold data, archives, few scans/day |
+| Attribute            | ST1 (Throughput Optimized)                | SC1 (Cold HDD)                     |
+| -------------------- | ----------------------------------------- | ---------------------------------- |
+| Relative cost        | Cheap (less than any SSD)                 | **Cheapest EBS storage of all**    |
+| Size range           | 125 GB – 16 TB                            | 125 GB – 16 TB                     |
+| I/O block size       | 1 MB                                      | 1 MB                               |
+| Max IOPS             | 500                                       | 250                                |
+| Max throughput       | 500 MB/s                                  | 250 MB/s                           |
+| Baseline performance | 40 MB/s per TB                            | 12 MB/s per TB                     |
+| Burst performance    | 250 MB/s per TB                           | 80 MB/s per TB                     |
+| Access pattern       | Frequent, sequential, throughput          | Infrequent, cold, archival         |
+| Typical use cases    | Big data, data warehouses, log processing | Cold data, archives, few scans/day |
 
 ### Credit Bucket on HDD vs GP2
 
 ST1 and SC1 reuse the same **credit-bucket concept** from [GP2](#gp2--general-purpose-ssd-credit-bucket-model), with one key difference: the unit is **MB/s** (1 MB I/O blocks), not IOPS (16 KB credits). Baseline and burst performance both scale **per TB of volume size** — a larger volume earns proportionally more baseline throughput and burst headroom, just as a larger GP2 volume earns more IOPS.
 
-| Volume type | Credit unit | Baseline refill rate |
-| --- | --- | --- |
-| GP2 | IOPS (16 KB I/O credits) | 3 IOPS/GB (min 100) |
-| ST1 | MB/s (1 MB I/O blocks) | 40 MB/s per TB |
-| SC1 | MB/s (1 MB I/O blocks) | 12 MB/s per TB |
+| Volume type | Credit unit              | Baseline refill rate |
+| ----------- | ------------------------ | -------------------- |
+| GP2         | IOPS (16 KB I/O credits) | 3 IOPS/GB (min 100)  |
+| ST1         | MB/s (1 MB I/O blocks)   | 40 MB/s per TB       |
+| SC1         | MB/s (1 MB I/O blocks)   | 12 MB/s per TB       |
 
 ### When to Choose HDD
 
@@ -569,32 +571,32 @@ For instance store architecture details (physical attachment, ephemeral behaviou
 
 ### Clear-Cut: Choose EBS
 
-| Requirement | Why instance store does not fit |
-| --- | --- |
-| **Persistence** | Instance store data is lost on stop/start, resize, host failure, or volume hardware failure |
+| Requirement                                   | Why instance store does not fit                                                                                           |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Persistence**                               | Instance store data is lost on stop/start, resize, host failure, or volume hardware failure                               |
 | **Resilience without application-level help** | EBS replicates across multiple physical disks within the AZ; snapshots bridge AZs and regions. Instance store has neither |
-| **Lifecycle isolation** | Need to detach a volume and reattach to a different instance? Only EBS supports this |
+| **Lifecycle isolation**                       | Need to detach a volume and reattach to a different instance? Only EBS supports this                                      |
 
 > [!warning] Accuracy note — reboot does not lose instance store data
 > A **restart (reboot)** keeps the instance on the same host — instance store data survives. Data is lost only when the instance **moves to a new host** (stop/start, resize, host failure, volume hardware failure). "Reboot" and "stop/start" are not the same operation; don't conflate them.
 
 ### "It Depends" — When Instance Store May Win
 
-| Scenario | Choice | Reason |
-| --- | --- | --- |
-| App has **built-in replication** (e.g. Cassandra, HDFS, distributed NoSQL) | **Instance store** across many instances | The app handles durability; you keep performance and skip EBS cost |
-| Need **super-high performance** (> ~260,000 IOPS per instance) | **Instance store** | i3 instances reach ~2 million IOPS — EBS tops out at ~260,000 per instance |
-| **Cost** is primary and the instance type already includes instance store | **Instance store** | Already included in the instance price — no reason not to use it |
+| Scenario                                                                   | Choice                                   | Reason                                                                     |
+| -------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
+| App has **built-in replication** (e.g. Cassandra, HDFS, distributed NoSQL) | **Instance store** across many instances | The app handles durability; you keep performance and skip EBS cost         |
+| Need **super-high performance** (> ~260,000 IOPS per instance)             | **Instance store**                       | i3 instances reach ~2 million IOPS — EBS tops out at ~260,000 per instance |
+| **Cost** is primary and the instance type already includes instance store  | **Instance store**                       | Already included in the instance price — no reason not to use it           |
 
 ### EBS HDD Type Selection
 
 When EBS is right but cost or throughput matters more than IOPS:
 
-| Need | Type |
-| --- | --- |
-| Cheapest storage per GB | **SC1** — the lowest-cost EBS storage overall |
-| Throughput / streaming / sequential access | **ST1** |
-| Boot volume | **Neither ST1 nor SC1** — HDD types cannot be used as boot volumes |
+| Need                                       | Type                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| Cheapest storage per GB                    | **SC1** — the lowest-cost EBS storage overall                      |
+| Throughput / streaming / sequential access | **ST1**                                                            |
+| Boot volume                                | **Neither ST1 nor SC1** — HDD types cannot be used as boot volumes |
 
 ### RAID 0 and the Per-Instance Ceiling
 
@@ -609,12 +611,12 @@ Multiple EBS volumes can be striped into a **RAID 0 set** to sum their IOPS:
 
 ### Beyond 260,000 IOPS
 
-| IOPS requirement | Storage |
-| --- | --- |
-| Up to 16,000 per volume | GP2 / GP3 |
-| 16,000–64,000 per volume | IO1 / IO2 |
-| Up to 256,000 per volume | IO2 Block Express |
-| Up to ~260,000 per instance (RAID 0) | IO2 Block Express + large instance |
+| IOPS requirement                                      | Storage                                                                       |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Up to 16,000 per volume                               | GP2 / GP3                                                                     |
+| 16,000–64,000 per volume                              | IO1 / IO2                                                                     |
+| Up to 256,000 per volume                              | IO2 Block Express                                                             |
+| Up to ~260,000 per instance (RAID 0)                  | IO2 Block Express + large instance                                            |
 | **> 260,000 per instance, non-persistent acceptable** | **[Instance Store](../services/ec2.md#instance-store)** (i3: ~2 million IOPS) |
 
 > [!warning] Gotcha — trade persistence for performance
@@ -622,19 +624,19 @@ Multiple EBS volumes can be striped into a **RAID 0 set** to sum their IOPS:
 
 ### Quick Decision Cheat-Sheet
 
-| If the question emphasizes… | Pick |
-| --- | --- |
-| Persistence / durability | **EBS** |
-| Resilience within an AZ + snapshots | **EBS** |
-| Detach & reattach to another instance | **EBS** |
+| If the question emphasizes…               | Pick                                              |
+| ----------------------------------------- | ------------------------------------------------- |
+| Persistence / durability                  | **EBS**                                           |
+| Resilience within an AZ + snapshots       | **EBS**                                           |
+| Detach & reattach to another instance     | **EBS**                                           |
 | Resilience **with** app-level replication | **Instance store** (spread across many instances) |
-| Lowest cost HDD | **ST1 / SC1** |
-| Throughput / streaming | **ST1** |
-| Boot volume | **Not ST1/SC1** |
-| 16,000–64,000 IOPS per volume | **IO1 / IO2** |
-| Up to 256,000 IOPS per volume | **IO2 Block Express** |
-| Max per instance (RAID 0) | **~260,000 IOPS** |
-| More than 260,000 IOPS, non-persistent OK | **Instance store** (millions of IOPS) |
+| Lowest cost HDD                           | **ST1 / SC1**                                     |
+| Throughput / streaming                    | **ST1**                                           |
+| Boot volume                               | **Not ST1/SC1**                                   |
+| 16,000–64,000 IOPS per volume             | **IO1 / IO2**                                     |
+| Up to 256,000 IOPS per volume             | **IO2 Block Express**                             |
+| Max per instance (RAID 0)                 | **~260,000 IOPS**                                 |
+| More than 260,000 IOPS, non-persistent OK | **Instance store** (millions of IOPS)             |
 
 ## EBS Encryption
 
@@ -682,11 +684,11 @@ The handwritten diagram below is a conceptual walkthrough of volume creation and
 
 This is the single most exam-tested EBS encryption fact:
 
-| Resource | DEK |
-| --- | --- |
-| Two volumes created **from scratch** | **Different** DEKs |
-| Snapshot of an encrypted volume | **Same DEK** as the source volume |
-| Volume created from that snapshot | **Same DEK** as the snapshot (and the original volume) |
+| Resource                             | DEK                                                    |
+| ------------------------------------ | ------------------------------------------------------ |
+| Two volumes created **from scratch** | **Different** DEKs                                     |
+| Snapshot of an encrypted volume      | **Same DEK** as the source volume                      |
+| Volume created from that snapshot    | **Same DEK** as the snapshot (and the original volume) |
 
 A single DEK threads through: **original volume → its snapshots → volumes restored from those snapshots**. To get a *different* DEK, you either create a fresh volume or re-encrypt during a `CopySnapshot` operation with a different KMS key.
 
