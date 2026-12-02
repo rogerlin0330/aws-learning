@@ -94,7 +94,7 @@ The course calls a file share linked to a bucket a **bucket share**. The path of
 - **One bucket per share.** Each share connects to one bucket. Several shares can use the same bucket, but each must use its own non-overlapping prefix, which cannot be changed after the share is created ([AWS: Create an NFS file share](https://docs.aws.amazon.com/filegateway/latest/files3/CreatingAnNFSFileShare.html)).
 - **Shares per gateway.** The old lecture slide says 10; AWS raised it to **50** in 2023 ([AWS: Storage Gateway quotas](https://docs.aws.amazon.com/general/latest/gr/sg.html); [What's New, 2023](https://aws.amazon.com/about-aws/whats-new/2023/01/amazon-s3-file-gateway-maximum-file-shares-gateway-10-50/)).
 - **Largest file.** 5 TB; larger writes fail ([Storage Gateway FAQs](https://aws.amazon.com/storagegateway/faqs/)).
-- **Authentication.** SMB shares can use Active Directory for user authentication and file permissions; NFS shares use client allow lists and squash settings.
+- **Authentication.** SMB shares can use Active Directory (on-premises, or [AWS Managed Microsoft AD](directory-service.md#aws-managed-microsoft-ad)) for user authentication and file permissions; NFS shares use client allow lists and squash settings.
 - **Caching.** The primary copy is in S3; the gateway's local cache holds recently read and written data so most access runs at local-network speed.
 
 Because the data is in your bucket, anything that reads S3 can use it: [S3 event notifications](s3.md#event-notifications) that trigger [Lambda](lambda.md), [Athena](athena.md) queries, analytics, or another Region through replication.

@@ -427,7 +427,7 @@ tags:
   - storage-gateway
 certs:
   - aws-saa
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -1231,7 +1231,7 @@ See [AWS Client VPN](../services/client-vpn.md) for the architecture and split-t
 - **What it is:** **managed OpenVPN** for individual devices. Sessions use TLS, not IPsec. Any OpenVPN client works, and AWS provides its own AWS VPN Client.
 - **Endpoint:** associated with subnets in **1 VPC** (only 1 subnet per AZ; use 2 or more AZs for HA), **or** with a **transit gateway**. An endpoint cannot use both.
 - **Client CIDR:** /22 to /12, must not overlap the VPC, and cannot be changed later.
-- **Authentication:** mutual certificates, Active Directory through Directory Service, or SAML federation. Mutual certificates can be combined with either of the others.
+- **Authentication:** mutual certificates, Active Directory through [Directory Service](../services/directory-service.md), or SAML federation. Mutual certificates can be combined with either of the others.
 - **Access:** the endpoint route table says where traffic can go, and **authorization rules** (none by default) say who may reach each network.
 - **Clients act like resources in the VPC:** internet access needs a `0.0.0.0/0` route and a NAT gateway or internet gateway path; another VPC needs peering or a transit gateway, plus routes.
 - **Full tunnel is the default:** all client traffic goes through the VPN. **Split tunnel** pushes only the endpoint's routes, so internet and local traffic go direct.
@@ -2144,6 +2144,26 @@ See [AWS Storage Gateway](../services/storage-gateway.md) for how each gateway t
 
 > [!warning] Gotcha — course figures that changed
 > The older three-part series says virtual tapes reach 5 TiB (now 15 TiB) and a file gateway holds 10 shares (now 50). It quotes LTO-9 at 24 TB native; the cartridge is 18 TB native, 45 TB compressed. Stored-volume backups are scheduled EBS snapshots (daily by default), not a continuous copy.
+
+## AWS Directory Service
+
+See [AWS Directory Service](../services/directory-service.md) for the architecture slides, editions, Hybrid Edition, and pricing, and [Directories and Active Directory](../concepts/identity-and-access.md#directories-and-active-directory) for how a directory differs from IAM and Cognito.
+
+| Directory type           | What it is                                                              | Pick it when the question says                                                               |
+| ------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Simple AD                | Standalone Samba 4 directory in AWS; 500 (Small) or 5,000 (Large) users | Samba, open source, low cost, isolated; no on-premises integration needed                    |
+| AWS Managed Microsoft AD | Real Microsoft AD DS in AWS (Windows Server 2019)                       | Real AD features, schema extensions, SharePoint, SQL Server, a **trust** with on-premises AD |
+| AD Connector             | Proxy to the on-premises AD; stores nothing in AWS                      | Use the existing on-premises directory with AWS services, no directory data in the cloud     |
+
+> [!tip] Exam Tip
+>
+> - Directory Service is a **private service in a VPC** with domain controllers (or connector endpoints) in **2 AZs**. **WorkSpaces** and seamless **EC2 domain join** need a directory registered with it.
+> - **Managed Microsoft AD** keeps its primary copy in AWS and trusts on-premises AD over a VPN or Direct Connect, so AWS services keep working if the link fails. **AD Connector** is only a proxy: if the link or the on-premises domain controllers fail, it stops working.
+> - **RDS for SQL Server** Windows Authentication needs Managed Microsoft AD (or a self-managed AD), not Simple AD or AD Connector.
+> - Corporate Windows identities point to Directory Service. A web or mobile app's customers point to [Cognito](../services/cognito.md).
+
+> [!warning] Gotcha
+> The course says to start with Simple AD as the default. AWS now says Simple AD is closed to new customers, lists it in only six Regions, and recommends Managed Microsoft AD or AD Connector. Keep the Samba and "isolated" keywords for exam questions, but do not treat Simple AD as the default. The slide's "2012 R2 mode" for Managed Microsoft AD is also out of date: it now runs Windows Server 2019 at the 2016 functional level.
 
 ## RDS
 
@@ -3696,6 +3716,7 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 | Direct Connect gateway                                  | Global (associates with VGWs and transit gateways in any Region except China)                                                      |
 | [Transit gateway](../services/transit-gateway.md)       | Regional and highly available; VPC attachments need a subnet in each AZ used                                                       |
 | [Storage Gateway](../services/storage-gateway.md)       | One VM or EC2 instance activated in one Region; no built-in redundancy beyond the host (e.g. vSphere HA)                           |
+| [Directory Service](../services/directory-service.md)   | Regional, in 1 VPC: 2 domain controllers or connector endpoints in 2 AZs; Managed AD Enterprise can replicate to other Regions     |
 | [SSM Parameter Store](../services/ssm.md) parameter     | Regional (multi-AZ within Region; no cross-Region replication)                                                                     |
 | [CloudTrail](../services/cloudtrail.md) trail           | Regional (all-regions trail spans every region; global service events → `us-east-1`)                                               |
 | [DMS](../services/dms.md)                               | Regional; DMS Standard replication instances are placed in VPC subnets, while DMS Serverless hides instance management             |

@@ -82,11 +82,11 @@ Source: [AWS: Client VPN with Transit Gateway](https://docs.aws.amazon.com/vpn/l
 
 Every endpoint needs a **server certificate in AWS Certificate Manager**, whatever the client authentication method ([AWS: client authentication](https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/client-authentication.html)). Clients then authenticate with one of these, or a permitted combination:
 
-| Method                 | How it works                                                                                                                                           | Groups in authorization rules                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| **Mutual certificate** | Each client presents a certificate signed by a CA you upload to ACM. Revoke clients with a certificate revocation list.                                | No: rules can only grant access to all users |
-| **Active Directory**   | Users sign in with directory credentials, through AWS Directory Service (AWS Managed Microsoft AD or AD Connector). MFA works if the directory has it. | Yes                                          |
-| **SAML 2.0 federated** | Users sign in through a SAML identity provider. MFA works if the identity provider has it. Needs the AWS-provided client.                              | Yes                                          |
+| Method                 | How it works                                                                                                                                                                   | Groups in authorization rules                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| **Mutual certificate** | Each client presents a certificate signed by a CA you upload to ACM. Revoke clients with a certificate revocation list.                                                        | No: rules can only grant access to all users |
+| **Active Directory**   | Users sign in with directory credentials, through [AWS Directory Service](directory-service.md) (AWS Managed Microsoft AD or AD Connector). MFA works if the directory has it. | Yes                                          |
+| **SAML 2.0 federated** | Users sign in through a SAML identity provider. MFA works if the identity provider has it. Needs the AWS-provided client.                                                      | Yes                                          |
 
 You can combine mutual certificate authentication with Active Directory or with SAML. Both checks must then pass ([AWS: client authentication](https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/client-authentication.html)).
 

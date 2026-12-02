@@ -3,7 +3,7 @@ title: Identity and Access Concepts
 type: concept
 tags: [identity, access, authentication, authorization, iam, policies, roles, federation, scp, credentials]
 certs: [aws-saa, aws-aip]
-updated: 2026-11-13
+updated: 2026-12-01
 ---
 
 # Identity and Access Concepts
@@ -19,11 +19,11 @@ Note: IAM authorization is distinct from [network-level access control](../conce
 
 ## Identity Types
 
-| Type | Long-term? | Use case |
-| --- | --- | --- |
-| IAM User | Yes | Humans, apps, service accounts needing persistent access |
-| IAM Role | No (temporary STS tokens) | [EC2](../services/ec2.md) instances, Lambda, cross-account access, federation |
-| IAM Group | N/A — not an identity | Container of users for policy attachment; cannot log in, cannot be named in resource policies |
+| Type      | Long-term?                | Use case                                                                                      |
+| --------- | ------------------------- | --------------------------------------------------------------------------------------------- |
+| IAM User  | Yes                       | Humans, apps, service accounts needing persistent access                                      |
+| IAM Role  | No (temporary STS tokens) | [EC2](../services/ec2.md) instances, Lambda, cross-account access, federation                 |
+| IAM Group | N/A — not an identity     | Container of users for policy attachment; cannot log in, cannot be named in resource policies |
 
 Prefer **IAM Roles** over IAM Users wherever possible — roles use short-lived credentials and leave no long-term secret to leak. The **5,000 IAM user per account** hard limit also forces roles-plus-federation for any large user base.
 
@@ -36,9 +36,9 @@ A **principal** is any entity that can be authenticated — a person, applicatio
 
 A role has **two policies** that answer different questions:
 
-| Policy | Question |
-| --- | --- |
-| Trust policy | *Who* can assume this role? |
+| Policy             | Question                             |
+| ------------------ | ------------------------------------ |
+| Trust policy       | *Who* can assume this role?          |
 | Permissions policy | *What* can the role do once assumed? |
 
 External identities (corporate AD, Google/Facebook, users in other AWS accounts) **cannot call AWS APIs directly** — they must assume a role first. This is how AWS handles authentication for any principal that isn't already an IAM user. See [IAM Roles](../services/iam.md#iam-roles) for the full role model.
@@ -47,11 +47,11 @@ External identities (corporate AD, Google/Facebook, users in other AWS accounts)
 
 Federation lets external identity providers serve as the source of truth for who someone is, while AWS handles authorization via roles:
 
-| Federation type | Source identity | STS API |
-| --- | --- | --- |
-| **SAML / Corporate IdP** | Active Directory, Okta, etc. | `sts:AssumeRoleWithSAML` |
-| **Web Identity** | Google / Facebook / Apple / Cognito | `sts:AssumeRoleWithWebIdentity` |
-| **Cross-account** | IAM user/role in another AWS account | `sts:AssumeRole` |
+| Federation type          | Source identity                      | STS API                         |
+| ------------------------ | ------------------------------------ | ------------------------------- |
+| **SAML / Corporate IdP** | Active Directory, Okta, etc.         | `sts:AssumeRoleWithSAML`        |
+| **Web Identity**         | Google / Facebook / Apple / Cognito  | `sts:AssumeRoleWithWebIdentity` |
+| **Cross-account**        | IAM user/role in another AWS account | `sts:AssumeRole`                |
 
 In every case the user authenticates *somewhere else*, then exchanges that proof for temporary AWS credentials tied to a role. This pattern scales to millions of users and bypasses the 5,000 IAM user limit. See [IAM Roles — When to Use Roles](../services/iam.md#when-to-use-roles) for the canonical scenarios.
 
@@ -62,6 +62,20 @@ A [Cognito user pool](../services/cognito.md#user-pools--application-sign-in) is
 A [Cognito identity pool](../services/cognito.md#identity-pools--temporary-aws-credentials) bridges from a trusted provider to **temporary AWS credentials** for direct AWS calls. With both pools, the user pool ID token is the input to this exchange. With an existing external provider, a user pool is optional. Guests can receive credentials only when guest access is enabled, using the configured guest role.
 
 The distinction is between **a token accepted by an application** and **credentials used to sign an AWS request**. Federation does not always end in STS credentials: a user pool can federate sign-in and issue application tokens only. The STS table above describes federation for AWS resource access.
+
+## Directories and Active Directory
+
+A **directory** is a third kind of identity store, alongside IAM and Cognito. It holds a corporate workforce's users, groups, and computers in a hierarchy (a domain, and domains grouped into a forest). Microsoft Active Directory is the common example. Windows machines **join** the directory, so users sign in to desktops, servers, and file shares with one set of credentials, and administrators manage those machines centrally. That is a different job from IAM, which only decides who may call AWS APIs.
+
+[AWS Directory Service](../services/directory-service.md) provides directories inside a VPC that AWS services can use. Amazon WorkSpaces, seamless EC2 domain join, RDS for SQL Server, FSx for Windows File Server, and [Client VPN](../services/client-vpn.md) all rely on one. It has three main types: Simple AD, a standalone Samba-based directory; AWS Managed Microsoft AD, real Active Directory in AWS that can trust an on-premises domain; and AD Connector, a proxy to the on-premises directory that stores nothing in AWS.
+
+A directory reaches AWS APIs through federation, as in the table above. Directory users sign in to the AWS Management Console or IAM Identity Center and receive an IAM role; they never become IAM users.
+
+| Identity store                                        | Who it identifies                                   | What it signs users in to                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [IAM](../services/iam.md)                             | Administrators, workloads, and other AWS principals | AWS APIs                                                                                  |
+| [Directory Service](../services/directory-service.md) | Corporate staff and their computers                 | Windows machines, file shares, virtual desktops, directory-aware apps; AWS through a role |
+| [Cognito user pools](../services/cognito.md)          | An application's customers                          | Web and mobile applications                                                               |
 
 ## Policy Evaluation Order
 
@@ -92,19 +106,19 @@ This applies across user policies, group policies, [resource-based policies](res
 
 [IAM](../services/iam.md) and [VPC](../services/vpc.md) security controls protect different things and must both be satisfied:
 
-| Layer | Mechanism | Controls |
-| --- | --- | --- |
-| Identity | IAM policy | Which API actions are allowed |
-| Network | [Security Group](../services/vpc.md#security-groups-sg) / [NACL](../services/vpc.md#network-acl-nacl) | Which network traffic can reach the resource |
+| Layer    | Mechanism                                                                                             | Controls                                     |
+| -------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Identity | IAM policy                                                                                            | Which API actions are allowed                |
+| Network  | [Security Group](../services/vpc.md#security-groups-sg) / [NACL](../services/vpc.md#network-acl-nacl) | Which network traffic can reach the resource |
 
 A request can be IAM-allowed but network-blocked, or network-reachable but IAM-denied. Both must pass.
 
 ## Credential Types
 
-| Credential | Used for | Source |
-| --- | --- | --- |
-| Username + password | AWS Console | IAM user |
-| Access Key ID + Secret Access Key | CLI / API (long-term) | IAM user |
+| Credential                                            | Used for               | Source                                                               |
+| ----------------------------------------------------- | ---------------------- | -------------------------------------------------------------------- |
+| Username + password                                   | AWS Console            | IAM user                                                             |
+| Access Key ID + Secret Access Key                     | CLI / API (long-term)  | IAM user                                                             |
 | Access Key ID + Secret Access Key + **Session Token** | CLI / API (short-term) | [STS — role assumption](../services/iam.md#how-assumerole-works-sts) |
 
 Temporary STS credentials are always a **triplet** including a session token — that token is what identifies the credentials as belonging to an assumed role rather than to an IAM user. Sessions typically last 15 min – 12 h; permission changes to the role take effect immediately on in-flight sessions.

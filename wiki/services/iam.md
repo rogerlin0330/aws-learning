@@ -3,7 +3,7 @@ title: IAM — Identity and Access Management
 type: service
 tags: [iam, identity, access-management, authentication, authorization, roles, users, groups, policies, sts, federation, instance-profile, ec2-instance-role]
 certs: [aws-saa, aws-aip]
-updated: 2026-11-04
+updated: 2026-12-01
 ---
 
 # IAM — Identity and Access Management
@@ -51,16 +51,16 @@ All of these go through the same [evaluation order](#policy-evaluation--priority
 
 ### Limits and Rules
 
-| Limit / Rule | Value |
-| --- | --- |
-| IAM users per account | **5,000** (hard limit) |
-| Groups a user can belong to | **10** (hard limit) |
-| Users per group | No limit |
-| Groups per account | Default **300**, increase via support ticket |
-| Nesting (groups inside groups) | **Not allowed** |
-| Built-in "all users" group | **Does not exist** — create one yourself if needed |
-| Resource policy can reference a group? | **No** — only IAM users and roles |
-| Group can be logged into? | **No** — groups have no credentials |
+| Limit / Rule                           | Value                                              |
+| -------------------------------------- | -------------------------------------------------- |
+| IAM users per account                  | **5,000** (hard limit)                             |
+| Groups a user can belong to            | **10** (hard limit)                                |
+| Users per group                        | No limit                                           |
+| Groups per account                     | Default **300**, increase via support ticket       |
+| Nesting (groups inside groups)         | **Not allowed**                                    |
+| Built-in "all users" group             | **Does not exist** — create one yourself if needed |
+| Resource policy can reference a group? | **No** — only IAM users and roles                  |
+| Group can be logged into?              | **No** — groups have no credentials                |
 
 > [!warning] Gotcha
 > Common exam traps: (1) "Add the group to the S3 bucket policy" — **impossible**, resource policies cannot name a group. (2) "Nest the Admins group inside the Engineering group" — **not supported**. (3) "Log in as the DevOps group" — groups have no credentials. (4) Hitting the 10-group-per-user ceiling on accounts with many fine-grained groups.
@@ -76,13 +76,13 @@ An **IAM Role** is an AWS identity designed to be **assumed temporarily** by one
 
 ### Roles vs Users
 
-| | IAM User | IAM Role |
-| --- | --- | --- |
-| Intended principal | Single, identifiable | Multiple or unknown |
-| Lifetime | Long-term (persistent) | Short-term (temporary STS credentials) |
-| Credentials | Password / access keys | Generated on assume — expire automatically |
-| Scale ceiling | Hard limit of **5,000 users per account** | No equivalent per-account ceiling — fits federation, large user bases |
-| Mental model | "This is *me*" | "I am *borrowing* this access right now" |
+|                    | IAM User                                  | IAM Role                                                              |
+| ------------------ | ----------------------------------------- | --------------------------------------------------------------------- |
+| Intended principal | Single, identifiable                      | Multiple or unknown                                                   |
+| Lifetime           | Long-term (persistent)                    | Short-term (temporary STS credentials)                                |
+| Credentials        | Password / access keys                    | Generated on assume — expire automatically                            |
+| Scale ceiling      | Hard limit of **5,000 users per account** | No equivalent per-account ceiling — fits federation, large user bases |
+| Mental model       | "This is *me*"                            | "I am *borrowing* this access right now"                              |
 
 When you assume a role, you **become** that role for the credential's lifetime — you do not log in as a user with the role's permissions attached. After the credentials expire, the principal must re-assume the role to get new ones.
 
@@ -90,10 +90,10 @@ When you assume a role, you **become** that role for the credential's lifetime �
 
 A role is governed by **two distinct policies**:
 
-| Policy | Question it answers | Examples of what it lists |
-| --- | --- | --- |
-| **Trust policy** | *Who* is allowed to assume this role? | IAM users, other roles, AWS services (e.g. `lambda.amazonaws.com`, `ec2.amazonaws.com`), other AWS accounts, federated identity providers (SAML, OIDC, Google/Facebook/Twitter) |
-| **Permissions policy** | *What* can the role do once assumed? | Standard IAM policy: `Action`, `Resource`, `Effect`. Same evaluation rules as for users — see [Policy Evaluation & Priority](#policy-evaluation--priority). |
+| Policy                 | Question it answers                   | Examples of what it lists                                                                                                                                                       |
+| ---------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Trust policy**       | *Who* is allowed to assume this role? | IAM users, other roles, AWS services (e.g. `lambda.amazonaws.com`, `ec2.amazonaws.com`), other AWS accounts, federated identity providers (SAML, OIDC, Google/Facebook/Twitter) |
+| **Permissions policy** | *What* can the role do once assumed?  | Standard IAM policy: `Action`, `Resource`, `Effect`. Same evaluation rules as for users — see [Policy Evaluation & Priority](#policy-evaluation--priority).                     |
 
 A principal not listed in the trust policy is denied at the **AssumeRole** step — they never get credentials at all, regardless of what the permissions policy says.
 
@@ -136,7 +136,7 @@ This is far safer than granting permanent admin: privilege escalation becomes a 
 
 #### Identity Federation — corporate IdP
 
-Organizations with an existing identity provider (e.g. Microsoft Active Directory, Okta) integrate it with AWS via roles. Staff log in with their corporate credentials; the IdP issues a SAML assertion; the user (or the console) calls `sts:AssumeRoleWithSAML` to get AWS credentials for a mapped role.
+Organizations with an existing identity provider (e.g. Microsoft Active Directory, Okta) integrate it with AWS via roles. Staff log in with their corporate credentials; the IdP issues a SAML assertion; the user (or the console) calls `sts:AssumeRoleWithSAML` to get AWS credentials for a mapped role. Users in a directory registered with [AWS Directory Service](directory-service.md) can also sign in to the console or IAM Identity Center and receive a role; they never become IAM users.
 
 This is essential at scale: the **5,000 IAM users per account** hard limit makes per-employee IAM users impractical for large organizations. With federation, a handful of roles serves an arbitrarily large workforce.
 
@@ -200,12 +200,12 @@ Every policy is a **JSON document** with one or more statements:
 
 ### Statement Fields
 
-| Field | Description |
-| --- | --- |
-| `Sid` | Optional statement identifier (recommended) |
-| `Effect` | `Allow` or `Deny` |
-| `Action` | Single string or array of actions (e.g. `s3:GetObject`) |
-| `Resource` | ARN(s) the action applies to |
+| Field      | Description                                             |
+| ---------- | ------------------------------------------------------- |
+| `Sid`      | Optional statement identifier (recommended)             |
+| `Effect`   | `Allow` or `Deny`                                       |
+| `Action`   | Single string or array of actions (e.g. `s3:GetObject`) |
+| `Resource` | ARN(s) the action applies to                            |
 
 ### Policy JSON — Case Sensitivity
 
@@ -213,29 +213,29 @@ Identity policies and [resource policies](../concepts/resource-vs-identity-polic
 
 **Case-sensitive — must match exactly:**
 
-| Element | Required casing | Examples |
-| --- | --- | --- |
-| Top-level policy keys | PascalCase | `Version`, `Statement`, `Sid`, `Effect`, `Principal`, `NotPrincipal`, `Action`, `NotAction`, `Resource`, `NotResource`, `Condition` |
-| `Effect` **values** | PascalCase | `Allow`, `Deny` — `"allow"` is rejected |
-| `Principal` sub-keys | Specific casing | `AWS`, `Service`, `Federated`, `CanonicalUser` |
-| Condition **operators** | PascalCase | `StringEquals`, `StringEqualsIgnoreCase`, `IpAddress`, `DateGreaterThan`, `Bool`, `ArnLike`, … |
+| Element                 | Required casing | Examples                                                                                                                            |
+| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Top-level policy keys   | PascalCase      | `Version`, `Statement`, `Sid`, `Effect`, `Principal`, `NotPrincipal`, `Action`, `NotAction`, `Resource`, `NotResource`, `Condition` |
+| `Effect` **values**     | PascalCase      | `Allow`, `Deny` — `"allow"` is rejected                                                                                             |
+| `Principal` sub-keys    | Specific casing | `AWS`, `Service`, `Federated`, `CanonicalUser`                                                                                      |
+| Condition **operators** | PascalCase      | `StringEquals`, `StringEqualsIgnoreCase`, `IpAddress`, `DateGreaterThan`, `Bool`, `ArnLike`, …                                      |
 
 If you write `"effect": "allow"` or `"stringequals": …`, IAM rejects the policy as malformed.
 
 **Case-insensitive at evaluation time, but write in documented casing:**
 
-| Element | Behaviour |
-| --- | --- |
-| **Action names** (`s3:GetObject`) | Matching is case-insensitive — `s3:getobject` evaluates the same — but always write the documented `service:ActionName` form |
-| **Condition key names** (`aws:SourceIp`, `s3:prefix`) | The *name* of the key matches case-insensitively; stick to the documented casing |
+| Element                                               | Behaviour                                                                                                                    |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Action names** (`s3:GetObject`)                     | Matching is case-insensitive — `s3:getobject` evaluates the same — but always write the documented `service:ActionName` form |
+| **Condition key names** (`aws:SourceIp`, `s3:prefix`) | The *name* of the key matches case-insensitively; stick to the documented casing                                             |
 
 **Depends on the operator / value:**
 
-| Element | Behaviour |
-| --- | --- |
-| **Condition values** | `StringEquals` is case-sensitive; `StringEqualsIgnoreCase` is not. Choose the operator that matches your intent. |
-| **ARNs and resource names** | Mostly case-sensitive — S3 bucket names are lowercase-only anyway, but object keys, IAM user/role names, KMS aliases, etc. are case-sensitive in the ARN |
-| **Tag keys / values in conditions** | Tags are case-sensitive in AWS; pair them with `StringEquals` vs `StringEqualsIgnoreCase` deliberately |
+| Element                             | Behaviour                                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Condition values**                | `StringEquals` is case-sensitive; `StringEqualsIgnoreCase` is not. Choose the operator that matches your intent.                                         |
+| **ARNs and resource names**         | Mostly case-sensitive — S3 bucket names are lowercase-only anyway, but object keys, IAM user/role names, KMS aliases, etc. are case-sensitive in the ARN |
+| **Tag keys / values in conditions** | Tags are case-sensitive in AWS; pair them with `StringEquals` vs `StringEqualsIgnoreCase` deliberately                                                   |
 
 > [!tip] Exam Tip
 > If you see a policy snippet in a question with lowercase `effect`, `allow`, or `stringequals`, the policy is invalid — IAM will not accept it. Element keys and condition operators are PascalCase. Action names and condition-key names *match* case-insensitively, but follow the documented casing in real policies.

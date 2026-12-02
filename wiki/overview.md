@@ -2,7 +2,7 @@
 title: AWS Learning — Overview
 type: overview
 tags: [aws, architecture, athena, redshift, data-warehouse, elasticache, caching, valkey, redis, memcached, iam, vpc, organizations, control-tower, cost, s3, ec2, ecs, eks, kubernetes, containers, cloudwatch, cloudtrail, cloudformation, bootstrapping, serverless, lambda, step-functions, api-gateway, orchestration, dns, dnssec, rds, rds-custom, aurora, dms, database, database-migration, multi-az, high-availability, acid, base, cap-theorem, global, regional, tiers, cloudfront, elb, asg, auto-scaling, sqs, sns, messaging, queues, decoupling, fifo, dead-letter-queue, kinesis, streaming, ingestion, firehose, analytics, video-streams, kafka, msk, log-vs-queue, site-to-site-vpn, client-vpn, ipsec, bgp, hybrid-networking]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # AWS Learning Overview
@@ -33,6 +33,8 @@ Account
 [IAM](services/iam.md) is a **global** layer sitting above all of this — it controls who can do what to which resources, independent of region or network topology. Network security ([Security Groups](services/vpc.md#security-groups-sg), [NACLs](services/vpc.md#network-acl-nacl)) controls traffic flows *within* this infrastructure. The two layers are complementary.
 
 [Amazon Cognito](services/cognito.md) connects application users to this identity layer: **user pools** manage sign-in and issue tokens for [API Gateway](services/api-gateway.md) or application backends; **identity pools** provide temporary IAM-role credentials when clients need direct AWS access. These are separate choices in a [serverless architecture](patterns/serverless-architecture.md), not two mandatory stages of every login.
+
+[AWS Directory Service](services/directory-service.md) covers a third kind of identity: a company's staff and their Windows machines. It runs a directory privately inside a VPC across two AZs, which services such as WorkSpaces, EC2 domain join, and RDS for SQL Server need. Its three types differ in how they relate to an on-premises directory. Simple AD is a standalone Samba-based directory. AWS Managed Microsoft AD is real Active Directory in AWS that can trust the on-premises domain and keeps working if the link drops. AD Connector stores nothing in AWS and proxies every request back on-premises, so it fails when the link does. Directory users reach AWS APIs the same way other external identities do, by receiving an IAM role.
 
 [VPC gateway endpoints](services/vpc-gateway-endpoints.md) connect private VPC workloads to same-Region [S3](services/s3.md) and [DynamoDB](services/dynamodb.md) through service-prefix-list routes. They illustrate the separation between **network path** (gateway endpoint), **permitted use of that path** (endpoint policy), and **resource authorization** (IAM/bucket policies). [PrivateLink interface endpoints](services/vpc-interface-endpoints.md) instead present private ENI addresses. For [SNS](services/sns.md), a [Route 53 private hosted zone](services/route53.md#private-hosted-zone) can make the usual service hostname resolve to those ENIs, preserving the application URL while changing its network destination. The [comparison and SNS walkthrough](services/vpc-interface-endpoints.md#gateway-endpoint-vs-interface-endpoint) connects endpoint routing, DNS, security groups, and multi-AZ placement. [Gateways vs Endpoints](concepts/networking.md#gateways-vs-endpoints) separates the two families by scope: an endpoint gives one VPC private access to one service, while a gateway connects networks or, like [AWS Storage Gateway](services/storage-gateway.md), translates on-premises storage protocols into AWS storage.
 
@@ -126,6 +128,7 @@ The [ENI (Elastic Network Interface)](concepts/networking.md) is the fundamental
 - [Redshift](services/redshift.md) — OLAP data warehouse with MPP across slices, provisioned versus Serverless, Spectrum and federated query, snapshots and cross-Region copy, loading paths, and Enhanced VPC Routing
 - [Cognito](services/cognito.md) — user directories and JWTs, identity federation and temporary AWS credentials, optional guest roles, and combined application sign-in/direct-access architectures
 - [IAM](services/iam.md) — users, groups, roles (STS / federation), policies, ARNs
+- [AWS Directory Service](services/directory-service.md) — managed directories in a VPC: Simple AD (Samba, standalone), AWS Managed Microsoft AD (real AD, trusts, Hybrid Edition), and AD Connector (proxy to on-premises AD)
 - [VPC](services/vpc.md) — subnets, routing, IGW, NACL, SG, NAT GW, gateway endpoints versus PrivateLink
 - [VPC Interface Endpoints](services/vpc-interface-endpoints.md) — PrivateLink ENIs, gateway comparison, security and HA, plus SNS private hosted zone and alias walkthrough
 - [VPC Gateway Endpoints](services/vpc-gateway-endpoints.md) — private S3/DynamoDB routing, built-in multi-AZ availability, endpoint/bucket policy distinction, and before/after diagrams
@@ -172,7 +175,7 @@ The [ENI (Elastic Network Interface)](concepts/networking.md) is the fundamental
 - [Data Integration](concepts/data-integration.md) — storage vs metadata vs transformation vs query vs orchestration; ETL/ELT and batch/streaming choices
 - [Networking](concepts/networking.md) — OSI layers, firewall layers, routing, internet connectivity patterns, gateways vs endpoints
 - [Storage Fundamentals](concepts/storage.md) — block / file / object, performance, and hybrid storage with AWS Storage Gateway
-- [Identity and Access](concepts/identity-and-access.md) — auth vs authz, identity types, role assumption, federation
+- [Identity and Access](concepts/identity-and-access.md) — auth vs authz, identity types, role assumption, federation, directories vs IAM vs Cognito
 - [Resource Policies vs Identity Policies](concepts/resource-vs-identity-policies.md) — the two policy families; cross-account & anonymous access
 - [Resource Scope](concepts/resource-scope.md) — global / regional / AZ / edge tiers; blast radius and movement cost
 - [DNS](concepts/dns.md) — resolution, record types, TTL
