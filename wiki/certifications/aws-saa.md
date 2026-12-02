@@ -425,6 +425,7 @@ tags:
   - macsec
   - transit-gateway
   - storage-gateway
+  - datasync
 certs:
   - aws-saa
 updated: 2026-12-01
@@ -770,12 +771,12 @@ See [S3 — Upload Performance](../services/s3.md#upload-performance) for full d
 - TA costs **extra per GB** transferred; AWS provides a Speed Comparison tool to verify benefit before enabling
 - Multipart and TA are **orthogonal and combinable** — multipart parallelizes the bytes, TA shortens the network path
 
-| Goal                                                 | Mechanism                                    |
-| ---------------------------------------------------- | -------------------------------------------- |
-| Upload a 50 GB file (reliability, throughput)        | **Multipart upload** (required — > 5 GB)     |
-| Globally distributed clients uploading to one bucket | **Transfer Acceleration**                    |
-| Large files **and** geographically far clients       | **Both** — multipart over the TA endpoint    |
-| Bulk transfer of petabytes from on-prem              | **Snowball / DataSync** (beyond TA's domain) |
+| Goal                                                 | Mechanism                                                                                |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Upload a 50 GB file (reliability, throughput)        | **Multipart upload** (required — > 5 GB)                                                 |
+| Globally distributed clients uploading to one bucket | **Transfer Acceleration**                                                                |
+| Large files **and** geographically far clients       | **Both** — multipart over the TA endpoint                                                |
+| Bulk transfer of petabytes from on-prem              | **[DataSync](../services/datasync.md)** online, or Snowball offline (beyond TA's domain) |
 
 > [!tip] Exam Tip
 > Pattern-match: *"large object, unreliable connection, want to resume on failure"* → **multipart upload**. *"users on multiple continents uploading to one bucket"* → **Transfer Acceleration**. *"file > 5 GB"* → multipart is **required**, not a choice. *"reduce orphaned-upload storage charges"* → lifecycle rule with `AbortIncompleteMultipartUpload`.
@@ -2144,6 +2145,27 @@ See [AWS Storage Gateway](../services/storage-gateway.md) for how each gateway t
 
 > [!warning] Gotcha — course figures that changed
 > The older three-part series says virtual tapes reach 5 TiB (now 15 TiB) and a file gateway holds 10 shares (now 50). It quotes LTO-9 at 24 TB native; the cartridge is 18 TB native, 45 TB compressed. Stored-volume backups are scheduled EBS snapshots (daily by default), not a continuous copy.
+
+## AWS DataSync
+
+See [AWS DataSync](../services/datasync.md) for the architecture slide, task modes, quotas, and the comparison with other transfer options.
+
+| Question wording | Answer |
+| --- | --- |
+| Move large NFS or SMB file shares to S3, EFS, or FSx over the network, keeping permissions and timestamps | **DataSync** with an agent on-premises |
+| Copy between EFS, FSx, and S3, including across Regions | **DataSync**, no agent needed |
+| Recurring copies outside business hours without saturating the link | DataSync **schedule** (hourly at most) and **bandwidth limit** (MiB/s) |
+| On-premises servers keep using the files after they move to AWS | DataSync to migrate, then **S3 File Gateway** for ongoing access |
+| Too much data for the available bandwidth | Offline transfer (Snowball Edge in older questions; closed to new customers since 2025-11-07) |
+
+> [!tip] Exam Tip
+>
+> - DataSync is the **online, managed copy** answer: incremental, scheduled, throttled, encrypted (TLS), with metadata preserved and data verified. It works in both directions.
+> - Components: a **task** (the job) has two **locations** (source and destination); an **agent** (VM on VMware, Hyper-V, KVM, or EC2) reads storage AWS cannot reach, over NFS, SMB, HDFS, or an object API.
+> - Privately over Direct Connect or VPN: use a **VPC interface endpoint** for DataSync. Over the internet or a public VIF: the public endpoint.
+
+> [!warning] Gotcha — course figures that changed
+> The lecture says 10 Gbps "per agent" and 50 million files "per job". AWS now states 10 Gbps per **task** with an agent (5 Gbps without), and 50 million files is the Basic mode quota; Enhanced mode, available since 2024 and widened through 2026, has no practical file limit. Destinations now include every FSx type, and sources include HDFS, object storage, and other clouds, not only NFS and SMB.
 
 ## AWS Directory Service
 
@@ -3716,6 +3738,7 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 | Direct Connect gateway                                  | Global (associates with VGWs and transit gateways in any Region except China)                                                      |
 | [Transit gateway](../services/transit-gateway.md)       | Regional and highly available; VPC attachments need a subnet in each AZ used                                                       |
 | [Storage Gateway](../services/storage-gateway.md)       | One VM or EC2 instance activated in one Region; no built-in redundancy beyond the host (e.g. vSphere HA)                           |
+| [DataSync](../services/datasync.md) task                | Regional; cross-Region copies need one location in the task's Region, and agent-based locations cannot cross Regions               |
 | [Directory Service](../services/directory-service.md)   | Regional, in 1 VPC: 2 domain controllers or connector endpoints in 2 AZs; Managed AD Enterprise can replicate to other Regions     |
 | [SSM Parameter Store](../services/ssm.md) parameter     | Regional (multi-AZ within Region; no cross-Region replication)                                                                     |
 | [CloudTrail](../services/cloudtrail.md) trail           | Regional (all-regions trail spans every region; global service events → `us-east-1`)                                               |

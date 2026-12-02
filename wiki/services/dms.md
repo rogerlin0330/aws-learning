@@ -3,7 +3,7 @@ title: DMS — Database Migration Service
 type: service
 tags: [dms, database-migration, migration, replication, cdc, full-load, replication-instance, replication-task, endpoint, dms-serverless, dcu, schema-conversion, dms-schema-conversion, sct, homogeneous-migration, heterogeneous-migration, snowball, s3, rds, aurora, redshift, dynamodb, vpc, kms, cloudwatch, cloudtrail]
 certs: [aws-saa]
-updated: 2026-11-04
+updated: 2026-12-01
 ---
 
 # DMS — Database Migration Service
@@ -98,6 +98,9 @@ For very large migrations, the network can be the bottleneck. DMS can be paired 
 5. If CDC is part of the plan, DMS applies changes that occurred after the initial bulk extract.
 
 This pattern is for multi-TB or larger migrations where over-the-network bulk copy would take too long or consume too much production bandwidth. It does not replace CDC; it gives CDC a smaller catch-up window after the baseline data lands.
+
+> [!warning] Gotcha
+> Snowball Edge has been available only to existing customers since 2025-11-07 ([AWS: Snowball Edge availability change](https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html), checked 2026-12-01). The pattern still appears in exam material, but a new design would use an online path for the baseline, such as files copied to S3 with [AWS DataSync](datasync.md), or AWS's suggested alternatives (AWS Data Transfer Terminal or Partner solutions).
 
 ## Networking and Security
 

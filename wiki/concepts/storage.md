@@ -1,9 +1,9 @@
 ---
 title: Storage Fundamentals
 type: concept
-tags: [storage, block-storage, file-storage, object-storage, ebs, instance-store, s3, efs, fsx, iops, throughput, ephemeral, persistent, direct-attached, network-attached, storage-gateway, hybrid-storage]
+tags: [storage, block-storage, file-storage, object-storage, ebs, instance-store, s3, efs, fsx, iops, throughput, ephemeral, persistent, direct-attached, network-attached, storage-gateway, hybrid-storage, datasync, data-transfer]
 certs: [aws-saa]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Storage Fundamentals
@@ -159,6 +159,10 @@ Storage Gateway is an application-layer service, not part of the network path. I
 > - **On-premises NFS or SMB shares backed by S3**, with files usable as S3 objects, means **S3 File Gateway**.
 > - **Replace physical tape backups without changing the backup software** means **Tape Gateway**.
 > - **iSCSI volumes backed by AWS**: cached mode keeps the primary data in AWS with a local cache and extends capacity; stored mode keeps the full dataset on-premises, backs it up to AWS, and adds no capacity.
+
+### Copying data rather than using it in place
+
+Storage Gateway leaves the servers working against AWS storage. Copying a dataset into AWS is a different job. [AWS DataSync](../services/datasync.md) reads file and object storage (NFS, SMB, HDFS, object stores, or other clouds) through an agent near the data and copies it to S3, EFS, or FSx, or between those services without an agent. It keeps file metadata, verifies what it copied, and runs once or on a schedule. Afterwards the data simply sits at the destination; nothing on-premises keeps using it through DataSync.
 
 ## Key Takeaways
 

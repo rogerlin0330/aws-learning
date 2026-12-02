@@ -3,7 +3,7 @@ title: AWS Storage Gateway
 type: service
 tags: [storage-gateway, hybrid-storage, s3-file-gateway, fsx-file-gateway, volume-gateway, cached-volumes, stored-volumes, tape-gateway, vtl, iscsi, nfs, smb, ebs-snapshots, s3, s3-glacier, data-center-extension, migration, disaster-recovery]
 certs: [aws-saa]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # AWS Storage Gateway
@@ -16,6 +16,8 @@ The course frames it as a bridge for four jobs:
 - **Backup and disaster recovery.** Volumes or files stay usable on-premises, and a copy builds up in AWS, where it can be restored.
 - **Tape replacement.** Backup software keeps writing to "tapes", but the tapes are virtual and stored in S3 and S3 Glacier.
 - **Migration.** Data moves into AWS gradually, while systems keep running on-premises.
+
+Storage Gateway gives servers ongoing access to AWS storage. When the goal is to copy a dataset into AWS once, or on a schedule, [AWS DataSync](datasync.md) is the copy tool; AWS suggests migrating existing data with DataSync and then using S3 File Gateway if on-premises users still need the files.
 
 You choose the gateway type when you create the gateway, so the decision is architectural: which protocol the servers need, and whether the primary copy of the data should live on-premises or in AWS.
 
@@ -240,6 +242,7 @@ Storage Gateway pricing combines the storage it uses in AWS (S3, S3 Glacier clas
 > - **Tape Gateway:** virtual tapes in S3; ejected tapes archived to S3 Glacier Flexible Retrieval or Deep Archive; unlimited archive.
 > - **S3 File Gateway:** each file is an object in **your** bucket, so S3 events, Lambda, Athena, lifecycle, and replication all apply. Volume and Tape data is **not** readable through the S3 API.
 > - **Several sites on one bucket:** use NotifyWhenUploaded and RefreshCache (or automated cache refresh) to show new files; there is **no file locking**, so keep one writer.
+> - **Ongoing access vs a one-off copy:** Storage Gateway lets on-premises servers keep working with data stored in AWS, through a local file share, volume, or tape library, while [DataSync](datasync.md) only copies data from one location to another, once or on a schedule; nothing keeps using it once the copy finishes.
 > - **Place the gateway on the same side as the servers that use it**, which normally means on-premises. A gateway on EC2 (not possible for stored volumes) serves clients in AWS, such as disaster recovery or reading old tapes after a migration.
 > - The gateway reaches AWS over the internet, a Direct Connect public VIF, or privately through a VPC interface endpoint.
 
