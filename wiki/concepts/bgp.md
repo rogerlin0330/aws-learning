@@ -1,7 +1,7 @@
 ---
 title: Border Gateway Protocol (BGP)
 type: concept
-tags: [bgp, routing, autonomous-system, asn, as-path, as-path-prepending, local-preference, med, ebgp, ibgp, dynamic-routing, hybrid-networking, networking, bgp-authentication, tcp-md5, tcp-ao, bgp-communities]
+tags: [networking, hybrid]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

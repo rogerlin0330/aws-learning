@@ -1,7 +1,7 @@
 ---
 title: Amazon ElastiCache
 type: service
-tags: [elasticache, caching, in-memory, valkey, redis, memcached, session-state, read-heavy, lazy-loading, write-through, ttl, global-datastore]
+tags: [nosql_databases_and_dynamodb, elasticache, cache]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

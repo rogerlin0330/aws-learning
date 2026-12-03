@@ -1,7 +1,7 @@
 ---
 title: EFS
 type: service
-tags: [efs, storage, file-storage, nfs, linux, posix, mount-target, hybrid]
+tags: [network_storage_and_data_lifecycle, efs, storage]
 certs: [aws-saa]
 updated: 2026-07-07
 ---

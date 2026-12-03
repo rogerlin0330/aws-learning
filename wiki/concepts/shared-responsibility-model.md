@@ -1,7 +1,7 @@
 ---
 title: Shared Responsibility Model
 type: concept
-tags: [shared-responsibility, security, compliance, iaas, paas, saas, cloud-service-models, ec2, rds, lambda, s3, dynamodb, patching, encryption, resilience, backups]
+tags: [security]
 certs: [aws-saa]
 updated: 2026-12-02
 ---

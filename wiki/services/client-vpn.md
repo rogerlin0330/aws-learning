@@ -1,7 +1,7 @@
 ---
 title: AWS Client VPN
 type: service
-tags: [client-vpn, vpn, openvpn, tls, remote-access, split-tunnel, authorization-rules, transit-gateway, vpc-peering, nat-gateway, cloudwatch, hybrid-networking, high-availability]
+tags: [hybrid_environments_and_migration, client-vpn, networking, hybrid]
 certs: [aws-saa]
 updated: 2026-11-28
 ---

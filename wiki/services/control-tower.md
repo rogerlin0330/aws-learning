@@ -1,7 +1,7 @@
 ---
 title: AWS Control Tower
 type: service
-tags: [control-tower, multi-account, governance, organizations, landing-zone, guardrails, account-factory]
+tags: [iam_accounts_and_aws_organisations, control-tower, governance]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

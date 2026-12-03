@@ -1,7 +1,7 @@
 ---
 title: AWS Config
 type: service
-tags: [config, config-rules, configuration-item, configuration-history, compliance, auditing, remediation, ssm-automation, eventbridge, sns, aggregator, conformance-packs, governance, security, pricing]
+tags: [security_deployments_and_operations, config, governance]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

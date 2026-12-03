@@ -1,7 +1,7 @@
 ---
 title: Aurora
 type: service
-tags: [aurora, database, relational, rds, dms, cluster, cluster-volume, shared-storage, replicas, failover, cluster-endpoint, reader-endpoint, custom-endpoint, instance-endpoint, storage-billing, high-watermark, dynamic-resizing, backtrack, fast-clone, copy-on-write, serverless, aurora-serverless, acu, proxy-fleet, data-api, scale-to-zero, global-database, cross-region, dr, rpo, rto, switchover, multi-master, quorum, read-scaling, high-availability, mysql, postgresql, savings-plans, reserved-instances]
+tags: [relational_database_service, aurora, rds, database, high-availability]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

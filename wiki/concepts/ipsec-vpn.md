@@ -1,7 +1,7 @@
 ---
 title: IPsec VPN Fundamentals
 type: concept
-tags: [ipsec, vpn, ike, ikev1, ikev2, diffie-hellman, security-association, policy-based-vpn, route-based-vpn, encryption, networking, hybrid-networking]
+tags: [networking, hybrid, encryption]
 certs: [aws-saa]
 updated: 2026-11-26
 ---

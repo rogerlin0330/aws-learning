@@ -1,7 +1,7 @@
 ---
 title: Simple Notification Service (SNS)
 type: service
-tags: [sns, messaging, integration, pubsub, fanout, decoupling]
+tags: [serverless_and_application_services, sns, application-integration]
 certs: [aws-saa]
 updated: 2026-11-05
 ---

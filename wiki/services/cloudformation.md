@@ -1,7 +1,7 @@
 ---
 title: CloudFormation
 type: service
-tags: [cloudformation, iac, infrastructure-as-code, template, stack, logical-resource, physical-resource, parameters, pseudo-parameters, intrinsic-functions, mappings, conditions, outputs, dependson, creation-policy, wait-condition, cfn-init, configsets, cfn-signal, cfn-hup, deletion-policy, update-replace-policy, change-sets, drift, stack-roles, custom-resources, bootstrapping, ec2, user-data]
+tags: [infrastructure_as_code, cloudformation, iac]
 certs: [aws-saa]
 updated: 2026-11-20
 ---

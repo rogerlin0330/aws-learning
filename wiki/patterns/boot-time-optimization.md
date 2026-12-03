@@ -1,7 +1,7 @@
 ---
 title: Boot Time to Service Time — AMI Baking vs Bootstrapping
 type: pattern
-tags: [boot-time-to-service-time, ami-baking, bootstrapping, golden-image, ec2, user-data, cfn-init, image-builder, packer, scaling, ha]
+tags: [compute, scaling]
 certs: [aws-saa]
 updated: 2026-06-10
 ---

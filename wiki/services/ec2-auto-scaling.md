@@ -1,7 +1,7 @@
 ---
 title: EC2 Auto Scaling (Auto Scaling Groups)
 type: service
-tags: [ec2-auto-scaling, asg, auto-scaling, ec2, elb, scaling-policies, target-tracking, step-scaling, simple-scaling, scheduled-scaling, cooldown, instance-warmup, lifecycle-hooks, sns, sqs, eventbridge, cloudwatch, self-healing, high-availability]
+tags: [ha_and_scaling, ec2-auto-scaling, ec2, scaling, high-availability]
 certs: [aws-saa]
 updated: 2026-07-15
 ---

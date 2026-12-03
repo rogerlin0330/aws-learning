@@ -1,7 +1,7 @@
 ---
 title: AWS Secrets Manager
 type: service
-tags: [secrets-manager, credentials, rotation, iam, kms, lambda, rds, postgresql, spring-boot, druid, jdbc, connection-pool]
+tags: [security_deployments_and_operations, secrets-manager, security]
 certs: [aws-saa]
 updated: 2026-11-14
 ---

@@ -1,7 +1,7 @@
 ---
 title: Amazon GuardDuty
 type: service
-tags: [guardduty, threat-detection, security, findings, threat-intelligence, machine-learning, vpc-flow-logs, cloudtrail, dns-logs, eventbridge, lambda, sns, remediation, organizations, delegated-administrator, protection-plans]
+tags: [security_deployments_and_operations, guardduty, security]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

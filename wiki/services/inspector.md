@@ -1,7 +1,7 @@
 ---
 title: Amazon Inspector
 type: service
-tags: [inspector, vulnerability-management, cve, ec2, ecr, lambda, ssm, ebs-snapshots, network-reachability, cis-benchmarks, findings, eventbridge, security-hub, organizations, delegated-administrator]
+tags: [security_deployments_and_operations, inspector, security]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

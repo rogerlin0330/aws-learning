@@ -1,7 +1,7 @@
 ---
 title: Systems Manager (SSM)
 type: service
-tags: [ssm, systems-manager, parameter-store, secrets, configuration, security, kms]
+tags: [systems_manager, ssm, governance]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

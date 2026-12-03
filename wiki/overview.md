@@ -1,7 +1,7 @@
 ---
 title: AWS Learning — Overview
 type: overview
-tags: [aws, architecture, athena, redshift, data-warehouse, elasticache, caching, valkey, redis, memcached, iam, vpc, organizations, control-tower, cost, s3, ec2, ecs, eks, kubernetes, containers, cloudwatch, cloudtrail, cloudformation, bootstrapping, serverless, lambda, step-functions, api-gateway, orchestration, dns, dnssec, rds, rds-custom, aurora, dms, database, database-migration, multi-az, high-availability, acid, base, cap-theorem, global, regional, tiers, cloudfront, elb, asg, auto-scaling, sqs, sns, messaging, queues, decoupling, fifo, dead-letter-queue, kinesis, streaming, ingestion, firehose, analytics, video-streams, kafka, msk, log-vs-queue, site-to-site-vpn, client-vpn, ipsec, bgp, hybrid-networking, storage-gateway, datasync]
+tags: [architecture]
 updated: 2026-12-02
 ---
 

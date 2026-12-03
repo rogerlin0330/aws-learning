@@ -1,7 +1,7 @@
 ---
 title: AWS Organizations
 type: service
-tags: [organizations, billing, multi-account, scp, governance, control-tower]
+tags: [iam_accounts_and_aws_organisations, organizations, governance]
 certs: [aws-saa]
 updated: 2026-06-09
 ---

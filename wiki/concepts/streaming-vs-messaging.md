@@ -1,7 +1,7 @@
 ---
 title: Streaming vs Messaging — Kinesis, SQS, and Kafka
 type: concept
-tags: [streaming, messaging, kinesis, sqs, kafka, msk, queues, log, decoupling, ingestion, replay, ordering, partitions, shards]
+tags: [streaming, application-integration]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

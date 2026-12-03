@@ -1,7 +1,7 @@
 ---
 title: AWS Transit Gateway
 type: service
-tags: [transit-gateway, tgw, networking, hybrid-networking, transitive-routing, hub-and-spoke, vpc-attachment, vpn-attachment, direct-connect-gateway, transit-vif, tgw-peering, route-tables, appliance-mode, aws-ram, vpc-peering, ecmp, allowed-prefixes, asn]
+tags: [hybrid_environments_and_migration, transit-gateway, networking, hybrid]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

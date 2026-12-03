@@ -1,7 +1,7 @@
 ---
 title: Lambda@Edge
 type: service
-tags: [lambda-edge, cloudfront, lambda, edge, caching, redirects]
+tags: [global_content_delivery_and_optimization, lambda-edge, cloudfront, edge, serverless]
 certs: [aws-saa]
 updated: 2026-11-10
 ---

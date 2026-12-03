@@ -1,7 +1,7 @@
 ---
 title: AWS WAF
 type: service
-tags: [waf, web-application-firewall, layer-7, firewall, web-acl, protection-pack, rule-groups, managed-rules, rate-based-rules, wcu, captcha, challenge, labels, bot-control, fraud-control, logging, security, pricing]
+tags: [security_deployments_and_operations, waf, security]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

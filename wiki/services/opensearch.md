@@ -1,7 +1,7 @@
 ---
 title: Amazon OpenSearch Service
 type: service
-tags: [opensearch, elasticsearch, kibana, search, full-text-search, log-analytics, near-real-time, domain, serverless, ocu, opensearch-ingestion, opensearch-dashboards, multi-az, vector-search, rag, siem, clickstream]
+tags: [nosql_databases_and_dynamodb, opensearch, search, analytics]
 certs: [aws-saa, aws-aip]
 updated: 2026-11-13
 ---

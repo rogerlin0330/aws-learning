@@ -1,7 +1,7 @@
 ---
 title: Amazon Athena for Apache Spark
 type: service
-tags: [athena, spark, pyspark, analytics, serverless, s3, notebooks, dataframes, dpu, workgroups, glue-data-catalog, iceberg, delta-lake, data-engineering, etl, sagemaker-unified-studio]
+tags: [nosql_databases_and_dynamodb, athena-spark, athena, analytics, serverless]
 certs: [aws-saa]
 updated: 2026-11-12
 ---

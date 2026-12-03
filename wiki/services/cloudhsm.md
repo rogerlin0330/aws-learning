@@ -1,7 +1,7 @@
 ---
 title: AWS CloudHSM
 type: service
-tags: [cloudhsm, hsm, kms, custom-key-store, fips-140-3, non-fips, pkcs11, jce, cng, ksp, openssl, ssl-offload, tde, oracle, certificate-authority, encryption, key-management, security]
+tags: [security_deployments_and_operations, cloudhsm, security, encryption]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

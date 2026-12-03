@@ -1,7 +1,7 @@
 ---
 title: Amazon CloudFront
 type: service
-tags: [cloudfront, cdn, caching, ttl, invalidation, origins, oai, oac, signed-urls, signed-cookies, tls]
+tags: [global_content_delivery_and_optimization, cloudfront, edge, networking]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

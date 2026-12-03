@@ -1,7 +1,7 @@
 ---
 title: Amazon ECS
 type: service
-tags: [ecs, eks, kubernetes, containers, fargate, ec2, ecr, task-definition, task-role, service, cluster, launch-type, capacity-provider, eni, auto-scaling]
+tags: [containers_ecs_and_ecr, ecs, containers]
 certs: [aws-saa]
 updated: 2026-06-05
 ---

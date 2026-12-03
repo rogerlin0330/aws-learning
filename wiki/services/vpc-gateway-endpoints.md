@@ -1,7 +1,7 @@
 ---
 title: VPC Gateway Endpoints
 type: service
-tags: [vpc, gateway-endpoints, networking, s3, dynamodb, prefix-lists, endpoint-policies, private-access]
+tags: [advanced_vpc_networking, vpc-gateway-endpoints, vpc, networking]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

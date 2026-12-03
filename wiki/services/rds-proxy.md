@@ -1,7 +1,7 @@
 ---
 title: RDS Proxy
 type: service
-tags: [rds-proxy, rds, aurora, database, connection-pooling, multiplexing, serverless, lambda, high-availability, failover, secrets-manager, iam, vpc, session-pinning, reader-endpoint]
+tags: [relational_database_service, rds-proxy, rds, database]
 certs: [aws-saa]
 updated: 2026-07-16
 ---

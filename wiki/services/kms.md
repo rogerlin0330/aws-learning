@@ -1,7 +1,7 @@
 ---
 title: KMS — Key Management Service
 type: service
-tags: [kms, security, encryption, cryptography, key-management]
+tags: [simple_storage_service, kms, security, encryption]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

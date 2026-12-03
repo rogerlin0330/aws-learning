@@ -1,7 +1,7 @@
 ---
 title: Cost Optimization — Purchase Plans
 type: pattern
-tags: [cost, savings-plans, reserved-instances, spot, organizations]
+tags: [cost]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

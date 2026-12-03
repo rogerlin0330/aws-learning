@@ -1,7 +1,7 @@
 ---
 title: AWS Storage Gateway
 type: service
-tags: [storage-gateway, hybrid-storage, s3-file-gateway, fsx-file-gateway, volume-gateway, cached-volumes, stored-volumes, tape-gateway, vtl, iscsi, nfs, smb, ebs-snapshots, s3, s3-glacier, data-center-extension, migration, disaster-recovery]
+tags: [hybrid_environments_and_migration, storage-gateway, storage, hybrid]
 certs: [aws-saa]
 updated: 2026-12-01
 ---

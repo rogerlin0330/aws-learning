@@ -1,7 +1,7 @@
 ---
 title: Amazon Redshift
 type: service
-tags: [redshift, analytics, data-warehouse, olap, oltp, columnar, mpp, provisioned, serverless, leader-node, compute-node, slices, rpu, namespace, workgroup, multi-az, snapshots, spectrum, federated-query, copy, unload, ra3, rg]
+tags: [nosql_databases_and_dynamodb, redshift, analytics]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

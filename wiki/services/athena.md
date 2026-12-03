@@ -1,7 +1,7 @@
 ---
 title: Amazon Athena
 type: service
-tags: [athena, analytics, sql, serverless, s3, schema-on-read, glue-data-catalog, workgroups, capacity-reservations, federated-query, partitioning, parquet, logs]
+tags: [nosql_databases_and_dynamodb, athena, analytics, serverless]
 certs: [aws-saa]
 updated: 2026-11-12
 ---

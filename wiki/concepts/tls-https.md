@@ -1,7 +1,7 @@
 ---
 title: TLS and HTTPS
 type: concept
-tags: [tls, https, security, certificates, acm, networking]
+tags: [security, encryption, networking]
 certs: [aws-saa]
 updated: 2026-11-10
 ---

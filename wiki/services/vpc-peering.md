@@ -1,7 +1,7 @@
 ---
 title: VPC Peering
 type: service
-tags: [vpc, peering, networking, routing, cidr, dns, security-groups]
+tags: [advanced_vpc_networking, vpc-peering, vpc, networking]
 certs: [aws-saa]
 updated: 2026-11-05
 ---

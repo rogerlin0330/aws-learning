@@ -1,7 +1,7 @@
 ---
 title: Amazon CloudWatch
 type: service
-tags: [cloudwatch, monitoring, logging, observability, ec2, lambda, cloudtrail, vpc, cloudwatch-agent, cwagent, metrics, parameter-store, instance-role, log-group, log-stream]
+tags: [aws_fundamentals, cloudwatch, monitoring]
 certs: [aws-saa]
 updated: 2026-11-05
 ---

@@ -1,7 +1,7 @@
 ---
 title: AWS Backup
 type: service
-tags: [aws-backup, backup, data-protection, vault, vault-lock, worm, cold-storage, pitr, dr]
+tags: [network_storage_and_data_lifecycle, aws-backup, backup, disaster-recovery]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

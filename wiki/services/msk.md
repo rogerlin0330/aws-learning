@@ -1,7 +1,7 @@
 ---
 title: Amazon MSK
 type: service
-tags: [msk, kafka, apache-kafka, streaming, event-driven, topics, partitions, offsets, consumer-groups, express-brokers, msk-serverless, msk-connect, firehose, data-delivery, public-access, iam, sasl-scram, mtls, privatelink]
+tags: [nosql_databases_and_dynamodb, msk, streaming]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

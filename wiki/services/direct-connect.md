@@ -1,7 +1,7 @@
 ---
 title: AWS Direct Connect
 type: service
-tags: [direct-connect, dx, hybrid-networking, dx-location, cross-connect, loa-cfa, hosted-connection, virtual-interface, vif, private-vif, public-vif, transit-vif, direct-connect-gateway, bgp, vlan, subinterface, bgp-peer-ip, bgp-communities, local-preference, vrf, resilience, high-availability, resiliency-toolkit, lag, macsec, vpn, private-ip-vpn, transit-gateway]
+tags: [hybrid_environments_and_migration, direct-connect, networking, hybrid]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

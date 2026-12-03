@@ -1,7 +1,7 @@
 ---
 title: Networking Concepts
 type: concept
-tags: [networking, eni, elastic-network-interface, osi, firewall, layer-7-firewall, waf, ephemeral-ports, ip-addresses, routing, hybrid-networking, vpn, ipsec, bgp, vpc-endpoints, gateways, privatelink, storage-gateway]
+tags: [networking]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

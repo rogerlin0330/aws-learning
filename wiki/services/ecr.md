@@ -1,7 +1,7 @@
 ---
 title: Amazon ECR
 type: service
-tags: [ecr, containers, container-image, container-registry, ecs, eks, fargate, docker, iam, inspector, image-scanning, cloudwatch, cloudtrail, eventbridge, replication, cross-region, cross-account]
+tags: [containers_ecs_and_ecr, ecr, containers]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

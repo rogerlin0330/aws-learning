@@ -1,7 +1,7 @@
 ---
 title: VPC Interface Endpoints
 type: service
-tags: [vpc, interface-endpoints, privatelink, networking, eni, dns, route53, sns, private-access, ec2-instance-connect, eice]
+tags: [advanced_vpc_networking, vpc-interface-endpoints, vpc, networking]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

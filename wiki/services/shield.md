@@ -1,7 +1,7 @@
 ---
 title: AWS Shield
 type: service
-tags: [shield, shield-standard, shield-advanced, ddos, volumetric, syn-flood, http-flood, srt, proactive-engagement, cost-protection, protection-groups, health-based-detection, waf, firewall-manager, security, pricing]
+tags: [security_deployments_and_operations, shield, security]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

@@ -1,7 +1,7 @@
 ---
 title: AWS Lambda
 type: service
-tags: [lambda, compute, serverless, faas, event-driven, execution-role, resource-policy, vpc, eni, invocation, synchronous, asynchronous, event-source-mapping, idempotency, cold-start, warm-start, provisioned-concurrency, versions, aliases, container-image, cloudwatch, x-ray, dlq, destinations]
+tags: [serverless_and_application_services, lambda, serverless, compute]
 certs: [aws-saa]
 updated: 2026-12-02
 ---

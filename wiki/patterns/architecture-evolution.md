@@ -1,7 +1,7 @@
 ---
 title: Architecture Evolution — Coupling, Queues & Event-Driven
 type: pattern
-tags: [architecture, decoupling, coupling, monolithic, tiered, microservices, event-driven, queue, sqs, eventbridge, worker-fleet, synchronous, asynchronous, serverless, scale-to-zero, producer, consumer, events]
+tags: [architecture, serverless, application-integration]
 certs: [aws-saa]
 updated: 2026-07-31
 ---

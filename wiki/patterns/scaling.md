@@ -1,7 +1,7 @@
 ---
 title: Scaling — Horizontal vs Vertical
 type: pattern
-tags: [scaling, horizontal-scaling, vertical-scaling, scale-out, scale-in, elasticity, load-balancer, sessions, stateless, sticky-sessions, ha]
+tags: [scaling, high-availability]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

@@ -60,6 +60,10 @@ updated: YYYY-MM-DD
 ---
 ```
 
+- Keep `tags` short: tags group pages for browsing, they are not a keyword index. Do not tag every service, feature, or term a page mentions or links to.
+  - Service pages: the Cantrill SAA-C03 course-section tag first (section name in lowercase, words joined by `_`, `&` written as `and`, parentheticals dropped, e.g. `infrastructure_as_code`), then the service's own slug, the parent service slug only when the page covers a feature or variant of another service (e.g. `aurora` adds `rds`), and one to three domain tags.
+  - Concept, pattern, overview, and certification pages: one to three domain tags.
+  - Domain tags: `compute`, `containers`, `serverless`, `storage`, `database`, `cache`, `search`, `analytics`, `streaming`, `application-integration`, `networking`, `hybrid`, `dns`, `edge`, `security`, `identity`, `encryption`, `governance`, `monitoring`, `migration`, `iac`, `high-availability`, `disaster-recovery`, `backup`, `scaling`, `cost`, `architecture`, `certification`. Add a new domain tag only for a distinct kind of service or workload that the existing tags do not describe.
 - Use `##` H2 sections for major topics within a page.
 - Use descriptive, lowercase, hyphenated filenames for new pages. Set `updated` to the date of a substantive edit using the user's local date; do not change untouched pages just to refresh their dates.
 - Cross-reference other wiki pages with markdown links: `[IAM](../services/iam.md)`.

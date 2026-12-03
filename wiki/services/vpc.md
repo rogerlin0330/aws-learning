@@ -1,7 +1,7 @@
 ---
 title: VPC — Virtual Private Cloud
 type: service
-tags: [vpc, networking, subnets, route-tables, internet-gateway, nacl, security-groups, nat-gateway, private-link, dns]
+tags: [virtual_private_cloud_basics, vpc, networking]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

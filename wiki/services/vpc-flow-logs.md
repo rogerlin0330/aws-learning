@@ -1,7 +1,7 @@
 ---
 title: VPC Flow Logs
 type: service
-tags: [vpc, flow-logs, networking, monitoring, troubleshooting, cloudwatch, s3, firehose]
+tags: [advanced_vpc_networking, vpc-flow-logs, vpc, networking, monitoring]
 certs: [aws-saa]
 updated: 2026-11-12
 ---

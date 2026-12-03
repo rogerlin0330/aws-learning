@@ -1,7 +1,7 @@
 ---
 title: Global & Regional AWS Architecture
 type: pattern
-tags: [architecture, foundations, global, regional, tiers, route53, cloudfront, cdn, dns, health-checks, failover, multi-region, dr, web-tier, compute-tier, caching, database-tier, storage-tier, app-services, decoupling]
+tags: [architecture, high-availability, disaster-recovery]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

@@ -1,7 +1,7 @@
 ---
 title: IAM — Identity and Access Management
 type: service
-tags: [iam, identity, access-management, authentication, authorization, roles, users, groups, policies, sts, federation, instance-profile, ec2-instance-role]
+tags: [iam_accounts_and_aws_organisations, iam, identity, security]
 certs: [aws-saa, aws-aip]
 updated: 2026-12-01
 ---

@@ -1,7 +1,7 @@
 ---
 title: AWS CloudTrail
 type: service
-tags: [cloudtrail, audit, governance, logging, security, observability, management-events, data-events, network-activity-events, insight-events, global-service-events, organizational-trail, log-file-integrity, eventbridge, s3, cloudwatch, kms]
+tags: [iam_accounts_and_aws_organisations, cloudtrail, governance, monitoring]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

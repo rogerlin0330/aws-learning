@@ -1,7 +1,7 @@
 ---
 title: Step Functions
 type: service
-tags: [step-functions, serverless, orchestration, state-machine, application-integration, asl]
+tags: [serverless_and_application_services, step-functions, serverless, application-integration]
 certs: [aws-saa]
 updated: 2026-11-04
 ---

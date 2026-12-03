@@ -1,7 +1,7 @@
 ---
 title: Containers
 type: concept
-tags: [containers, docker, dockerfile, container-image, container-registry, virtualization, compute, ecs, eks, kubernetes, ecr, fargate]
+tags: [containers, compute]
 certs: [aws-saa]
 updated: 2026-06-05
 ---

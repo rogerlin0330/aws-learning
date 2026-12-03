@@ -1,7 +1,7 @@
 ---
 title: Amazon Cognito — User and Identity Pools
 type: service
-tags: [cognito, identity, authentication, authorization, federation, user-pools, identity-pools, jwt, iam, serverless]
+tags: [serverless_and_application_services, cognito, identity, serverless]
 certs: [aws-saa]
 updated: 2026-11-04
 ---

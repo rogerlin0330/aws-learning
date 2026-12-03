@@ -1,7 +1,7 @@
 ---
 title: AWS Directory Service
 type: service
-tags: [directory-service, active-directory, ad-ds, simple-ad, samba, aws-managed-microsoft-ad, ad-connector, hybrid-edition, trusts, workspaces, domain-join, ldap, kerberos, hybrid-identity, windows]
+tags: [hybrid_environments_and_migration, directory-service, identity, hybrid]
 certs: [aws-saa]
 updated: 2026-12-02
 ---

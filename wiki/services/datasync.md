@@ -1,7 +1,7 @@
 ---
 title: AWS DataSync
 type: service
-tags: [datasync, data-transfer, migration, hybrid-storage, agent, location, task, enhanced-mode, basic-mode, nfs, smb, hdfs, s3, efs, fsx, bandwidth-limit, scheduling, data-verification, privatelink, direct-connect, snowball]
+tags: [hybrid_environments_and_migration, datasync, migration, storage]
 certs: [aws-saa]
 updated: 2026-12-01
 ---

@@ -1,7 +1,7 @@
 ---
 title: Amazon EventBridge (CloudWatch Events)
 type: service
-tags: [eventbridge, cloudwatch-events, serverless, event-driven, event-bus, rules, scheduler, lambda, cron, rate, saa]
+tags: [serverless_and_application_services, eventbridge, serverless, application-integration]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

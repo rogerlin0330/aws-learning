@@ -1,7 +1,7 @@
 ---
 title: Amazon FSx
 type: service
-tags: [fsx, file-storage, fsx-for-windows, fsx-for-lustre, fsx-for-ontap, fsx-for-openzfs, smb, nfs, lustre, posix, hpc, active-directory, multi-az, shadow-copies, vss, dfs, deduplication, s3, data-repository, lazy-loading, scratch, persistent, intelligent-tiering, backups]
+tags: [hybrid_environments_and_migration, fsx, storage]
 certs: [aws-saa]
 updated: 2026-12-02
 ---

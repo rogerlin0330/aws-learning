@@ -1,7 +1,7 @@
 ---
 title: DMS — Database Migration Service
 type: service
-tags: [dms, database-migration, migration, replication, cdc, full-load, replication-instance, replication-task, endpoint, dms-serverless, dcu, schema-conversion, dms-schema-conversion, sct, homogeneous-migration, heterogeneous-migration, snowball, s3, rds, aurora, redshift, dynamodb, vpc, kms, cloudwatch, cloudtrail]
+tags: [relational_database_service, dms, migration, database]
 certs: [aws-saa]
 updated: 2026-12-01
 ---

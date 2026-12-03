@@ -1,7 +1,7 @@
 ---
 title: Serverless Architecture
 type: pattern
-tags: [serverless, faas, lambda, event-driven, microservices, s3, dynamodb, cognito, mediaconvert, elastic-transcoder, s3-events, api-gateway, stateless, ephemeral, consumption-billing]
+tags: [serverless, architecture]
 certs: [aws-saa]
 updated: 2026-11-04
 ---

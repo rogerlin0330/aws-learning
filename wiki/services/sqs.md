@@ -1,7 +1,7 @@
 ---
 title: Simple Queue Service (SQS)
 type: service
-tags: [sqs, messaging, queues, decoupling, fifo, dead-letter-queue, delay-queue, visibility-timeout, polling, fanout, integration]
+tags: [serverless_and_application_services, sqs, application-integration]
 certs: [aws-saa]
 updated: 2026-07-31
 ---

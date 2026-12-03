@@ -1,7 +1,7 @@
 ---
 title: Kinesis
 type: service
-tags: [kinesis, data-streams, firehose, data-analytics, managed-flink, video-streams, streaming, ingestion, analytics, shards, enhanced-fan-out, serverless, real-time]
+tags: [serverless_and_application_services, kinesis, streaming, analytics]
 certs: [aws-saa]
 updated: 2026-11-12
 ---

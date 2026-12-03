@@ -1,7 +1,7 @@
 ---
 title: NoSQL Access Patterns and Key Design
 type: concept
-tags: [nosql, dynamodb, data-modeling, partition-key, sort-key, indexes, hot-partitions]
+tags: [database]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

@@ -1,7 +1,7 @@
 ---
 title: Amazon Macie
 type: service
-tags: [macie, data-security, data-privacy, sensitive-data, pii, phi, s3, data-identifiers, regex, findings, eventbridge, lambda, security-hub, organizations, delegated-administrator, kms]
+tags: [security_deployments_and_operations, macie, security]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

@@ -1,7 +1,7 @@
 ---
 title: Resource Scope (Global / Regional / AZ / Edge)
 type: concept
-tags: [scope, regions, availability-zones, global, edge, dr, resilience, dms]
+tags: [architecture, high-availability]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

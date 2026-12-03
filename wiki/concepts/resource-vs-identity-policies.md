@@ -1,7 +1,7 @@
 ---
 title: Resource Policies vs Identity Policies
 type: concept
-tags: [iam, s3, security, policies]
+tags: [identity, security]
 certs: [aws-saa]
 updated: 2026-05-17
 ---

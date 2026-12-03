@@ -1,7 +1,7 @@
 ---
 title: AWS Certificate Manager (ACM)
 type: service
-tags: [acm, certificates, tls, security, renewal, cloudfront]
+tags: [global_content_delivery_and_optimization, acm, security, encryption]
 certs: [aws-saa]
 updated: 2026-11-10
 ---

@@ -1,7 +1,7 @@
 ---
 title: Elastic Load Balancer (ELB)
 type: service
-tags: [elb, alb, nlb, clb, gwlb, load-balancing, networking, ha, scaling, sni, listener-rules, end-to-end-encryption, privatelink, ssl-tls, ssl-bridging, ssl-offload, tls-termination, stickiness, sticky-sessions, target-group, geneve, ingress-routing, network-inspection, security-appliance]
+tags: [ha_and_scaling, elb, networking, scaling, high-availability]
 certs: [aws-saa]
 updated: 2026-11-23
 ---

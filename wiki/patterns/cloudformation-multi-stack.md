@@ -1,7 +1,7 @@
 ---
 title: CloudFormation Multi-Stack Architectures
 type: pattern
-tags: [cloudformation, iac, nested-stacks, cross-stack-references, exports, importvalue, getstackoutput, stacksets, multi-account, multi-region, organizations]
+tags: [iac]
 certs: [aws-saa]
 updated: 2026-11-18
 ---

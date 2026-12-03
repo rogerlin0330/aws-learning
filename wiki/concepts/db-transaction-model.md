@@ -1,7 +1,7 @@
 ---
 title: Database Transaction Models — ACID, BASE & CAP
 type: concept
-tags: [database, acid, base, cap-theorem, consistency, availability, partition-tolerance, eventual-consistency, rds, dynamodb, nosql, relational, transactions]
+tags: [database]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

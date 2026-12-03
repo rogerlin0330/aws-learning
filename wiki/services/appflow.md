@@ -1,7 +1,7 @@
 ---
 title: Amazon AppFlow
 type: service
-tags: [appflow, saas, data-integration, connectors, flows, privatelink, glue, s3]
+tags: [serverless_and_application_services, appflow, application-integration]
 certs: [aws-saa]
 updated: 2026-11-04
 ---

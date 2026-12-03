@@ -1,7 +1,7 @@
 ---
 title: Route 53
 type: service
-tags: [dns, route53, networking, health-checks, routing-policy, weighted-routing, latency-routing, geolocation-routing, geoproximity-routing, multi-value-routing, failover-routing, registrar, dns-hosting, interoperability, dnssec, dnssec-signing, dnssec-validation]
+tags: [route_53_global_dns, route53, dns, networking]
 certs: [aws-saa]
 updated: 2026-11-05
 ---

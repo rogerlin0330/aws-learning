@@ -1,7 +1,7 @@
 ---
 title: API Gateway
 type: service
-tags: [api-gateway, serverless, application-integration, rest, http, websocket, caching, authentication, migration]
+tags: [serverless_and_application_services, api-gateway, serverless, application-integration]
 certs: [aws-saa]
 updated: 2026-11-04
 ---

@@ -1,7 +1,7 @@
 ---
 title: AWS Glue
 type: service
-tags: [glue, analytics, etl, data-catalog, crawlers, data-integration, serverless, spark, data-lake]
+tags: [serverless_and_application_services, glue, analytics]
 certs: [aws-saa]
 updated: 2026-11-12
 ---

@@ -1,7 +1,7 @@
 ---
 title: Amazon Neptune
 type: service
-tags: [neptune, graph-database, property-graph, rdf, gremlin, opencypher, sparql, nodes, relationships, serverless, ncu, global-database, neptune-analytics, graphrag, fraud-detection, recommendations, knowledge-graph]
+tags: [nosql_databases_and_dynamodb, neptune, database]
 certs: [aws-saa]
 updated: 2026-11-13
 ---

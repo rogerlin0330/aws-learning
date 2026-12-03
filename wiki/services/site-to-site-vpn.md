@@ -1,7 +1,7 @@
 ---
 title: AWS Site-to-Site VPN
 type: service
-tags: [site-to-site-vpn, pfsense, demo, vpn, ipsec, bgp, virtual-private-gateway, vgw, customer-gateway, cgw, transit-gateway, hybrid-networking, high-availability, route-propagation, ecmp, direct-connect, accelerated-vpn, vpn-concentrator, outside-ip, inside-ip]
+tags: [hybrid_environments_and_migration, site-to-site-vpn, networking, hybrid]
 certs: [aws-saa]
 updated: 2026-11-30
 ---

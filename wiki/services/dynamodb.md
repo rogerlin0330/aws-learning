@@ -1,7 +1,7 @@
 ---
 title: Amazon DynamoDB
 type: service
-tags: [dynamodb, nosql, database, partition-key, indexes, capacity, consistency, streams, global-tables, dax, ttl]
+tags: [nosql_databases_and_dynamodb, dynamodb, database, serverless]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

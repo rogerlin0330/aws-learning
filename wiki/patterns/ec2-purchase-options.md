@@ -1,7 +1,7 @@
 ---
 title: EC2 Purchase Options
 type: pattern
-tags: [ec2, purchase-options, on-demand, spot, reserved-instances, standard-ri, convertible-ri, scheduled-reserved, capacity-reservations, zonal-ri, regional-ri, savings-plans, dedicated-hosts, dedicated-instances, tenancy, cost, byol]
+tags: [compute, cost]
 certs: [aws-saa]
 updated: 2026-07-21
 ---

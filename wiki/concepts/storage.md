@@ -1,7 +1,7 @@
 ---
 title: Storage Fundamentals
 type: concept
-tags: [storage, block-storage, file-storage, object-storage, ebs, instance-store, s3, efs, fsx, iops, throughput, ephemeral, persistent, direct-attached, network-attached, storage-gateway, hybrid-storage, datasync, data-transfer]
+tags: [storage]
 certs: [aws-saa]
 updated: 2026-12-01
 ---

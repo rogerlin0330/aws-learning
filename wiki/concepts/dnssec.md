@@ -1,7 +1,7 @@
 ---
 title: DNSSEC — DNS Security Extensions
 type: concept
-tags: [dnssec, dns, security, rrset, rrsig, dnskey, zsk, ksk, ds-record, trust-anchor, root-signing-ceremony, chain-of-trust, nsec3, cache-poisoning, route53]
+tags: [dns, security]
 certs: [aws-saa]
 updated: 2026-06-23
 ---

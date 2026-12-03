@@ -1,7 +1,7 @@
 ---
 title: Kubernetes
 type: concept
-tags: [kubernetes, k8s, containers, orchestration, control-plane, kubelet, etcd, pod, service, ingress, persistent-volume, cloud-agnostic, eks]
+tags: [containers]
 certs: [aws-saa]
 updated: 2026-06-05
 ---

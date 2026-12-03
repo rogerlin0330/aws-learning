@@ -1,7 +1,7 @@
 ---
 title: AWS Global Accelerator
 type: service
-tags: [global-accelerator, anycast, networking, global, tcp, udp, failover]
+tags: [global_content_delivery_and_optimization, global-accelerator, edge, networking]
 certs: [aws-saa]
 updated: 2026-11-10
 ---

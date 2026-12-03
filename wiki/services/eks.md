@@ -1,7 +1,7 @@
 ---
 title: Amazon EKS
 type: service
-tags: [eks, kubernetes, k8s, containers, fargate, ec2, ecr, node-group, managed-node-group, fargate-profile, control-plane, etcd, persistent-volume, eni, cloud-agnostic]
+tags: [containers_ecs_and_ecr, eks, containers]
 certs: [aws-saa]
 updated: 2026-06-05
 ---

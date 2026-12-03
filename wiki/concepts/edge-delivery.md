@@ -1,7 +1,7 @@
 ---
 title: Edge Delivery, Caching, and Global Network Acceleration
 type: concept
-tags: [edge, cdn, caching, anycast, cloudfront, global-accelerator, tls, authorization]
+tags: [edge, networking]
 certs: [aws-saa]
 updated: 2026-11-10
 ---

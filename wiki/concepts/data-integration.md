@@ -1,7 +1,7 @@
 ---
 title: Data Integration — Storage, Catalogs, ETL, and Queries
 type: concept
-tags: [data-integration, analytics, etl, elt, data-lake, metadata, glue, s3, appflow, saas, orchestration]
+tags: [analytics, application-integration]
 certs: [aws-saa]
 updated: 2026-12-01
 ---

@@ -1,7 +1,7 @@
 ---
 title: DNS — Domain Name System
 type: concept
-tags: [dns, networking, split-horizon-dns, split-view-dns, ttl, cname, alias, ns, mx, txt, a-record, aaaa-record, delegation, authoritative, walking-the-tree, resolver, hosts-file, root-servers, nslookup, dig, dnssec, cache-poisoning]
+tags: [dns, networking]
 updated: 2026-11-10
 ---
 
