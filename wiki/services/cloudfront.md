@@ -1,7 +1,7 @@
 ---
 title: Amazon CloudFront
 type: service
-tags: [global_content_delivery_and_optimization, cloudfront, edge, networking]
+tags: [global_content_delivery_and_optimization, cloudfront, edge, cache, networking]
 certs: [aws-saa]
 updated: 2026-11-11
 ---

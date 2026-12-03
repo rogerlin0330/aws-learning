@@ -1822,3 +1822,7 @@ Prepended a course-section tag to the `tags` list of all 66 pages in `wiki/servi
 ## [2026-12-02] update | Slim page tags to a controlled vocabulary
 
 Replaced the long keyword-style `tags` lists on all knowledge pages (services, concepts, patterns, overview, and the SAA certification page) with short tag sets, cutting about 590 tag lines to about 90. Service pages keep the course-section tag added earlier, followed by the service's own slug, a parent service slug for variant pages (for example `aurora` adds `rds`, `lambda-edge` adds `cloudfront`), and one to three domain tags (ElastiCache is tagged `cache` rather than `database`; OpenSearch is tagged `search` as well as `analytics` because it is a search index first); other pages carry one to three domain tags only. Tags that only repeated terms, features, or linked services from the page body were removed. Added the tagging rule and domain vocabulary to `AGENTS.md` and `CLAUDE.md`. `wiki/index.md` tags and all `updated` dates were left unchanged because only metadata changed.
+
+## [2026-12-02] update | CloudFront cache tag
+
+Added the `cache` domain tag to the CloudFront service page, since CloudFront is an edge cache as well as an edge network service.
