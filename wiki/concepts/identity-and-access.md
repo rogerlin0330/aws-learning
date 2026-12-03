@@ -8,7 +8,7 @@ updated: 2026-12-01
 
 # Identity and Access Concepts
 
-Cross-cutting identity, authentication, and authorization concepts in AWS. [IAM](../services/iam.md) governs access to AWS resources; [Amazon Cognito](../services/cognito.md) provides application sign-in and brokers temporary AWS credentials for web and mobile users.
+Cross-cutting identity, authentication, and authorization concepts in AWS. Identity and access management is always the customer's side of the [shared responsibility model](shared-responsibility-model.md): AWS runs IAM, but you decide who can do what. [IAM](../services/iam.md) governs access to AWS resources; [Amazon Cognito](../services/cognito.md) provides application sign-in and brokers temporary AWS credentials for web and mobile users.
 
 ## Authentication vs Authorization
 

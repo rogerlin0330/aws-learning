@@ -56,6 +56,10 @@ For analytics, [AppFlow](services/appflow.md) can bring supported SaaS records i
 
 ## Key Cross-Cutting Themes
 
+### Responsibility Moves with the Service
+
+The [shared responsibility model](concepts/shared-responsibility-model.md) splits security between AWS (security "of" the cloud: facilities, hardware, hypervisor, and the global infrastructure) and you (security "in" the cloud: data, IAM, configuration, and encryption choices). The line between them moves with each service. On [EC2](services/ec2.md) you patch the guest OS; on [RDS](services/rds.md) AWS patches the OS and engine, but database users and network access remain yours; on [S3](services/s3.md), [DynamoDB](services/dynamodb.md), and [Lambda](services/lambda.md) with a managed runtime, AWS runs the OS and platform. Your data, IAM permissions, and backups stay with you in every case. The same split applies to resilience.
+
 ### Security is Defense in Depth
 
 AWS enforces security at multiple independent layers — an attacker must defeat all of them:
@@ -178,6 +182,7 @@ The [ENI (Elastic Network Interface)](concepts/networking.md) is the fundamental
 - [Networking](concepts/networking.md) — OSI layers, firewall layers, routing, internet connectivity patterns, gateways vs endpoints
 - [Storage Fundamentals](concepts/storage.md) — block / file / object, performance, and hybrid storage with AWS Storage Gateway
 - [Identity and Access](concepts/identity-and-access.md) — auth vs authz, identity types, role assumption, federation, directories vs IAM vs Cognito
+- [Shared Responsibility Model](concepts/shared-responsibility-model.md) — security of vs in the cloud, cloud service models, how the line moves by service, shared controls, and resilience
 - [Resource Policies vs Identity Policies](concepts/resource-vs-identity-policies.md) — the two policy families; cross-account & anonymous access
 - [Resource Scope](concepts/resource-scope.md) — global / regional / AZ / edge tiers; blast radius and movement cost
 - [DNS](concepts/dns.md) — resolution, record types, TTL

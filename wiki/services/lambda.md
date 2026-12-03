@@ -3,7 +3,7 @@ title: AWS Lambda
 type: service
 tags: [lambda, compute, serverless, faas, event-driven, execution-role, resource-policy, vpc, eni, invocation, synchronous, asynchronous, event-source-mapping, idempotency, cold-start, warm-start, provisioned-concurrency, versions, aliases, container-image, cloudwatch, x-ray, dlq, destinations]
 certs: [aws-saa]
-updated: 2026-11-10
+updated: 2026-12-02
 ---
 
 # AWS Lambda
@@ -33,6 +33,7 @@ A **Lambda function** is a piece of code that Lambda runs using a supported **ru
 
 - Supported runtimes include multiple versions of **Python, Node.js, Ruby, Java, Go, and C#**.
 - **Custom runtimes** (e.g. Rust) can be added via **Lambda layers**, many community-built.
+- **Who patches depends on the runtime type.** Lambda patches managed runtimes automatically. With a custom runtime you own patching and deprecation, and a container image function picks up updated AWS base images only when you rebuild and redeploy it (see [Shared Responsibility Model](../concepts/shared-responsibility-model.md#the-line-moves-with-each-service)).
 
 > [!warning] Gotcha — "Docker" is an exam signal
 > If a question uses the bare term **"Docker"**, read it as **NOT Lambda** — it points to traditional containerized compute (e.g. [ECS](ecs.md)). This is distinct from Lambda's *container image* support: you can build [container images](../concepts/containers.md) for Lambda using your existing Docker build process, but those images are purpose-built to run *inside the Lambda environment*, not as standalone Docker containers. Don't conflate the two.

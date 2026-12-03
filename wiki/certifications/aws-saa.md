@@ -474,12 +474,28 @@ How scoring works, from the same exam guide:
 
 The domain weights come from the [exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html). The "wiki coverage" column is this wiki's own mapping of where to study each domain, not AWS's task list.
 
-| Domain                                  | Weight | Wiki coverage                                                                                                                                                                                                                                                                                                                        |
-| --------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Design Secure Architectures          | 30%    | [Identity and Access](../concepts/identity-and-access.md), [IAM](../services/iam.md), [Resource vs Identity Policies](../concepts/resource-vs-identity-policies.md), [KMS](../services/kms.md), [VPC](../services/vpc.md), [WAF](../services/waf.md), [Shield](../services/shield.md), [Organizations](../services/organizations.md) |
-| 2. Design Resilient Architectures       | 26%    | [Global and Regional Architecture](../patterns/global-regional-architecture.md), [Architecture Evolution](../patterns/architecture-evolution.md), [SQS](../services/sqs.md), [RDS](../services/rds.md), [Aurora](../services/aurora.md), [Route 53](../services/route53.md), [AWS Backup](../services/aws-backup.md)                 |
-| 3. Design High-Performing Architectures | 24%    | [Scaling](../patterns/scaling.md), [EBS](../services/ebs.md), [ElastiCache](../services/elasticache.md), [DynamoDB](../services/dynamodb.md), [CloudFront](../services/cloudfront.md), [Kinesis](../services/kinesis.md)                                                                                                             |
-| 4. Design Cost-Optimized Architectures  | 20%    | [Cost Optimization](../patterns/cost-optimization.md), [EC2 Purchase Options](../patterns/ec2-purchase-options.md), [S3 storage classes](#s3-storage-classes), [Serverless Architecture](../patterns/serverless-architecture.md)                                                                                                     |
+| Domain                                  | Weight | Wiki coverage                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Design Secure Architectures          | 30%    | [Shared Responsibility Model](../concepts/shared-responsibility-model.md), [Identity and Access](../concepts/identity-and-access.md), [IAM](../services/iam.md), [Resource vs Identity Policies](../concepts/resource-vs-identity-policies.md), [KMS](../services/kms.md), [VPC](../services/vpc.md), [WAF](../services/waf.md), [Shield](../services/shield.md), [Organizations](../services/organizations.md) |
+| 2. Design Resilient Architectures       | 26%    | [Global and Regional Architecture](../patterns/global-regional-architecture.md), [Architecture Evolution](../patterns/architecture-evolution.md), [SQS](../services/sqs.md), [RDS](../services/rds.md), [Aurora](../services/aurora.md), [Route 53](../services/route53.md), [AWS Backup](../services/aws-backup.md)                                                                                            |
+| 3. Design High-Performing Architectures | 24%    | [Scaling](../patterns/scaling.md), [EBS](../services/ebs.md), [ElastiCache](../services/elasticache.md), [DynamoDB](../services/dynamodb.md), [CloudFront](../services/cloudfront.md), [Kinesis](../services/kinesis.md)                                                                                                                                                                                        |
+| 4. Design Cost-Optimized Architectures  | 20%    | [Cost Optimization](../patterns/cost-optimization.md), [EC2 Purchase Options](../patterns/ec2-purchase-options.md), [S3 storage classes](#s3-storage-classes), [Serverless Architecture](../patterns/serverless-architecture.md)                                                                                                                                                                                |
+
+## Shared Responsibility Model
+
+See [Shared Responsibility Model](../concepts/shared-responsibility-model.md) for the full explanation and slides.
+
+- **AWS = security "of" the cloud:** facilities, hardware, the hypervisor and service software, and the global infrastructure (Regions, AZs, edge locations). **You = security "in" the cloud:** data, IAM, OS and network configuration where you have them, and encryption choices
+- **The line moves with the service.** [EC2](../services/ec2.md) (IaaS): you own the guest OS and its patches. [RDS](../services/rds.md): AWS patches the OS and engine in a maintenance window you choose; you own security groups, database users, encryption, and TLS. [S3](../services/s3.md) / [DynamoDB](../services/dynamodb.md): AWS runs the OS and platform; you own data, encryption options, and permissions. [Lambda](../services/lambda.md): AWS patches managed runtimes; custom runtimes and container images are yours to update
+- **Always the customer's, on every service:** your data, who can access it (IAM, bucket policies, security group rules), and backups
+- **Shared controls** (both sides, different layers): patch management, configuration management, awareness and training. **Inherited:** physical and environmental. **Customer-specific:** service and communications protection, zone security
+- **Resilience follows the same split:** AWS owns resiliency of the cloud; you own resiliency in the cloud, including multi-AZ design, backups, versioning, and replication
+
+> [!tip] Exam Tip
+> Match the task to a layer. Physical security, hardware, host, or hypervisor means **AWS**. Guest OS patching on EC2, security group and NACL rules, IAM policies, bucket policies, data classification, and encryption settings mean **the customer**. "Patch management" by itself is a **shared** control, so check which layer the question means.
+
+> [!warning] Gotcha
+> "Managed" does not mean "AWS is responsible for everything". A public S3 bucket, an RDS security group open to the internet, or a missing backup plan are all the customer's mistakes, even though AWS runs the service. "You're responsible from the OS up" describes EC2 only.
 
 ## Architecture Fundamentals — Global vs Regional
 
@@ -1309,7 +1325,7 @@ See [AWS Transit Gateway](../services/transit-gateway.md) for the full-mesh and 
 
 See [EC2](../services/ec2.md) for full details.
 
-- **EC2 = IaaS.** You manage OS + above; AWS manages hypervisor + below. Patching the guest OS is **your** responsibility — managed compute (Lambda, Fargate) is what shifts that line
+- **EC2 = IaaS.** You manage OS + above; AWS manages hypervisor + below ([shared responsibility model](../concepts/shared-responsibility-model.md)). Patching the guest OS is **your** responsibility — managed compute (Lambda, Fargate) is what shifts that line
 - **EC2 is the default compute service** in AWS — pattern-match "general-purpose VM / I want an OS / long-running server" → EC2
 - **Host vs Instance.** Host = physical AWS-managed hardware in one AZ. Instance = VM on a host, AZ-bound through it. Host, subnet, [ENI](../concepts/networking.md), [EBS](../services/ec2.md#storage-options) volume, and instance store are **all AZ-scoped** — no cross-AZ attachment
 - **Tenancy:** **Shared** (default, hypervisor-isolated) / **Dedicated Instance** (no hardware co-tenancy, host opaque) / **Dedicated Host** (per-host allocation + per-host billing + host targeting + BYOL per-socket licensing)
@@ -2125,17 +2141,17 @@ See [EFS](../services/efs.md) for full details.
 
 See [Amazon FSx](../services/fsx.md) for the lecture architecture slides, deployment types, S3 data repositories, and the full list of course figures that changed.
 
-| Question wording | Answer |
-| --- | --- |
-| Windows file shares, SMB, NTFS permissions, Active Directory, without running Windows Server yourself | **FSx for Windows File Server** |
-| Users restore earlier versions of files themselves (right-click, Previous Versions) | FSx for Windows **shadow copies (VSS)** |
-| Group shares from many file servers under one namespace, scale beyond one file system | FSx for Windows with **DFS Namespaces** |
-| Windows file shares that survive an AZ failure | FSx for Windows **Multi-AZ** (standby in a second AZ, failover in under 30 seconds) |
-| HPC, machine learning, big data, or financial modelling on Linux; POSIX; hundreds of GB/s or more | **FSx for Lustre** |
-| Process data held in S3 at file system speed, then write results back | FSx for Lustre **linked to S3** (lazy loading, then automatic export or export tasks) |
-| Cheapest, fastest temporary Lustre file system; losing data on hardware failure is acceptable | Lustre **scratch** |
-| Long-running Lustre workload that must survive hardware failure | Lustre **persistent** (replicated within one AZ) |
-| One file system serving NFS, SMB, and iSCSI, or moving from NetApp | **FSx for NetApp ONTAP** |
+| Question wording                                                                                      | Answer                                                                                |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Windows file shares, SMB, NTFS permissions, Active Directory, without running Windows Server yourself | **FSx for Windows File Server**                                                       |
+| Users restore earlier versions of files themselves (right-click, Previous Versions)                   | FSx for Windows **shadow copies (VSS)**                                               |
+| Group shares from many file servers under one namespace, scale beyond one file system                 | FSx for Windows with **DFS Namespaces**                                               |
+| Windows file shares that survive an AZ failure                                                        | FSx for Windows **Multi-AZ** (standby in a second AZ, failover in under 30 seconds)   |
+| HPC, machine learning, big data, or financial modelling on Linux; POSIX; hundreds of GB/s or more     | **FSx for Lustre**                                                                    |
+| Process data held in S3 at file system speed, then write results back                                 | FSx for Lustre **linked to S3** (lazy loading, then automatic export or export tasks) |
+| Cheapest, fastest temporary Lustre file system; losing data on hardware failure is acceptable         | Lustre **scratch**                                                                    |
+| Long-running Lustre workload that must survive hardware failure                                       | Lustre **persistent** (replicated within one AZ)                                      |
+| One file system serving NFS, SMB, and iSCSI, or moving from NetApp                                    | **FSx for NetApp ONTAP**                                                              |
 
 > [!tip] Exam Tip
 >
@@ -2179,13 +2195,13 @@ See [AWS Storage Gateway](../services/storage-gateway.md) for how each gateway t
 
 See [AWS DataSync](../services/datasync.md) for the architecture slide, task modes, quotas, and the comparison with other transfer options.
 
-| Question wording | Answer |
-| --- | --- |
-| Move large NFS or SMB file shares to S3, EFS, or FSx over the network, keeping permissions and timestamps | **DataSync** with an agent on-premises |
-| Copy between EFS, FSx, and S3, including across Regions | **DataSync**, no agent needed |
-| Recurring copies outside business hours without saturating the link | DataSync **schedule** (hourly at most) and **bandwidth limit** (MiB/s) |
-| On-premises servers keep using the files after they move to AWS | DataSync to migrate, then **S3 File Gateway** for ongoing access |
-| Too much data for the available bandwidth | Offline transfer (Snowball Edge in older questions; closed to new customers since 2025-11-07) |
+| Question wording                                                                                          | Answer                                                                                        |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Move large NFS or SMB file shares to S3, EFS, or FSx over the network, keeping permissions and timestamps | **DataSync** with an agent on-premises                                                        |
+| Copy between EFS, FSx, and S3, including across Regions                                                   | **DataSync**, no agent needed                                                                 |
+| Recurring copies outside business hours without saturating the link                                       | DataSync **schedule** (hourly at most) and **bandwidth limit** (MiB/s)                        |
+| On-premises servers keep using the files after they move to AWS                                           | DataSync to migrate, then **S3 File Gateway** for ongoing access                              |
+| Too much data for the available bandwidth                                                                 | Offline transfer (Snowball Edge in older questions; closed to new customers since 2025-11-07) |
 
 > [!tip] Exam Tip
 >

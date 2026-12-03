@@ -33,7 +33,7 @@ EC2 is **Infrastructure as a Service (IaaS)** — AWS gives you a virtualized OS
 
 ### Shared responsibility (IaaS line)
 
-EC2 sits on the **IaaS** side of the shared responsibility model. AWS is responsible for the virtualization layer and below; you are responsible for the OS and above.
+EC2 sits on the **IaaS** side of the [shared responsibility model](../concepts/shared-responsibility-model.md). AWS is responsible for the virtualization layer and below; you are responsible for the OS and above. Managed services move that line higher, which the concept page compares across service types.
 
 | You manage | AWS manages |
 | --- | --- |

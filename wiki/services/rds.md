@@ -96,7 +96,7 @@ Because RDS automation and your manual changes would otherwise fight each other,
 
 ![RDS Custom shared-responsibility comparison: four columns from most customer-managed (On-Premises, left) to most AWS-managed (right) — On-Premises, RDS, RDS Custom, EC2. Rows are the stack layers from Hardware at the bottom up to Optimization at the top. Colour legend: blue = customer, orange = AWS, gradient = shared. On-Premises is all-customer; RDS is customer-optimization with everything below it AWS; EC2 is all-customer above AWS-owned hardware; RDS Custom sits in between — AWS owns the hardware, the customer owns application optimization, and every layer between (OS install, OS patches, DB patches, backups, HA, scaling) is shared.](../assets/rds-custom.png)
 
-Read the diagram as four columns from most-customer-managed (left) to most-AWS-managed (right), with each row a layer of the stack. The takeaway: **RDS Custom = AWS owns the hardware, the customer owns application optimization, and everything in between is shared** — RDS automation benefits *plus* the ability to customize.
+Read the diagram as four columns from most-customer-managed (left) to most-AWS-managed (right), with each row a layer of the stack (the general model is on the [Shared Responsibility Model](../concepts/shared-responsibility-model.md) page). The takeaway: **RDS Custom = AWS owns the hardware, the customer owns application optimization, and everything in between is shared** — RDS automation benefits *plus* the ability to customize.
 
 | Layer (bottom to top) | On-Premises | RDS      | **RDS Custom** | EC2      |
 | --------------------- | ----------- | -------- | -------------- | -------- |
