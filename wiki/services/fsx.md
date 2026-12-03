@@ -24,7 +24,7 @@ There are four FSx types. AWS maps them to what a customer already runs ([AWS: C
 The two lectures cover only Windows File Server and Lustre. ONTAP and OpenZFS are listed here so the family is complete. ONTAP is the only FSx type that serves NFS, SMB, and block (iSCSI and NVMe) from one file system ([AWS: What is FSx for ONTAP](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html)). OpenZFS offers Multi-AZ (HA), Single-AZ (HA), and Single-AZ (non-HA); the HA types fail over "typically within 60 seconds" ([AWS: OpenZFS availability and durability](https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/availability-durability.html)).
 
 > [!tip] Exam Tip
-> The lecture's rule of thumb: **Windows, SMB, Active Directory, DFS, or VSS** means **FSx for Windows File Server**. **Lustre, HPC, POSIX, machine learning, big data, financial modelling, or SageMaker with a high-performance file system** means **FSx for Lustre**. A shared file system for **Linux** with no high-performance or Lustre wording means [EFS](efs.md).
+> The lecture's rule of thumb: **Windows, SMB, Active Directory, DFS, or VSS** means **FSx for Windows File Server**. **Lustre, HPC, POSIX, machine learning, big data, financial modelling, or [SageMaker AI](sagemaker.md) with a high-performance file system** means **FSx for Lustre**. A shared file system for **Linux** with no high-performance or Lustre wording means [EFS](efs.md).
 
 ## FSx for Windows File Server
 

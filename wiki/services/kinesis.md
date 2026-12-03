@@ -3,7 +3,7 @@ title: Kinesis
 type: service
 tags: [serverless_and_application_services, kinesis, streaming, analytics]
 certs: [aws-saa]
-updated: 2026-11-12
+updated: 2026-12-03
 ---
 
 # Kinesis
@@ -275,7 +275,7 @@ Anything needing **real-time, stream-based processing**:
 
 Kinesis Video Streams **ingests live streaming media from producers**: security cameras, smartphones, cars, drones — and **non-video, time-serialized data** such as audio, thermal, depth, or radar. Once media is in AWS, consumers access it **frame by frame or as needed** for analysis. Data is encrypted in transit and at rest and persisted, as a managed service.
 
-**Common integrations:** **Rekognition** (deep-learning analytics on live video, such as facial recognition) and **Amazon Connect** (voicemail and audio streaming).
+**Common integrations:** **[Rekognition](rekognition.md)** (deep-learning analytics on live video, such as facial recognition; Rekognition's streaming video analysis closed to new customers on 2026-04-30, see [Rekognition: Live video](rekognition.md#live-video)) and **Amazon Connect** (voicemail and audio streaming).
 
 > [!warning] Gotcha — you cannot reach the ingested data directly on storage
 > Video Streams does **not** store data in its original format on [EBS](ebs.md), [S3](s3.md), or [EFS](efs.md) where you can reach it directly. It is indexed and stored in a structured way **inside the product**, and you must go via the product's APIs. Any exam answer claiming you can grab the raw video off S3, EBS, or EFS is wrong.

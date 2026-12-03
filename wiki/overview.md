@@ -2,7 +2,7 @@
 title: AWS Learning — Overview
 type: overview
 tags: [architecture]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # AWS Learning Overview
@@ -172,6 +172,9 @@ The [ENI (Elastic Network Interface)](concepts/networking.md) is the fundamental
 - [KMS](services/kms.md) — key management; envelope encryption, key policies + IAM + grants
 - [AWS CloudHSM](services/cloudhsm.md) — single-tenant HSMs you control through PKCS #11, JCE, CNG/KSP, or OpenSSL; no direct AWS service integration, so AWS services reach CloudHSM keys through a KMS CloudHSM key store
 
+- [Amazon SageMaker AI](services/sagemaker.md) — build, train, and host your own ML models across the whole ML lifecycle; the place for custom models when no ready-made AI service fits
+- [Amazon Comprehend](services/comprehend.md), [Textract](services/textract.md), [Rekognition](services/rekognition.md), [Transcribe](services/transcribe.md), [Polly](services/polly.md), [Translate](services/translate.md), [Lex](services/lex.md), [Kendra](services/kendra.md), [Forecast](services/forecast.md), and [Fraud Detector](services/fraud-detector.md) — pre-trained AI services called through APIs, each defined by its input and output (text, documents, images and video, speech, conversations, search, time series, fraud events); they slot into event-driven designs such as an S3 upload starting Lambda, which calls Rekognition and stores results in DynamoDB
+
 ### Concepts
 
 - [NoSQL Access Patterns and Key Design](concepts/nosql-access-patterns.md) — Design direct read paths, spread traffic, and choose indexes with explicit freshness requirements
@@ -192,6 +195,7 @@ The [ENI (Elastic Network Interface)](concepts/networking.md) is the fundamental
 - [Streaming vs Messaging](concepts/streaming-vs-messaging.md) — choosing between [Kinesis](services/kinesis.md), [SQS](services/sqs.md), and Kafka/**Amazon MSK**; the log-vs-queue root distinction (consuming a queue *removes* the message, consuming a log only *reads* it), why fan-out and replay are free in a stream and deliberate in a queue, the Kinesis-to-Kafka concept map, and when an existing Kafka investment makes MSK the answer
 - [Containers](concepts/containers.md) — container vs VM mental model, Docker image layers, runtime R/W layer, registries, ECS as orchestration
 - [Kubernetes](concepts/kubernetes.md) — cloud-agnostic orchestration; control plane vs nodes, pods/services/ingress, ephemeral vs Persistent Volume storage, mapped to AWS via EKS
+- [AWS Machine Learning Services](concepts/machine-learning-services.md) — AI services vs SageMaker AI, choosing a service by input and output, serverless integration patterns, and which services are now closed to new customers
 
 ### Patterns
 
@@ -218,5 +222,5 @@ Most real-world AWS deployments use **many accounts** — a per-team / per-envir
 - CloudFormation: drift detection in depth (drift-aware change sets are covered), stack policies and termination protection, modules and hooks, and AWS CDK and SAM (the [CloudFormation page](services/cloudformation.md) now covers the core template, bootstrapping, and stack-operation features)
 - ELB deep dives: listeners in depth, target groups in detail — the [ELB architecture page](services/elb.md) and the [EC2 Auto Scaling page](services/ec2-auto-scaling.md) (scaling policies, health checks, lifecycle hooks) now cover the rest; remaining ASG gaps: warm pools, predictive scaling, instance refresh, termination policies
 - Container services: ELB integration patterns and App Mesh / service discovery — builds on [ECS](services/ecs.md), [EKS](services/eks.md), [ECR](services/ecr.md), and the [Containers](concepts/containers.md) / [Kubernetes](concepts/kubernetes.md) concept pages
-- AWS AI services (for AI Practitioner cert)
+- AWS AI services beyond the SAA level for the AI Practitioner cert: Amazon Bedrock and generative AI, Amazon Q, and deeper SageMaker AI (the Machine Learning 101 lectures are covered in [AWS Machine Learning Services](concepts/machine-learning-services.md))
 - Architecture patterns: HA, multi-AZ, disaster recovery tiers

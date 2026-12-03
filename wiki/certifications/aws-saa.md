@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -3334,6 +3334,36 @@ See [Amazon Inspector](../services/inspector.md) for scan methods, finding detai
 > | Auto-remediate or notify on a new vulnerability | Inspector finding to EventBridge, then Lambda or SNS |
 > | Active threats, such as calls to a known malicious IP | GuardDuty, not Inspector |
 
+## Machine Learning Services
+
+See [AWS Machine Learning Services](../concepts/machine-learning-services.md) for the input and output map, the lecture architectures, and availability changes since the course was recorded. The course says the same for every service: the exam needs the **high-level architecture** only.
+
+- **In scope ([SAA-C03 in-scope services](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-in-scope-services.html), checked 2026-12-03):** Comprehend, Lex, Polly, Rekognition, SageMaker AI, Textract, Transcribe, Translate. The course also covers Forecast, Fraud Detector, and Kendra, which are not on the current list and are all closed to new customers.
+- **AI services vs SageMaker AI:** AI services are pre-trained and called through an API; [SageMaker AI](../services/sagemaker.md) (renamed from Amazon SageMaker in December 2024) is for building, training, and hosting your **own** models.
+- **[Rekognition](../services/rekognition.md):** images and video; objects, people, celebrities, text, activities, content moderation, face detection, analysis, and comparison. Event-driven pattern: S3 upload, S3 event invokes Lambda, Lambda calls Rekognition, results stored in DynamoDB. Live video through Kinesis Video Streams.
+- **[Textract](../services/textract.md):** text, structure, and analysis from JPEG, PNG, PDF, or TIFF documents; expense (receipt) and identity document analysis, with licence and passport numbers both normalised to `DOCUMENT_NUMBER`. Single-page documents synchronous; multipage PDF or TIFF asynchronous.
+- **[Comprehend](../services/comprehend.md):** NLP on text; entities, key phrases, language, PII, and sentiment, each with a confidence score; pre-trained or custom models.
+- **[Transcribe](../services/transcribe.md):** speech to text (ASR); PII redaction, vocabulary filtering, speaker identification, custom vocabularies and language models; Medical and Call Analytics variants.
+- **[Polly](../services/polly.md):** text to speech in the **same** language (no translation); standard (concatenative) vs neural voices; SSML for emphasis, pronunciation, whispering, Newscaster style.
+- **[Translate](../services/translate.md):** text to text across languages; encoder, decoder, attention; auto-detects the source language; usually one step in a larger process.
+- **[Lex](../services/lex.md):** chatbots and voice assistants ("Lex for Alexa"); ASR plus NLU; bots, intents, sample utterances, slots, and Lambda fulfilment.
+
+> [!tip] Exam Tip
+>
+> | Requirement | Answer |
+> | --- | --- |
+> | Analyse an image as soon as it lands in S3 | S3 event, Lambda, Rekognition |
+> | Extract fields and tables from scanned forms, receipts, or IDs | Textract |
+> | Sentiment or PII in customer reviews or emails | Comprehend |
+> | Subtitles, captions, or searchable call recordings | Transcribe |
+> | Read text aloud | Polly |
+> | Speech in another language | Translate, then Polly |
+> | Chatbot or voice assistant that places orders | Lex with Lambda fulfilment |
+> | Train and host a custom model | SageMaker AI |
+
+> [!warning] Gotcha
+> Transcribe (speech to text) and Polly (text to speech) are opposites. Rekognition finds text in photos, but documents, forms, and tables are Textract. Polly never translates.
+
 ## Key Service Properties to Memorize
 
 | Service                                                 | Resilience level                                                                                                                   |
@@ -3478,6 +3508,7 @@ Review the explanations for questions you got right as well as the ones you got 
 - [AWS Certified Solutions Architect – Associate certification page](https://aws.amazon.com/certification/certified-solutions-architect-associate/) (checked 2026-11-18)
 - [AWS SAA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html) (checked 2026-11-18)
 - [SAA-C03 exam guide (PDF)](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)
+- [SAA-C03 in-scope services](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-in-scope-services.html) (checked 2026-12-03)
 - [AWS Certification prep](https://aws.amazon.com/certification/certification-prep/) (checked 2026-11-18)
 - [AWS Training FAQ: Skill Builder subscriptions](https://aws.amazon.com/training/faqs/) (checked 2026-11-18)
 - [AWS SAA-C03 Step 1: Official Practice Question Set](https://training.resources.awscloud.com/associate-certification-articles/step-1-get-to-know-the-exam-and-exam-style-questions)
