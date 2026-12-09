@@ -8,7 +8,7 @@ updated: 2026-05-17
 
 # Resource Policies vs Identity Policies
 
-Two complementary ways to grant AWS permissions. Both are JSON policies and both go through the same [policy evaluation rules](../services/iam.md#policy-evaluation--priority), but they answer different questions and attach to different things.
+Two complementary ways to grant AWS permissions. Both are JSON policies and both go through the same [policy evaluation rules](../services/iam.md#policy-evaluation-and-priority), but they answer different questions and attach to different things.
 
 | | Identity policy | Resource policy |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Effective permissions depend on whether the request crosses an account boundary.
 
 ### Same-account access
 
-When the identity and the resource are in the **same AWS account**, AWS evaluates **all applicable policies together** under the [standard rules](../services/iam.md#policy-evaluation--priority) (Explicit Deny > Explicit Allow > Implicit Deny). An **Allow in either** the identity policy or the resource policy is sufficient:
+When the identity and the resource are in the **same AWS account**, AWS evaluates **all applicable policies together** under the [standard rules](../services/iam.md#policy-evaluation-and-priority) (Explicit Deny > Explicit Allow > Implicit Deny). An **Allow in either** the identity policy or the resource policy is sufficient:
 
 - Identity policy allows, resource policy is silent → **allowed**
 - Identity policy is silent, resource policy allows → **allowed**
@@ -106,7 +106,7 @@ Full table and exam tip in [IAM — Policy JSON Case Sensitivity](../services/ia
 
 ## References
 
-- [IAM — Policy Evaluation & Priority](../services/iam.md#policy-evaluation--priority)
+- [IAM — Policy Evaluation and Priority](../services/iam.md#policy-evaluation-and-priority)
 - [IAM Roles — Trust policy vs permissions policy](../services/iam.md#trust-policy-vs-permissions-policy)
 - [S3 — Bucket Policies](../services/s3.md#bucket-policies)
 - [Identity and Access Concepts](identity-and-access.md)

@@ -85,7 +85,7 @@ All applicable policies are evaluated together. Resolution within any policy set
 2. **Explicit Allow** grants access
 3. **Implicit Deny** — default if nothing allows
 
-This applies across user policies, group policies, [resource-based policies](resource-vs-identity-policies.md), and [SCPs](../services/organizations.md#service-control-policies-scps) (Service Control Policies in AWS Organizations). See [IAM](../services/iam.md#policy-evaluation--priority) for the full breakdown with examples.
+This applies across user policies, group policies, [resource-based policies](resource-vs-identity-policies.md), and [SCPs](../services/organizations.md#service-control-policies-scps) (Service Control Policies in AWS Organizations). See [IAM](../services/iam.md#policy-evaluation-and-priority) for the full breakdown with examples.
 
 > [!warning] Gotcha
 > Same-account vs cross-account access combine the two policy families differently. Within one account, an Allow in **either** the identity policy or the resource policy is enough (subject to no Deny). Across accounts, **both** sides must explicitly Allow — see [Resource Policies vs Identity Policies — How the two combine](resource-vs-identity-policies.md#how-the-two-combine).

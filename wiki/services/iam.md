@@ -35,7 +35,7 @@ IAM is AWS's **Identity Provider (IDP)**: it handles [authentication and authori
 
 ## IAM Groups
 
-An **IAM Group** is a **container of IAM users** that exists purely to simplify permission management — attach a policy once to the group and every member inherits it. A group is **not an identity**: it has no credentials, cannot be logged into, and cannot be referenced by [resource-based policies](#policy-evaluation--priority) (only users and roles can).
+An **IAM Group** is a **container of IAM users** that exists purely to simplify permission management — attach a policy once to the group and every member inherits it. A group is **not an identity**: it has no credentials, cannot be logged into, and cannot be referenced by [resource-based policies](#policy-evaluation-and-priority) (only users and roles can).
 
 ![IAM Groups overview: groups are organizational containers, users inherit group policies cumulatively with their own, limits and exam pitfalls](../assets/iam-groups-infographic.png)
 
@@ -47,7 +47,7 @@ A user's effective permissions are the **union** of:
 - Every policy attached to **every group** the user belongs to
 - Any applicable resource-based policies
 
-All of these go through the same [evaluation order](#policy-evaluation--priority) — any explicit Deny still wins.
+All of these go through the same [evaluation order](#policy-evaluation-and-priority) — any explicit Deny still wins.
 
 ### Limits and Rules
 
@@ -93,7 +93,7 @@ A role is governed by **two distinct policies**:
 | Policy                 | Question it answers                   | Examples of what it lists                                                                                                                                                       |
 | ---------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Trust policy**       | *Who* is allowed to assume this role? | IAM users, other roles, AWS services (e.g. `lambda.amazonaws.com`, `ec2.amazonaws.com`), other AWS accounts, federated identity providers (SAML, OIDC, Google/Facebook/Twitter) |
-| **Permissions policy** | *What* can the role do once assumed?  | Standard IAM policy: `Action`, `Resource`, `Effect`. Same evaluation rules as for users — see [Policy Evaluation & Priority](#policy-evaluation--priority).                     |
+| **Permissions policy** | *What* can the role do once assumed?  | Standard IAM policy: `Action`, `Resource`, `Effect`. Same evaluation rules as for users — see [Policy Evaluation and Priority](#policy-evaluation-and-priority).                |
 
 A principal not listed in the trust policy is denied at the **AssumeRole** step — they never get credentials at all, regardless of what the permissions policy says.
 
@@ -240,7 +240,7 @@ If you write `"effect": "allow"` or `"stringequals": …`, IAM rejects the polic
 > [!tip] Exam Tip
 > If you see a policy snippet in a question with lowercase `effect`, `allow`, or `stringequals`, the policy is invalid — IAM will not accept it. Element keys and condition operators are PascalCase. Action names and condition-key names *match* case-insensitively, but follow the documented casing in real policies.
 
-## Policy Evaluation & Priority
+## Policy Evaluation and Priority
 
 When multiple statements or policies apply, AWS evaluates them all together:
 
