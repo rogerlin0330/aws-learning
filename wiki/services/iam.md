@@ -3,7 +3,7 @@ title: IAM — Identity and Access Management
 type: service
 tags: [iam_accounts_and_aws_organisations, iam, identity, security]
 certs: [aws-saa, aws-aip]
-updated: 2026-12-01
+updated: 2026-12-08
 ---
 
 # IAM — Identity and Access Management
@@ -106,6 +106,21 @@ When a role is assumed, AWS's **Security Token Service (STS)** issues short-live
 3. If allowed, STS returns three values: **Access Key ID**, **Secret Access Key**, and **Session Token**.
 4. The principal uses those credentials to call AWS APIs. Every request is authorized against the role's **permissions policy** at call time — so permission changes take effect immediately on in-flight sessions.
 5. Credentials expire (typically 15 min – 12 h). To continue, re-assume the role.
+
+#### The Three Credential Values
+
+The three values STS returns ([STS `Credentials` type](https://docs.aws.amazon.com/STS/latest/APIReference/API_Credentials.html)) do different jobs, and a request needs all three.
+
+| Value                 | What it does                                                                                                                                                                                                                                | Sent with each request?                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Access Key ID**     | Identifies the key pair. Temporary STS key IDs start with `ASIA`; long-term IAM user access keys start with `AKIA` ([IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-unique-ids)). | Yes, in the `Credential` value of the `Authorization` header (or the `X-Amz-Credential` query parameter) |
+| **Secret Access Key** | The signing secret. The SDK or CLI uses it to derive the SigV4 signing key and compute the request signature ([Create a signed request](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html)).       | No. It is used only on the client to sign; AWS checks the resulting signature                            |
+| **Session Token**     | AWS uses it to validate the temporary credentials ([Use temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html)). AWS does not document what it contains.                           | Yes, as the `X-Amz-Security-Token` header or query parameter (one, not both)                             |
+
+In short, the secret key proves you hold the credentials, and the session token ties them to a valid session. Long-term IAM user access keys have no session token: they are not tied to a session and stay valid until deactivated or deleted. Temporary credentials, by contrast, must include the session token on every call, and in the CLI or SDKs it can be supplied as the `AWS_SESSION_TOKEN` environment variable alongside `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` ([Use temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html)).
+
+> [!warning] Gotcha
+> After `aws sts assume-role`, exporting only the access key ID and secret access key is not enough: without `AWS_SESSION_TOKEN`, AWS rejects the requests. Treat the session token as sensitive too. Anyone with all three values can act as the role until the credentials expire; the short lifetime, not secrecy of the token, is what limits the damage.
 
 Because roles are identities, they can also be referenced in **resource policies** (e.g. an S3 bucket policy that grants access to a specific role ARN). Both the role's permissions policy and the resource's policy are evaluated together.
 
@@ -285,6 +300,10 @@ IAM controls *what* you can do (API-level authorization). [VPC](vpc.md) security
 - [VPC — Security Groups & NACLs](vpc.md)
 - [EC2 — IAM Roles for instances](ec2.md)
 - [AWS IAM Documentation](https://docs.aws.amazon.com/iam/)
+- [AWS STS API Reference: Credentials](https://docs.aws.amazon.com/STS/latest/APIReference/API_Credentials.html) (checked 2026-12-08)
+- [IAM: Use temporary credentials with AWS resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html) (checked 2026-12-08)
+- [IAM: Create a signed AWS API request (SigV4)](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html) (checked 2026-12-08)
+- [IAM identifiers: unique ID prefixes](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-unique-ids) (checked 2026-12-08)
 - [AWS Well-Architected: Break-glass procedures](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)
 - [AWS cross-account break-glass example](https://github.com/aws-samples/aws-cross-account-break-glass-example#the-break-glass-user)
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/iam.md`
