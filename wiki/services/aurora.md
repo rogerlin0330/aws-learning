@@ -97,7 +97,7 @@ Unlike RDS's single database CNAME, an Aurora cluster exposes **multiple endpoin
 
 ## Backups, Backtrack & Fast Clones
 
-**Backups and restores** work like the rest of RDS ([automated backups, manual snapshots, PITR](rds.md#backups-snapshots--restore)); a restore creates a **brand-new cluster**. Two features go beyond that baseline:
+**Backups and restores** work like the rest of RDS ([automated backups, manual snapshots, PITR](rds.md#backups-snapshots-and-restore)); a restore creates a **brand-new cluster**. Two features go beyond that baseline:
 
 ### Backtrack
 

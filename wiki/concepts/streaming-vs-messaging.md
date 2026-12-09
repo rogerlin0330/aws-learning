@@ -10,7 +10,7 @@ updated: 2026-11-23
 
 Two comparisons come up constantly, both in real design work and on the exam: **[Kinesis](../services/kinesis.md) vs [SQS](../services/sqs.md)** (which AWS primitive fits this workload) and **Kinesis vs Kafka** (which streaming technology, with **[Amazon MSK](../services/msk.md)** as managed Kafka on AWS). They share one root question, so they share a page.
 
-## The Root Distinction — A Log Is Not a Queue
+## The Root Distinction: A Log Is Not a Queue
 
 Almost every difference below falls out of one structural choice:
 
@@ -28,7 +28,7 @@ Almost every difference below falls out of one structural choice:
 
 ## Kinesis vs SQS
 
-The short version lives on both service pages ([Kinesis](../services/kinesis.md#kinesis-vs-sqs--the-classic-exam-decision), [SQS](../services/sqs.md#exam-traps)); this is the reasoning behind it.
+The short version lives on both service pages ([Kinesis](../services/kinesis.md#kinesis-vs-sqs-the-classic-exam-decision), [SQS](../services/sqs.md#exam-traps)); this is the reasoning behind it.
 
 | Dimension               | **[SQS](../services/sqs.md)**                                                       | **[Kinesis Data Streams](../services/kinesis.md#kinesis-data-streams)**                                                                                                                                                      |
 | ----------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

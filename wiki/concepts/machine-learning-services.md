@@ -61,7 +61,7 @@ The Rekognition lesson's example pipeline is the standard serverless shape: a st
 3. The function sends the image to Rekognition, which returns what it found.
 4. The function writes the results, with a link to the image, to [DynamoDB](../services/dynamodb.md) for later business processes.
 
-The same shape works for the other AI services: a document upload can start Textract, or an audio upload can start Transcribe. See [serverless architecture](../patterns/serverless-architecture.md) and [event-driven architecture](../patterns/architecture-evolution.md#stage-6--event-driven) for the general pattern.
+The same shape works for the other AI services: a document upload can start Textract, or an audio upload can start Transcribe. See [serverless architecture](../patterns/serverless-architecture.md) and [event-driven architecture](../patterns/architecture-evolution.md#stage-6-event-driven) for the general pattern.
 
 ### Live video analysis
 

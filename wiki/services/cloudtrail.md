@@ -45,7 +45,7 @@ CloudTrail events come in four types. Older notes that list only management, dat
 
 CloudTrail **Insights** is a separate opt-in analysis layer: it establishes a baseline of normal management-event activity and emits an **Insight event** when it detects a deviation (for example a runaway script or a misconfigured service hammering an API). It complements — it does not replace — management/data event logging.
 
-## Trails — the unit of configuration
+## Trails: the unit of configuration
 
 A **trail** is how you configure CloudTrail's behaviour: it tells CloudTrail **what** to log and **where** to deliver it. Without a trail you only have the 90-day Event History.
 
@@ -88,7 +88,7 @@ Once a trail captures events (management always, data/Insight when enabled), it 
 
 - Logs are written to a **specified [S3](s3.md) bucket** and retained **indefinitely** — you pay only for the storage used.
 - Stored as **compressed JSON log files**, so the footprint is tiny and any JSON-aware tooling can parse them.
-- Logs can be encrypted with [SSE-KMS](s3.md#sse-kms--kms-managed-keys) for an extra layer of control and a KMS audit trail on the encryption key.
+- Logs can be encrypted with [SSE-KMS](s3.md#sse-kms-kms-managed-keys) for an extra layer of control and a KMS audit trail on the encryption key.
 
 ### CloudWatch Logs (optional integration)
 
@@ -142,7 +142,7 @@ CloudTrail is one of three complementary observability/governance services that 
 
 CloudTrail records activity but does not judge it. [GuardDuty](guardduty.md) analyzes CloudTrail management events, and S3 data events with its S3 Protection plan, to detect suspicious activity. It reads its own independent copy of the events, so it does not need a trail.
 
-CloudTrail also underpins finer-grained audit stories on other pages: it is the **structured, IAM-context-rich, near-real-time alternative** to [S3 server access logging](s3.md#access-logging) (via S3 **data events**), and it is what records every `Encrypt` / `Decrypt` / `GenerateDataKey` call when you use [SSE-KMS](s3.md#sse-kms--kms-managed-keys).
+CloudTrail also underpins finer-grained audit stories on other pages: it is the **structured, IAM-context-rich, near-real-time alternative** to [S3 server access logging](s3.md#access-logging) (via S3 **data events**), and it is what records every `Encrypt` / `Decrypt` / `GenerateDataKey` call when you use [SSE-KMS](s3.md#sse-kms-kms-managed-keys).
 
 ## Exam Recap
 

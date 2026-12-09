@@ -25,7 +25,7 @@ v2 load balancers are faster and support **target groups and rules**, so one loa
 > [!tip] Exam Tip
 > There is **no scenario** where a v1 CLB is the right answer for a new deployment. The real exam skill is **picking ALB vs NLB** for a given protocol: HTTP/HTTPS/WebSocket means ALB; TCP/TLS/UDP (email, SSH, gaming, anything non-HTTP) means NLB.
 
-There is also a fourth member: the **Gateway Load Balancer (GWLB)**, introduced at re:Invent 2020, which operates at Layer 3 using the **GENEVE protocol on port 6081** and is used to insert fleets of third-party security/inspection appliances (firewalls, IDS/IPS, deep-packet inspection) into the traffic path as a transparent "bump-in-the-wire" ([GWLB docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html)). It is a different beast from the other three — it steers packets *through* appliances rather than balancing connections *to* backends — and gets its own full treatment in [Gateway Load Balancer (GWLB) — Deep Dive](#gateway-load-balancer-gwlb--deep-dive) below. The complete family: **ALB (L7), NLB (L4), GWLB (L3), CLB (legacy)**.
+There is also a fourth member: the **Gateway Load Balancer (GWLB)**, introduced at re:Invent 2020, which operates at Layer 3 using the **GENEVE protocol on port 6081** and is used to insert fleets of third-party security/inspection appliances (firewalls, IDS/IPS, deep-packet inspection) into the traffic path as a transparent "bump-in-the-wire" ([GWLB docs](https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html)). It is a different beast from the other three — it steers packets *through* appliances rather than balancing connections *to* backends — and gets its own full treatment in [Gateway Load Balancer (GWLB): Deep Dive](#gateway-load-balancer-gwlb-deep-dive) below. The complete family: **ALB (L7), NLB (L4), GWLB (L3), CLB (legacy)**.
 
 ## Architecture — It's Nodes, Not a Box
 
@@ -86,7 +86,7 @@ Internal load balancers are what let **each tier scale independently**. In the t
 2. The web instance talks to an **internal load balancer**, which forwards to an app instance in the APP Auto Scaling group — possibly in a different AZ.
 3. The app instance talks to the DB tier ([Aurora](aurora.md)) for persistent storage.
 
-Without load balancers, every tier is tightly coupled: the user would talk to a *specific* web instance, which talks to a *specific* app instance, and any failure or scaling event disrupts the chain. Inserting load balancers between tiers **loosens the coupling**: the APP tier can grow from 2 to 4 instances and the WEB tier keeps using it with **no reconfiguration**, because it only ever talks to the internal load balancer's DNS name. This is the same session-independence story as [stateless design in horizontal scaling](../patterns/scaling.md#the-critical-consideration--sessions) — the load balancer abstracts *which* instance serves a request.
+Without load balancers, every tier is tightly coupled: the user would talk to a *specific* web instance, which talks to a *specific* app instance, and any failure or scaling event disrupts the chain. Inserting load balancers between tiers **loosens the coupling**: the APP tier can grow from 2 to 4 instances and the WEB tier keeps using it with **no reconfiguration**, because it only ever talks to the internal load balancer's DNS name. This is the same session-independence story as [stateless design in horizontal scaling](../patterns/scaling.md#the-critical-consideration-sessions) — the load balancer abstracts *which* instance serves a request.
 
 ## Cross-Zone Load Balancing
 
@@ -128,7 +128,7 @@ A single ALB can front both applications instead:
 
 That is a 2:1 consolidation for two apps, and the savings compound dramatically across a large legacy estate. **Consolidation is one of the headline advantages of moving from v1 (CLB) to v2 (ALB).**
 
-## ALB Deep Dive — a True Layer 7 Load Balancer
+## ALB Deep Dive: a True Layer 7 Load Balancer
 
 An ALB listens on **HTTP or HTTPS only**, and because it understands those protocols it can inspect and make decisions on **content type, cookies, custom headers, user location, and application behaviour** — none of which an NLB can see.
 
@@ -137,7 +137,7 @@ An ALB listens on **HTTP or HTTPS only**, and because it understands those proto
 
 ### SSL/TLS is always terminated on the ALB
 
-Any incoming HTTPS connection is **terminated on the ALB**, and a **new, separate connection** is made from the ALB to the backend targets (which can itself be HTTPS, but it is still a different connection — hop-by-hop, never unbroken). In the vocabulary of the [SSL/TLS connection modes](#ssltls-connection-modes--bridging-pass-through-offload) below: an ALB always operates in **bridging** mode (backend leg re-encrypted) or **offload** mode (backend leg plain HTTP) — never pass-through.
+Any incoming HTTPS connection is **terminated on the ALB**, and a **new, separate connection** is made from the ALB to the backend targets (which can itself be HTTPS, but it is still a different connection — hop-by-hop, never unbroken). In the vocabulary of the [SSL/TLS connection modes](#ssltls-connection-modes-bridging-pass-through-offload) below: an ALB always operates in **bridging** mode (backend leg re-encrypted) or **offload** mode (backend leg plain HTTP) — never pass-through.
 
 > [!warning] Gotcha — no unbroken end-to-end encryption through an ALB
 > You **cannot** have an unbroken end-to-end SSL/TLS connection from client through to the application instances with an ALB. This matters to strict security teams and can, on its own, exclude the ALB from consideration. Consequence: **every HTTPS ALB must have an SSL certificate installed on the load balancer**, because the connection terminates there. The canonical unbroken-encryption answer is an [NLB with a TCP listener](#unbroken-end-to-end-encryption-tcp-pass-through).
@@ -146,7 +146,7 @@ Any incoming HTTPS connection is **terminated on the ALB**, and a **new, separat
 
 ALBs are **slower than NLBs** — more layers of the networking stack must be processed, and more layers means more latency. In exchange, ALB health checks are **application-aware**: the ALB can make an actual application-layer request and confirm the app responds correctly, not merely that a network connection succeeds.
 
-### Rules — the core of ALB flexibility
+### Rules: the core of ALB flexibility
 
 Connections arriving at a listener are handled according to **rules**, processed in **priority order**; the last rule is always the **default rule** (a catch-all), and you add higher-priority rules above it.
 
@@ -171,7 +171,7 @@ Worked examples: a host-header rule forwards `catagram.io` traffic to the Catagr
 > [!tip] Exam Tip
 > Routing decisions based on **path, headers, cookies, host, HTTP redirects, or built-in authentication** are **ALB** territory — an NLB can do none of these.
 
-## NLB Deep Dive — Layer 4
+## NLB Deep Dive: Layer 4
 
 An NLB operates at **Layer 4**, interpreting **TCP, TLS, and UDP** (plus the combined `TCP_UDP` listener). It has **no visibility into HTTP/HTTPS**: it cannot interpret headers or cookies, and has no concept of HTTP [session stickiness](#session-stickiness) (which relies on cookies at Layer 7).
 
@@ -197,7 +197,7 @@ NLBs are the load balancer used with **[AWS PrivateLink](vpc.md)** to expose a s
 > [!tip] Exam Tip
 > Any scenario involving **PrivateLink** means **NLB**. This is a common, high-value exam fact.
 
-## SSL/TLS Connection Modes — Bridging, Pass-Through, Offload
+## SSL/TLS Connection Modes: Bridging, Pass-Through, Offload
 
 There are three ways an ELB can handle encrypted connections, and the exam tests them at the **architecture level**: *who holds the certificate*, *who does the crypto work*, and *what the load balancer can see*. (Certificate mechanics — chains of trust, SNI, ACM — are covered in [TLS/HTTPS](../concepts/tls-https.md).)
 
@@ -208,7 +208,7 @@ There are three ways an ELB can handle encrypted connections, and the exam tests
 - Client to ELB: **HTTPS listener** — the connection is **terminated** (decrypted) on the ELB, which therefore needs a certificate for the domain.
 - ELB to instances: **new, separate HTTPS connections**, so **every instance also needs a certificate** plus the CPU for crypto.
 
-Bridging is the ALB default because terminating the connection strips the SSL wrapper off the HTTP inside, letting the ALB **see and act on the HTTP** — the entire basis of the [L7 rules](#rules--the-core-of-alb-flexibility) above. An ALB cannot route on content it cannot read.
+Bridging is the ALB default because terminating the connection strips the SSL wrapper off the HTTP inside, letting the ALB **see and act on the HTTP** — the entire basis of the [L7 rules](#rules-the-core-of-alb-flexibility) above. An ALB cannot route on content it cannot read.
 
 | Pros                                                   | Cons                                                                        |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -266,7 +266,7 @@ The security-framework angle is why this mode matters on the exam: pass-through 
 
 ## Session Stickiness
 
-By default there is **no stickiness**: every request is routed independently across all **in-service** (health-checked) targets — a fair, even spread. That is fine *only* if the application is **stateless**. If session state lives on the instance itself, every hop to a new instance looks like a fresh start: re-login, empty shopping cart (see [sessions in horizontal scaling](../patterns/scaling.md#the-critical-consideration--sessions)).
+By default there is **no stickiness**: every request is routed independently across all **in-service** (health-checked) targets — a fair, even spread. That is fine *only* if the application is **stateless**. If session state lives on the instance itself, every hop to a new instance looks like a fresh start: re-login, empty shopping cart (see [sessions in horizontal scaling](../patterns/scaling.md#the-critical-consideration-sessions)).
 
 ![ALB connection stickiness: without stickiness one user's connections spread across all three EC2 instances; with stickiness a cookie locks the other user's sessions to EC2-2 only, for a configurable duration of 1 second to 7 days](../assets/alb-connection-stickiness.png)
 
@@ -347,7 +347,7 @@ Otherwise choose an **ALB**: its Layer 7 features (rules, host/path routing, hea
 - **NLBs support security groups since 10 Aug 2023** ([announcement](https://aws.amazon.com/about-aws/whats-new/2023/08/network-load-balancer-supports-security-groups/)). Older material claiming "NLBs have no security group — control access at the instance level" is outdated. Quirk: security groups can only be associated **at NLB creation time**; an NLB created without them cannot have them added later (you would have to replace the NLB).
 - NLB target-group **health checks support HTTP/HTTPS protocols today**, not just TCP (noted above).
 
-## Gateway Load Balancer (GWLB) — Deep Dive
+## Gateway Load Balancer (GWLB): Deep Dive
 
 A **Gateway Load Balancer (GWLB)** lets you run and scale **third-party network security appliances** — firewalls, IDS/IPS, deep packet inspection, data-analysis tools — transparently, horizontally, and decoupled from the application it protects. The problem it solves is architectural, not functional. You can already put a security appliance inline by running it on an [EC2](ec2.md) instance; what you *can't* easily do is make that arrangement elastic. Once your application scales in and out you need a matching, independently scaling fleet of appliances, and hand-wiring that fleet into the traffic path is complex and failure-prone. The naive design is **tightly coupled** — application and security instances are tied together, and the failure of one impacts the other. GWLB breaks that coupling.
 
@@ -489,7 +489,7 @@ Order of operations at the IGW on the inbound leg:
 > [!tip] The NAT happens before the ingress route lookup
 > This is why the ingress route table contains private subnet CIDRs rather than public IPs.
 
-### GWLB vs WAF — Complementary, Not Substitutes
+### GWLB vs WAF: Complementary, Not Substitutes
 
 A useful intuition: **WAF is the security guard at the building's front door**, checking only the people arriving to browse the website; **GWLB plus a third-party appliance is the full-body scanner in the basement**, through which every package and person — inbound *and* outbound, web or not — must pass. They inspect different things at different layers, and they are not alternatives.
 
@@ -564,7 +564,7 @@ At step 7 the destination is the ALB's private IP (inside the VPC CIDR) so **LOC
 ### GWLB Exam Traps
 
 > [!warning] Trap — GWLB vs NLB
-> Both are low-layer and both use target groups. The distinguishing signal is **third-party appliance** or **transparent inspection**. [NLB](#nlb-deep-dive--layer-4) terminates flows and load balances *to* targets; GWLB passes packets *through* targets and gets them back.
+> Both are low-layer and both use target groups. The distinguishing signal is **third-party appliance** or **transparent inspection**. [NLB](#nlb-deep-dive-layer-4) terminates flows and load balances *to* targets; GWLB passes packets *through* targets and gets them back.
 
 > [!warning] Trap — "Which endpoint type can be a route table target?"
 > Gateway endpoints (S3/DynamoDB) are route table targets too, but they use a **prefix list** destination and are not a next hop for arbitrary traffic. The **GWLB endpoint** is the one that can be a next hop for any destination. Interface endpoints cannot be route table targets at all (see [VPC / PrivateLink](vpc.md)).
@@ -610,7 +610,7 @@ At step 7 the destination is the ALB's private IP (inside the VPC CIDR) so **LOC
 | ALB               | L7; HTTP/HTTPS/WebSocket; cross-zone **on** by default at the LB level; target groups can override                                                                                                                                      |
 | NLB               | L4; TCP/TLS/UDP; static IPs (Elastic IP); can technically run in 1 AZ                                                                                                                                                                   |
 | CLB               | v1 legacy; 1 SSL certificate per LB; avoid                                                                                                                                                                                              |
-| GWLB              | L3; **GENEVE / UDP 6081**; steers packets *through* third-party appliances via a route-table-target endpoint; see [GWLB Deep Dive](#gateway-load-balancer-gwlb--deep-dive)                                                              |
+| GWLB              | L3; **GENEVE / UDP 6081**; steers packets *through* third-party appliances via a route-table-target endpoint; see [GWLB Deep Dive](#gateway-load-balancer-gwlb-deep-dive)                                                               |
 | Real object       | Multiple **nodes** in each chosen subnet, auto-scaling                                                                                                                                                                                  |
 | DNS               | Single **A record** resolving to **all** nodes                                                                                                                                                                                          |
 | Node distribution | DNS tends to spread clients statistically across nodes; heavy client-side DNS caching can skew traffic                                                                                                                                  |

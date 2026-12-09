@@ -52,7 +52,7 @@ A **Lambda function** is a piece of code that Lambda runs using a supported **ru
 ### Statelessness
 
 - By default, assume **every invocation runs in a brand-new, clean runtime environment** with no leftover state. Your code must work 100% of the time on the assumption of a fresh environment.
-- Execution contexts *can* be reused (warm starts — see [Cold Starts, Warm Starts & Concurrency](#startup-cold-starts-warm-starts--concurrency)), but you must never *depend* on reuse.
+- Execution contexts *can* be reused (warm starts — see [Cold Starts, Warm Starts, and Concurrency](#startup-cold-starts-warm-starts-and-concurrency)), but you must never *depend* on reuse.
 
 ### Common use cases
 
@@ -80,7 +80,7 @@ Lambda has **two networking modes**. Know both for the exam.
 
 - **Golden rule:** a Lambda function in a [VPC](vpc.md) **obeys all normal VPC networking rules** — treat it exactly like any other VPC resource.
 - It can **freely reach other VPC resources** (subject to [NACLs](vpc.md#network-acl-nacl) and [security groups](vpc.md#security-groups-sg)).
-- It **cannot reach outside the VPC** (public AWS services, internet) unless the VPC provides the path: a **[gateway endpoint](vpc.md#aws-privatelink)** for DynamoDB, or a **[NAT gateway](vpc.md#nat--nat-gateway) plus [internet gateway](vpc.md#internet-gateway-igw)** for public/internet access.
+- It **cannot reach outside the VPC** (public AWS services, internet) unless the VPC provides the path: a **[gateway endpoint](vpc.md#aws-privatelink)** for DynamoDB, or a **[NAT gateway](vpc.md#nat-and-nat-gateway) plus [internet gateway](vpc.md#internet-gateway-igw)** for public/internet access.
 
 > [!warning] Gotcha — execution role needs EC2 network permissions
 > A VPC function's **execution role needs EC2 network permissions**, because the Lambda service must create **network interfaces** in your VPC. A common exam scenario: a VPC Lambda failing because it lacks these EC2 networking permissions.
@@ -107,7 +107,7 @@ Lambda has a **two-part permissions model**, and the exam tests both halves. Thi
 
 - An **[IAM role](iam.md#iam-roles) assumed by Lambda**, providing the temporary credentials the function uses to interact with other AWS services.
 - Has a **trust policy** trusting Lambda and a **permissions policy** defining what the function can do (e.g. read DynamoDB, write S3).
-- Conceptually **identical to an [EC2 instance role](ec2.md#instance-roles--instance-profiles)**.
+- Conceptually **identical to an [EC2 instance role](ec2.md#instance-roles-and-instance-profiles)**.
 
 ### Resource policy (less commonly known)
 
@@ -199,7 +199,7 @@ The async **0–2 Retry attempts** setting applies to function errors. Throttlin
 
 For configuration details, see [asynchronous error handling settings](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-configuring.html), [ESM configuration](https://docs.aws.amazon.com/lambda/latest/api/API_EventSourceMappingConfiguration.html), and [SQS queue and ESM configuration](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html). Both async and ESM consumers must handle duplicate processing safely through **idempotency**.
 
-## Versions & Aliases
+## Versions and Aliases
 
 - A **version** is the function's **code plus configuration** (resources, environment variables, all config).
 - A **published version is immutable** and gets its **own ARN** — it never changes once published.
@@ -207,7 +207,7 @@ For configuration details, see [asynchronous error handling settings](https://do
 - **Aliases** (e.g. `dev`, `stage`, `prod`) point at specific versions and are **mutable** (can be repointed).
 - Typical pattern: publish immutable versions for major changes; use aliases so app components target specific version numbers.
 
-## Startup: Cold Starts, Warm Starts & Concurrency
+## Startup: Cold Starts, Warm Starts, and Concurrency
 
 ![Cold start vs warm start: on a cold start the full execution context must be created and configured (including function-code download), taking ~100 ms; future invocations reuse the same warm context and skip setup, running in ~1-2 ms, with /tmp data persisting in the reused context](../assets/lambda-invocation-cold-start-vs-warm-start.png)
 

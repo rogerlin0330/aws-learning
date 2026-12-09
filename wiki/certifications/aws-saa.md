@@ -197,7 +197,7 @@ See [S3 — Foundations](../services/s3.md#foundations) for full details.
 - **Bucket count is per account, not per region:** current general-purpose bucket default is **10,000** per account and adjustable. Older notes that say **100 default / 1,000 via Support** are outdated. "One bucket per user" still does not scale cleanly — use **one bucket + per-user prefixes** instead
 - **Objects per bucket: unlimited.** Object count is never a reason to need more buckets
 - **Flat namespace.** What looks like a folder in the console is a **prefix** on the object key. There is no rename-a-directory; "moving a folder" rewrites every key
-- **Regional resilience.** S3 replicates across **AZs within the home region** automatically; an AZ failure is transparent. A **region-wide failure is not** — that's what [CRR](../services/s3.md#replication) and [MRAP](../services/s3.md#multi-region-access-points-mrap--single-global-endpoint-over-a-replicated-bucket-fleet) are for
+- **Regional resilience.** S3 replicates across **AZs within the home region** automatically; an AZ failure is transparent. A **region-wide failure is not** — that's what [CRR](../services/s3.md#replication) and [MRAP](../services/s3.md#multi-region-access-points-mrap-single-global-endpoint-over-a-replicated-bucket-fleet) are for
 - **Data never leaves the home region** unless you explicitly configure replication. Region choice = data-sovereignty decision
 
 ### S3 foundations cheat sheet
@@ -511,14 +511,14 @@ See [S3 — Replication](../services/s3.md#replication) for full details.
 > Pattern-match: *"replicate to another region for DR"* → **CRR**. *"15-minute SLA"* → **RTC**. *"backfill existing objects after enabling replication"* → **S3 Batch Replication**. *"destination account can't read replicated objects in its own bucket"* → **object-ownership override** wasn't set on the rule. *"replication doesn't propagate deletes"* → **default behaviour** — delete markers can be opted in; permanent versioned deletes never replicate. *"lifecycle expirations don't propagate"* → by design — system events aren't replicated.
 
 > [!warning] Gotcha — Versioning prerequisite vs the one-way door
-> Replication requires versioning on both buckets. Once enabled, [versioning can only be Suspended, never Disabled](../services/s3.md#state-machine--one-way-door). Turning on replication is therefore a partial one-way door for the destination bucket — you can stop replication later, but the destination is permanently a versioned bucket.
+> Replication requires versioning on both buckets. Once enabled, [versioning can only be Suspended, never Disabled](../services/s3.md#state-machine-one-way-door). Turning on replication is therefore a partial one-way door for the destination bucket — you can stop replication later, but the destination is permanently a versioned bucket.
 
 > [!warning] Gotcha — Cross-account ownership
 > The most common cross-account exam trap: replication succeeds, the bytes arrive in the destination, but the destination account's IAM users get **403** trying to read them — because the source account still owns the objects. The fix is the **"Change object ownership to destination bucket owner"** option in the replication rule, set at configuration time.
 
 ### S3 Select & Glacier Select
 
-See [S3 — Server-Side Filtering](../services/s3.md#server-side-filtering--s3-select--glacier-select) for full details.
+See [S3 — Server-Side Filtering](../services/s3.md#server-side-filtering-s3-select-and-glacier-select) for full details.
 
 - **S3 Select** and **Glacier Select** push a SQL-like filter **into the storage service** so the application only retrieves the rows/columns it actually needs — not the whole object
 - **S3 Select is no longer available to new customers**. Keep the concept for legacy/exam recognition and existing customers; do not treat it as a first-choice feature for new designs
@@ -908,7 +908,7 @@ See [EC2](../services/ec2.md) for full details.
 - **State machine: Running ↔ Stopped → Terminated.** Stop ↔ Start is bidirectional; **Terminate is one-way** and irreversible
 - **Stop/Start ≠ Restart.** Restart stays on the **same host** (instance store + auto public IP preserved). Stop/Start can **land on a new host** in the same AZ — instance-store data is **lost** and the auto-public-IPv4 is **released**
 - **Billing granularity:** per second (Linux + most Windows AMIs, 60-second minimum) or per hour (some commercial-license AMIs)
-- **AMI is region-specific** — to use it in another region, you must **copy** it (and pay the snapshot data-transfer cost). Stored in the region but **deployable to any AZ within that region** because the backing EBS snapshots live on regional S3. See [AMI — Amazon Machine Image](#ami--amazon-machine-image) for the full treatment
+- **AMI is region-specific** — to use it in another region, you must **copy** it (and pay the snapshot data-transfer cost). Stored in the region but **deployable to any AZ within that region** because the backing EBS snapshots live on regional S3. See [AMI: Amazon Machine Image](#ami-amazon-machine-image) for the full treatment
 - **AMI permission modes:** **Private** (default, owner-only) / **Public** (everyone — e.g. AWS base images) / **Explicit** (specific account IDs granted launch permission)
 - **AMI is a logical container, not a data carrier** — it holds an AMI ID + permissions + a block device mapping pointing at EBS snapshots. The real volume data lives in the snapshots; deleting the snapshots breaks the AMI
 - **AMIs cannot be edited** — to change one, launch from it, modify, and create a brand-new AMI
@@ -1208,7 +1208,7 @@ See [EC2 — Instance Types](../services/ec2.md#instance-types) for full details
 
 ### Instance Store
 
-See [EC2 — Instance Store](../services/ec2.md#instance-store) and [EBS vs Instance Store](../services/ebs.md#ebs-vs-instance-store--decision-framework) for full details.
+See [EC2 — Instance Store](../services/ec2.md#instance-store) and [EBS vs Instance Store](../services/ebs.md#ebs-vs-instance-store-decision-framework) for full details.
 
 - Instance store volumes are **physically attached to the EC2 host** — no network hop → **highest storage performance in AWS**
 - **Ephemeral** — data is lost when the instance moves to a new host: stop/start, resize, host failure, or volume hardware failure
@@ -1343,9 +1343,9 @@ See [EC2 — Instance Metadata Service (IMDS)](../services/ec2.md#instance-metad
 > - **Stop/Start changes the public IPv4** — and IMDS will return the new one immediately. Apps that cache `public-ipv4` need to re-read after a host migration
 > - **OS firewall blocking 169.254.169.254 breaks SDK credential resolution** — the SDK has no other path to the role's temporary keys. Don't blanket-block; enforce IMDSv2 instead
 
-### AMI — Amazon Machine Image
+### AMI: Amazon Machine Image
 
-See [EC2 — AMI](../services/ec2.md#ami--amazon-machine-image) for full details.
+See [EC2 — AMI](../services/ec2.md#ami-amazon-machine-image) for full details.
 
 - **AMI = a logical container, not a data carrier.** Holds an AMI ID, permissions, and a **block device mapping** pointing at EBS snapshots. The volume data lives in the snapshots — the AMI itself stores no bytes
 - **Three sources**: **AWS-provided** (Amazon Linux, Windows base), **Community** (Red Hat, CentOS, Ubuntu), **Marketplace** (commercial software bundled). Marketplace billing = **instance hourly rate + per-hour software-license charge**
@@ -1389,9 +1389,9 @@ See [EC2 — AMI](../services/ec2.md#ami--amazon-machine-image) for full details
 > - **Marketplace AMIs carry a license charge** bundled into the per-hour bill — not just the instance rate
 > - **Encrypted AMI + Auto Scaling** silently fails without a KMS **grant** on the encryption key — common cross-account / multi-region trap
 
-### EC2 Bootstrapping — User Data & cfn-init
+### EC2 Bootstrapping: User Data and cfn-init
 
-See [EC2 — Bootstrapping](../services/ec2.md#bootstrapping), [CloudFormation — cfn-init](../services/cloudformation.md#cfn-init--desired-state-bootstrapping), [CloudFormation — Creation Policies](../services/cloudformation.md#creation-policies--cfn-signal), and [Boot Time to Service Time](../patterns/boot-time-optimization.md) for full details.
+See [EC2 — Bootstrapping](../services/ec2.md#bootstrapping), [CloudFormation — cfn-init](../services/cloudformation.md#cfn-init-desired-state-bootstrapping), [CloudFormation — Creation Policies](../services/cloudformation.md#creation-policies-and-cfn-signal), and [Boot Time to Service Time](../patterns/boot-time-optimization.md) for full details.
 
 - **Bootstrapping** = self-configure at launch. In EC2 it's delivered via **user data**, read from [IMDS](../services/ec2.md#instance-metadata-service-imds) at **`http://169.254.169.254/latest/user-data/`** (same service as metadata, different path)
 - User data **runs once, at first launch only**, **as root**, and is **opaque to EC2** (not validated/interpreted)
@@ -1419,7 +1419,7 @@ See [EC2 — Bootstrapping](../services/ec2.md#bootstrapping), [CloudFormation �
 
 ### EC2 Instance Roles & Instance Profiles
 
-See [EC2 — Instance Roles & Instance Profiles](../services/ec2.md#instance-roles--instance-profiles) and [IAM Roles](../services/iam.md#iam-roles) for full details.
+See [EC2 — Instance Roles and Instance Profiles](../services/ec2.md#instance-roles-and-instance-profiles) and [IAM Roles](../services/iam.md#iam-roles) for full details.
 
 - **EC2 instance role** = an [IAM role](../services/iam.md#iam-roles) whose **trust policy trusts `ec2.amazonaws.com`**. It's how an app on EC2 reaches other AWS services with **no long-term access keys on the instance**
 - **Instance profile** = a wrapper around **one** IAM role. A role **cannot attach to an instance directly** — the **profile is what attaches**
@@ -1432,9 +1432,9 @@ See [EC2 — Instance Roles & Instance Profiles](../services/ec2.md#instance-rol
 
 ### EC2 Launch Configurations & Launch Templates
 
-See [EC2 — Launch Configurations & Launch Templates](../services/ec2.md#launch-configurations--launch-templates) for full details.
+See [EC2 — Launch Configurations and Launch Templates](../services/ec2.md#launch-configurations-and-launch-templates) for full details.
 
-- Both are **immutable documents** that pre-define instance config ([AMI](../services/ec2.md#ami--amazon-machine-image), type, storage, key pair, networking, [user data](../services/ec2.md#bootstrapping), [IAM role](../services/ec2.md#instance-roles--instance-profiles)) — **neither can be edited**: create a **new LC** or a **new LT version**
+- Both are **immutable documents** that pre-define instance config ([AMI](../services/ec2.md#ami-amazon-machine-image), type, storage, key pair, networking, [user data](../services/ec2.md#bootstrapping), [IAM role](../services/ec2.md#instance-roles-and-instance-profiles)) — **neither can be edited**: create a **new LC** or a **new LT version**
 - **LC** = older, **no versioning**, **only consumer is an Auto Scaling Group** — and **deprecated**: accounts created on or after **Oct 1, 2024** cannot create LCs by any method
 - **LT** = **superset**: versions, **direct instance launch from console/CLI**, newer features (**T2/T3 Unlimited, placement groups, Capacity Reservations**), and **Mixed Instances Policy** (multiple instance types + Spot and On-Demand in one ASG)
 
@@ -1537,7 +1537,7 @@ See [EBS — Service Architecture](../services/ebs.md#service-architecture) for 
 
 ### EBS Snapshots
 
-See [EBS — Snapshots](../services/ebs.md#snapshots--crossing-the-az-and-region-boundaries) for full details.
+See [EBS — Snapshots](../services/ebs.md#snapshots-crossing-the-az-and-region-boundaries) for full details.
 
 - **First snapshot = full copy of used data only** (not allocated size). A 40 GB volume with 10 GB written → first snapshot bills for 10 GB.
 - **Subsequent snapshots = incremental** — only changed/new data since the previous snapshot.
@@ -1590,7 +1590,7 @@ See [EBS — Elastic Block Store](../services/ebs.md) for full details.
 
 ### EBS Volume Types — Provisioned IOPS SSD (IO1, IO2, IO2 Block Express)
 
-See [EBS — Provisioned IOPS SSD](../services/ebs.md#provisioned-iops-ssd--io1-io2-io2-block-express) for full details.
+See [EBS — Provisioned IOPS SSD](../services/ebs.md#provisioned-iops-ssd-io1-io2-io2-block-express) for full details.
 
 The Provisioned IOPS SSD family is for workloads that need **extreme, consistent, low-jitter performance** — I/O-intensive relational and NoSQL databases where average latency isn't enough; you need it *predictable*.
 
@@ -1623,7 +1623,7 @@ The Provisioned IOPS SSD family is for workloads that need **extreme, consistent
 
 ### EBS Volume Types — HDD (ST1, SC1)
 
-See [EBS — HDD-Based Volumes](../services/ebs.md#hdd-based-volumes--st1-and-sc1) for full details.
+See [EBS — HDD-Based Volumes](../services/ebs.md#hdd-based-volumes-st1-and-sc1) for full details.
 
 The HDD family is for **sequential, throughput-oriented workloads where cost matters more than IOPS**. HDDs have physical moving parts — appropriate only when access patterns play to their strength (large sequential I/O).
 
@@ -1657,7 +1657,7 @@ See [EBS — Encryption](../services/ebs.md#ebs-encryption) for full details.
 - **API used at volume create**: **`GenerateDataKeyWithoutPlaintext`** — EBS receives only the encrypted DEK and stores it in the volume's metadata. The plaintext DEK is fetched via a separate **`Decrypt`** call at first attach and lives **only in EC2 host memory**, never on disk
 - **Transparent to the guest OS** — the file system sees plaintext bytes. If a question requires the **OS to hold the keys**, that's **software disk encryption** (LUKS / BitLocker), not EBS encryption
 - **No cost for encryption itself, no measurable performance penalty** — enable by default. Only [KMS request charges](../services/kms.md) for the create-time and attach-time API calls
-- **AWS-managed default key** `aws/ebs` works for most cases; a **[Customer Managed Key](../services/kms.md#key-ownership-and-management)** is required for custom key policy, rotation control, [grants](../services/kms.md#key-policy--grants), or cross-account sharing of encrypted snapshots
+- **AWS-managed default key** `aws/ebs` works for most cases; a **[Customer Managed Key](../services/kms.md#key-ownership-and-management)** is required for custom key policy, rotation control, [grants](../services/kms.md#key-policy-and-grants), or cross-account sharing of encrypted snapshots
 - **Account-level default encryption** is a per-region switch — turn it on in every region to enforce "no unencrypted EBS volumes"
 - **Encryption is irreversible** — no console / CLI / API removes it. Going *from* encrypted *to* unencrypted requires an OS-level copy onto a separate unencrypted volume. Going the other direction (encrypting an existing unencrypted volume) uses **`CopySnapshot` with encryption enabled**
 
@@ -1675,10 +1675,10 @@ A single DEK threads through: **original volume → its snapshots → restored v
 > Pattern-match: *"how does KMS encrypt a 1 TB volume given the 4 KB ceiling"* → **it doesn't** — EBS does envelope encryption with a DEK; KMS only wraps the DEK. *"encrypt all new volumes in an account"* → **account-level default encryption** (per region). *"add encryption to an existing volume"* → snapshot → `CopySnapshot` with KMS key → restore. *"remove encryption"* → only via OS-level data copy onto an unencrypted volume — there is no API for it. *"OS must hold the keys / hypervisor not trusted"* → **software disk encryption** (LUKS/BitLocker) inside the guest, *not* EBS encryption. *"how many DEKs after N snapshots + M restored volumes of one source"* → **one**.
 
 > [!warning] Gotcha — the KMS key does not encrypt the data
-> Common exam confusion: the KMS key encrypts the **per-volume DEK**, not the volume contents. AES-256 happens on the EC2 host using the DEK. This is exactly why the [4 KB direct-encrypt limit](../services/kms.md#direct-encrypt--decrypt--4-kb) doesn't apply to multi-TB EBS volumes.
+> Common exam confusion: the KMS key encrypts the **per-volume DEK**, not the volume contents. AES-256 happens on the EC2 host using the DEK. This is exactly why the [4 KB direct-encrypt limit](../services/kms.md#direct-encrypt-and-decrypt-up-to-4-kb) doesn't apply to multi-TB EBS volumes.
 
 > [!warning] Gotcha — irreversibility
-> Encryption is a **one-way door** like [versioning enable](../services/s3.md#state-machine--one-way-door) and [Object Lock](../services/s3.md#object-lock). Once on, no `DisableEncryption` API exists. Confirm KMS key choice and account-level defaults before creating production volumes.
+> Encryption is a **one-way door** like [versioning enable](../services/s3.md#state-machine-one-way-door) and [Object Lock](../services/s3.md#object-lock). Once on, no `DisableEncryption` API exists. Confirm KMS key choice and account-level defaults before creating production volumes.
 
 > [!warning] Gotcha — KMS key region scope flows to EBS encryption
 > KMS keys are **regional**. The account-level default-encryption setting and any customer-managed key referenced by EBS must exist in **every region** where you want encrypted volumes. Copying an encrypted snapshot to another region requires the destination region to have access to a KMS key (the source key's region won't decrypt it).
@@ -2164,7 +2164,7 @@ See [OpenSearch](../services/opensearch.md) for the architecture diagram, ingest
 > | Semantic search or a vector store for RAG | OpenSearch vector search |
 > | Store cheaply and query occasionally | [S3](../services/s3.md) plus [Athena](../services/athena.md), not OpenSearch |
 
-## Scaling — Horizontal vs Vertical
+## Scaling: Horizontal vs Vertical
 
 See [Scaling — Horizontal vs Vertical](../patterns/scaling.md) for the full treatment.
 
@@ -2172,7 +2172,7 @@ See [Scaling — Horizontal vs Vertical](../patterns/scaling.md) for the full tr
 - **Horizontal scaling = add more instances behind a load balancer.** No upper limit, no disruption, finer granularity, and usually cheaper per unit of capacity. Requires a **load balancer** and **stateless application design**.
 - **Sessions are the critical constraint.** With horizontal scaling, a customer's consecutive requests can hit different instances. If session state lives on the instance, the user appears logged out, the cart empties, the wizard restarts. **Move sessions off-host** to [ElastiCache](../services/elasticache.md#session-state-for-stateless-servers) (Valkey, Redis OSS, or Memcached), [DynamoDB](../services/dynamodb.md), or RDS.
 - **ALB sticky sessions are NOT the proper fix.** They pin a user to one instance; if that instance is replaced or scaled in, the session is lost anyway. Sticky sessions are a migration aid for legacy apps. Exam-correct long-term answer: **off-host sessions, stateless instances**.
-- **Resizing EC2 is a stop/start in disguise** — instance-store data destroyed, auto-public-IPv4 changes. See [EC2 — Stop/Start vs Restart](../services/ec2.md#stopstart-vs-restart--these-are-not-the-same).
+- **Resizing EC2 is a stop/start in disguise** — instance-store data destroyed, auto-public-IPv4 changes. See [EC2 — Stop/Start vs Restart](../services/ec2.md#stopstart-vs-restart-these-are-not-the-same).
 - **Horizontal scaling is the foundation for HA.** Vertical scaling cannot reach fault tolerance — a single instance always inherits the resilience tier of its AZ. Horizontal + ELB + Auto Scaling Groups across multiple AZs is the HA pattern.
 
 ### Scaling — pattern-match cheat-sheet
@@ -2233,7 +2233,7 @@ See [ELB](../services/elb.md) for the full treatment.
 
 ### ELB — SSL connection modes and session stickiness
 
-See [SSL/TLS connection modes](../services/elb.md#ssltls-connection-modes--bridging-pass-through-offload) and [session stickiness](../services/elb.md#session-stickiness) on the ELB page.
+See [SSL/TLS connection modes](../services/elb.md#ssltls-connection-modes-bridging-pass-through-offload) and [session stickiness](../services/elb.md#session-stickiness) on the ELB page.
 
 - **Three connection modes** — the recurring theme is *who holds the certificate, who does the crypto, what the LB can see*:
   - **Bridging** (ALB default): HTTPS terminated on the ELB, **re-encrypted** to instances. Certs needed on the ELB **and every instance** (the second half is easy to forget). Termination is what makes L7 routing possible.
@@ -2262,11 +2262,11 @@ See [SSL/TLS connection modes](../services/elb.md#ssltls-connection-modes--bridg
 | "Stateless" / "session state in [DynamoDB](../services/dynamodb.md)"                             | No stickiness needed — fair balancing                                  |
 | "1 second to 7 days"                                                                             | Stickiness duration range                                              |
 
-## EC2 Auto Scaling — Auto Scaling Groups (ASG)
+## EC2 Auto Scaling: Auto Scaling Groups (ASG)
 
 See [EC2 Auto Scaling](../services/ec2-auto-scaling.md) for the full treatment.
 
-- **Division of labour**: the ASG controls the **when** and **where** (launch timing, subnets/AZs); the [launch template](../services/ec2.md#launch-configurations--launch-templates) controls the **what** (AMI, type, bootstrap). Hooks and policies attach to the **ASG**, not the template.
+- **Division of labour**: the ASG controls the **when** and **where** (launch timing, subnets/AZs); the [launch template](../services/ec2.md#launch-configurations-and-launch-templates) controls the **what** (AMI, type, bootstrap). Hooks and policies attach to the **ASG**, not the template.
 - **Min / Desired / Max** = floor / target / ceiling. The ASG's one job: keep running count equal to desired. **Min/max always clamp** whatever a policy calculates.
 - **Scaling policies are optional** — a policy-free ASG just holds static values. Manual scaling = editing min/desired/max yourself (also a cost-control pin).
 - **Scheduled scaling** for predictable patterns ("every day at 9am", "sales event").
@@ -2318,9 +2318,9 @@ See [Lambda](../services/lambda.md) for full details.
 - **"Docker"** in a question means **NOT Lambda** — traditional containers point to [ECS](../services/ecs.md); Lambda *container images* (built with Docker but run inside Lambda) are a separate thing
 - **>15 minutes** of work is not a single Lambda invocation (hard **900 s** timeout) — orchestrate with **Step Functions**
 - **1769 MB = 1 vCPU** (vCPU is allocated indirectly via memory, 128–10240 MB); `/tmp` is 512 MB default up to 10240 MB, ephemeral
-- **VPC Lambda = normal VPC resource** — needs a [gateway endpoint / NAT + IGW](../services/vpc.md#nat--nat-gateway) for outside access, and the **execution role needs EC2 network permissions** so Lambda can create ENIs
+- **VPC Lambda = normal VPC resource** — needs a [gateway endpoint / NAT + IGW](../services/vpc.md#nat-and-nat-gateway) for outside access, and the **execution role needs EC2 network permissions** so Lambda can create ENIs
 - **No CloudWatch Logs output** means a **missing execution-role permission** (`AWSLambdaBasicExecutionRole`)
-- **Two-part security model** ([resource vs identity policy](../concepts/resource-vs-identity-policies.md)): **resource policy** = who can invoke (like an S3 bucket policy); **execution role** = what the function can do (like an [EC2 instance role](../services/ec2.md#instance-roles--instance-profiles))
+- **Two-part security model** ([resource vs identity policy](../concepts/resource-vs-identity-policies.md)): **resource policy** = who can invoke (like an S3 bucket policy); **execution role** = what the function can do (like an [EC2 instance role](../services/ec2.md#instance-roles-and-instance-profiles))
 - **Three invocation types:** **sync** (client handles retries) · **async** (Lambda retries 0–2 times, **requires idempotency**, DLQ + destinations) · **event source mapping** (polls [Kinesis](../services/kinesis.md) / [DynamoDB](../services/dynamodb.md) Streams / [SQS](../services/sqs.md) / MSK)
 - **ESM permissions trap:** the execution role needs **source-service permissions** even though the code never directly reads the source — the ESM reads on the function's behalf
 - **Versions immutable** (own ARN); `$LATEST` and **aliases mutable**
@@ -2520,23 +2520,23 @@ See [AWS Glue](../services/glue.md) for the diagram and current service details,
 > [!tip] Exam Tip
 > **Crawler discovers schemas; Data Catalog stores metadata; job transforms records.** The catalog does not contain the underlying dataset, and publishing metadata does not grant data access.
 
-| Question trigger                                                                                                                                                           | Answer or distinction                                                                                                                          |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Serverless ETL, cleaning, restructuring, or enriching datasets                                                                                                             | **Glue job**                                                                                                                                   |
-| Automatically discover schemas in [S3](../services/s3.md), [RDS](../services/rds.md), or [DynamoDB](../services/dynamodb.md)                                               | **Glue crawler** → Data Catalog                                                                                                                |
-| Shared table definitions for Athena, Redshift Spectrum, or EMR                                                                                                             | **Glue Data Catalog**                                                                                                                          |
-| New S3 partition absent from Athena results                                                                                                                                | Check partition metadata; crawl again, explicitly add the partition, or use `MSCK REPAIR TABLE` for Hive-style paths                           |
-| Reduce scanned data in a partitioned Athena query                                                                                                                          | Filter on **partition keys**; see the [lease-record example](../services/glue.md#worked-example--s3-lease-records-to-shared-catalog-consumers) |
-| Athena partition projection enabled; other engines cannot find new partitions                                                                                              | Projection computes partitions for Athena; it does not register them for Glue, Spectrum, or EMR                                                |
-| How many catalogs?                                                                                                                                                         | One **default/root catalog per account per Region**; nested/federated catalogs are also supported                                              |
-| Process [Kinesis Data Streams](../services/kinesis.md#kinesis-data-streams) or [Kafka](../concepts/streaming-vs-messaging.md#kinesis-vs-kafka-and-amazon-msk) continuously | **Glue streaming ETL**, with checkpoints; crawlers do not crawl streams                                                                        |
-| Write transformed data into [DynamoDB](../services/dynamodb.md)                                                                                                            | Supported by the Glue [DynamoDB](../services/dynamodb.md) writer; it is not source-only                                                        |
-| Run ETL on a cron schedule                                                                                                                                                 | Glue `SCHEDULED` trigger; [EventBridge](../services/eventbridge.md) is not mandatory                                                           |
-| Start an ETL workflow when data arrives                                                                                                                                    | EventBridge → Glue workflow with an `EVENT` trigger                                                                                            |
-| Coordinate a Glue job with several AWS services and wait for it                                                                                                            | [Step Functions](../services/step-functions.md) Standard workflow with Glue `.sync` integration                                                |
-| Ad hoc SQL over S3, without a data-preparation requirement                                                                                                                 | **[Athena](../services/athena.md)**; “ad hoc” alone does not imply Glue                                                                        |
-| Glue versus AWS Data Pipeline for managed ETL                                                                                                                              | Glue; Data Pipeline is in maintenance mode and closed to new customers since July 25, 2024                                                     |
-| No servers to manage means no permissions/networking work                                                                                                                  | Incorrect: configure [IAM](../services/iam.md) and [VPC](../services/vpc.md) access as required                                                |
+| Question trigger                                                                                                                                                           | Answer or distinction                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Serverless ETL, cleaning, restructuring, or enriching datasets                                                                                                             | **Glue job**                                                                                                                                  |
+| Automatically discover schemas in [S3](../services/s3.md), [RDS](../services/rds.md), or [DynamoDB](../services/dynamodb.md)                                               | **Glue crawler** → Data Catalog                                                                                                               |
+| Shared table definitions for Athena, Redshift Spectrum, or EMR                                                                                                             | **Glue Data Catalog**                                                                                                                         |
+| New S3 partition absent from Athena results                                                                                                                                | Check partition metadata; crawl again, explicitly add the partition, or use `MSCK REPAIR TABLE` for Hive-style paths                          |
+| Reduce scanned data in a partitioned Athena query                                                                                                                          | Filter on **partition keys**; see the [lease-record example](../services/glue.md#worked-example-s3-lease-records-to-shared-catalog-consumers) |
+| Athena partition projection enabled; other engines cannot find new partitions                                                                                              | Projection computes partitions for Athena; it does not register them for Glue, Spectrum, or EMR                                               |
+| How many catalogs?                                                                                                                                                         | One **default/root catalog per account per Region**; nested/federated catalogs are also supported                                             |
+| Process [Kinesis Data Streams](../services/kinesis.md#kinesis-data-streams) or [Kafka](../concepts/streaming-vs-messaging.md#kinesis-vs-kafka-and-amazon-msk) continuously | **Glue streaming ETL**, with checkpoints; crawlers do not crawl streams                                                                       |
+| Write transformed data into [DynamoDB](../services/dynamodb.md)                                                                                                            | Supported by the Glue [DynamoDB](../services/dynamodb.md) writer; it is not source-only                                                       |
+| Run ETL on a cron schedule                                                                                                                                                 | Glue `SCHEDULED` trigger; [EventBridge](../services/eventbridge.md) is not mandatory                                                          |
+| Start an ETL workflow when data arrives                                                                                                                                    | EventBridge → Glue workflow with an `EVENT` trigger                                                                                           |
+| Coordinate a Glue job with several AWS services and wait for it                                                                                                            | [Step Functions](../services/step-functions.md) Standard workflow with Glue `.sync` integration                                               |
+| Ad hoc SQL over S3, without a data-preparation requirement                                                                                                                 | **[Athena](../services/athena.md)**; “ad hoc” alone does not imply Glue                                                                       |
+| Glue versus AWS Data Pipeline for managed ETL                                                                                                                              | Glue; Data Pipeline is in maintenance mode and closed to new customers since July 25, 2024                                                    |
+| No servers to manage means no permissions/networking work                                                                                                                  | Incorrect: configure [IAM](../services/iam.md) and [VPC](../services/vpc.md) access as required                                               |
 
 > [!warning] Gotcha
 > Serverless is a management model, not a promise of zero idle cost. Streaming Glue jobs consume capacity continuously; crawlers and catalog usage have billing separate from ETL jobs.
@@ -2965,7 +2965,7 @@ See [TLS/HTTPS Concepts](../concepts/tls-https.md) for full details.
 - **ACM Private CA**: issues private (non-publicly-trusted) certs for internal services
 
 > [!warning] Gotcha
-> **TLS termination at ALB** means ALB-to-EC2 traffic is plaintext by default. Configuring HTTPS on the target group (with a cert, possibly self-signed, on the instances) re-encrypts that hop — but it is still **hop-by-hop**, not unbroken: the ALB always terminates and re-establishes. If a question demands **unbroken** end-to-end encryption (never decrypted on the LB), the answer is an [NLB with a TCP listener](../services/elb.md#unbroken-end-to-end-encryption-tcp-pass-through). These three arrangements are the ELB [SSL connection modes](../services/elb.md#ssltls-connection-modes--bridging-pass-through-offload): bridging (terminate + re-encrypt), offload (terminate + plain HTTP), pass-through (never decrypted).
+> **TLS termination at ALB** means ALB-to-EC2 traffic is plaintext by default. Configuring HTTPS on the target group (with a cert, possibly self-signed, on the instances) re-encrypts that hop — but it is still **hop-by-hop**, not unbroken: the ALB always terminates and re-establishes. If a question demands **unbroken** end-to-end encryption (never decrypted on the LB), the answer is an [NLB with a TCP listener](../services/elb.md#unbroken-end-to-end-encryption-tcp-pass-through). These three arrangements are the ELB [SSL connection modes](../services/elb.md#ssltls-connection-modes-bridging-pass-through-offload): bridging (terminate + re-encrypt), offload (terminate + plain HTTP), pass-through (never decrypted).
 
 > [!tip] Exam Tip
 > The TLS handshake uses **asymmetric encryption (RSA/ECDH) only for key exchange** — the actual data is encrypted with symmetric AES, which is far faster. The server's public key (from the cert) is used to securely establish a shared secret; after that, RSA is done.
@@ -2991,7 +2991,7 @@ See [CloudWatch](../services/cloudwatch.md) for full details.
 
 - Standard CloudWatch sees an instance **from the outside** (hypervisor CPU, network, disk-ops). It does **not** report in-guest **memory usage**, **disk-space-used**, per-process, or per-core detail, and it captures **no OS or application logs**
 - The **CloudWatch Agent** (unified agent) runs **inside** the instance and injects OS-level **metrics** into CloudWatch and **logs** into CloudWatch Logs
-- It needs **(1) a config** (which metrics + log files) and **(2) permissions via an [instance role](../services/ec2.md#instance-roles--instance-profiles)** (`CloudWatchAgentServerPolicy`) — never baked-in access keys
+- It needs **(1) a config** (which metrics + log files) and **(2) permissions via an [instance role](../services/ec2.md#instance-roles-and-instance-profiles)** (`CloudWatchAgentServerPolicy`) — never baked-in access keys
 - **Log mapping:** one **log group per log file**, one **log stream per instance** (stream defaults to the instance ID) — *group by file, stream by instance*
 - Agent OS-level metrics show up under a new **`CWAgent`** namespace — its presence is the fingerprint the agent is installed
 - Store the agent config in **[SSM Parameter Store](../services/ssm.md#parameter-store)** once and reuse it across a fleet (pairs with CloudFormation + Auto Scaling); other deploy paths: Systems Manager, AMI baking, user-data bootstrapping
@@ -3053,7 +3053,7 @@ See [KMS](../services/kms.md) for full details.
 
 ### S3 Object Encryption — SSE & CSE
 
-See [S3 — Object Encryption](../services/s3.md#object-encryption--sse-and-cse) for full details.
+See [S3 — Object Encryption](../services/s3.md#object-encryption-sse-and-cse) for full details.
 
 - **Buckets aren't encrypted — objects are.** "Bucket default encryption" only sets the default SSE flavour for new uploads; two objects in the same bucket can use different SSE methods
 - **SSE is mandatory** on S3 (no opt-out since 2023) — the question is only *which* SSE method, not whether to encrypt
@@ -3121,7 +3121,7 @@ See [AWS CloudHSM](../services/cloudhsm.md) for the architecture diagram, HSM ty
 
 ## CloudFormation
 
-See [CloudFormation](../services/cloudformation.md) and [CloudFormation Multi-Stack Architectures](../patterns/cloudformation-multi-stack.md) for full details and complete templates. Bootstrapping notes (cfn-init, cfn-hup, creation policies) are under [EC2 Bootstrapping](#ec2-bootstrapping--user-data--cfn-init).
+See [CloudFormation](../services/cloudformation.md) and [CloudFormation Multi-Stack Architectures](../patterns/cloudformation-multi-stack.md) for full details and complete templates. Bootstrapping notes (cfn-init, cfn-hup, creation policies) are under [EC2 Bootstrapping](#ec2-bootstrapping-user-data-and-cfn-init).
 
 - **Template** = logical resources (desired state); **stack** = the deployment that creates, updates, and deletes the matching **physical resources**. A failed stack creation **rolls back** by default
 - A property change has one of three effects: **no interruption**, **some interruption**, or **replacement** (new physical resource, new ID, possible data loss). **Change sets** preview which one before you execute

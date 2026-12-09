@@ -10,7 +10,7 @@ updated: 2026-07-15
 
 **Amazon EC2 Auto Scaling** is the service; the **Auto Scaling group (ASG)** is its central resource — like bucket is to S3. An ASG does one core thing: it provides **automatic scaling** for [EC2](ec2.md) instances. It can also be used — as part of scaling, or entirely on its own — to implement a **self-healing architecture** in which failed instances are automatically replaced.
 
-An ASG does not know how to build instances itself. It delegates that to a **[launch template](ec2.md#launch-configurations--launch-templates)** (or, on older exam questions, a launch configuration) — 1 specific document, 1 specific version, linked to the group at any given time. You can change which template, version, or configuration is linked, but only 1 is active at a time, so every instance the ASG launches comes from that single definition.
+An ASG does not know how to build instances itself. It delegates that to a **[launch template](ec2.md#launch-configurations-and-launch-templates)** (or, on older exam questions, a launch configuration) — 1 specific document, 1 specific version, linked to the group at any given time. You can change which template, version, or configuration is linked, but only 1 is active at a time, so every instance the ASG launches comes from that single definition.
 
 > [!tip] Exam Tip — the division of labour
 > **The ASG controls the _when_ and the _where_** (when instances launch, and which subnets/AZs they land in). **The launch template controls the _what_** (which AMI, instance type, and bootstrap configuration is used).
@@ -102,7 +102,7 @@ Only 4 **predefined metrics** are supported out of the box ([Target tracking doc
 - `ASGAverageCPUUtilization` — average CPU utilization of the group
 - `ASGAverageNetworkIn` — average bytes received on all network interfaces
 - `ASGAverageNetworkOut` — average bytes sent on all network interfaces
-- `ALBRequestCountPerTarget` — average [ALB](elb.md#alb-deep-dive--a-true-layer-7-load-balancer) request count per target; requires the `ResourceLabel` parameter identifying the ALB target group, and works with **ALB only** — not NLB, not CLB
+- `ALBRequestCountPerTarget` — average [ALB](elb.md#alb-deep-dive-a-true-layer-7-load-balancer) request count per target; requires the `ResourceLabel` parameter identifying the ALB target group, and works with **ALB only** — not NLB, not CLB
 
 Anything else requires a **custom metric specification** on a custom [CloudWatch](cloudwatch.md) metric, including high-resolution metrics published at finer intervals ([PredefinedMetricSpecification API reference](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PredefinedMetricSpecification.html)).
 
@@ -113,7 +113,7 @@ Target tracking also **prioritizes availability**: it scales in more gradually w
 
 #### Scaling based on SQS
 
-Scale on **`ApproximateNumberOfMessagesVisible`** in an [SQS](sqs.md) queue — the classic **worker pool** architecture (see [Architecture Evolution — Queue-Decoupled (Worker Fleet)](../patterns/architecture-evolution.md#stage-4--queue-decoupled-worker-fleet) for how the queue decouples the producer and lets this fleet scale from zero). As messages pile up the ASG scales out to process them; as the queue drains it scales back in to reduce cost.
+Scale on **`ApproximateNumberOfMessagesVisible`** in an [SQS](sqs.md) queue — the classic **worker pool** architecture (see [Architecture Evolution — Queue-Decoupled (Worker Fleet)](../patterns/architecture-evolution.md#stage-4-queue-decoupled-worker-fleet) for how the queue decouples the producer and lets this fleet scale from zero). As messages pile up the ASG scales out to process them; as the queue drains it scales back in to reduce cost.
 
 > [!tip] Exam Tip
 > "Worker pool," "queue depth," "process backlog," "decoupled" all point to **SQS-based scaling**.
@@ -324,4 +324,4 @@ Additionally, an **individual instance** can be set to **Standby** — temporari
 - [Amazon EC2 Auto Scaling lifecycle hooks](https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html)
 - [LifecycleHook — EC2 Auto Scaling API Reference](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_LifecycleHook.html)
 - [Delay the termination of unhealthy EC2 instances — AWS re:Post](https://repost.aws/knowledge-center/auto-scaling-delay-termination)
-- Related wiki pages: [EC2](ec2.md), [ELB](elb.md), [CloudWatch](cloudwatch.md), [Scaling — Horizontal vs Vertical](../patterns/scaling.md), [Boot Time to Service Time](../patterns/boot-time-optimization.md), [AWS SAA exam notes](../certifications/aws-saa.md#ec2-auto-scaling--auto-scaling-groups-asg)
+- Related wiki pages: [EC2](ec2.md), [ELB](elb.md), [CloudWatch](cloudwatch.md), [Scaling — Horizontal vs Vertical](../patterns/scaling.md), [Boot Time to Service Time](../patterns/boot-time-optimization.md), [AWS SAA exam notes](../certifications/aws-saa.md#ec2-auto-scaling-auto-scaling-groups-asg)

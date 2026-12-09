@@ -89,7 +89,7 @@ The landing zone is the feature that lets *anyone* stand up a well-architected m
 | **Strongly recommended** | AWS strongly advises enabling                |
 | **Elective**             | Optional; for niche or specific requirements |
 
-### Axis 2 — Functional type
+### Axis 2: Functional type
 
 | Type             | Mechanism                                                                         | What it does                                               | States                             |
 | ---------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------- |

@@ -10,7 +10,7 @@ updated: 2026-11-30
 
 EBS provides **network-attached block storage** for EC2. Volumes are created independently of any instance and persist independently — surviving stop/start cycles, instance replacement, and even instance termination (unless `DeleteOnTermination` is set). Every EBS volume is **AZ-scoped**: it can only attach to instances in the same AZ.
 
-For the broader vocabulary (direct-attached vs network-attached, ephemeral vs persistent, block vs file vs object, the IOPS/throughput/block-size triangle) see [Storage Fundamentals](../concepts/storage.md). For instance store architecture and the decision between EBS and instance store, see [EC2 — Instance Store](../services/ec2.md#instance-store) and [EBS vs Instance Store](#ebs-vs-instance-store--decision-framework).
+For the broader vocabulary (direct-attached vs network-attached, ephemeral vs persistent, block vs file vs object, the IOPS/throughput/block-size triangle) see [Storage Fundamentals](../concepts/storage.md). For instance store architecture and the decision between EBS and instance store, see [EC2 — Instance Store](../services/ec2.md#instance-store) and [EBS vs Instance Store](#ebs-vs-instance-store-decision-framework).
 
 ## Service Architecture
 
@@ -63,7 +63,7 @@ EBS volumes exist independently of any EC2 instance.
 > [!tip] Exam Tip
 > EBS volumes **keep billing** even when the EC2 instance is stopped. Storage charges accrue against the volume, not the instance state.
 
-### Snapshots — Crossing the AZ and Region Boundaries
+### Snapshots: Crossing the AZ and Region Boundaries
 
 Because EBS cannot cross AZs directly, **snapshots** are the bridge. A snapshot is stored in an **AWS-managed area of S3** — regionally resilient (replicated across 3+ AZs automatically) — lifting the data's resilience scope from AZ to region.
 
@@ -75,7 +75,7 @@ From S3, a snapshot can restore a new volume into:
 - A **different AZ in the same region** → cross-AZ data migration
 - A **different region** (after copying the snapshot there) → cross-region DR
 
-**Encryption inheritance:** if the source volume is encrypted, the snapshot and any volume restored from it inherit the same DEK and stay encrypted. `CopySnapshot` is the place to re-key (or to *add* encryption to a snapshot of an unencrypted volume) — see [EBS Encryption — DEK Reuse](#dek-reuse--volume--snapshot--restored-volume).
+**Encryption inheritance:** if the source volume is encrypted, the snapshot and any volume restored from it inherit the same DEK and stay encrypted. `CopySnapshot` is the place to re-key (or to *add* encryption to a snapshot of an unencrypted volume) — see [EBS Encryption — DEK Reuse](#dek-reuse-volume-to-snapshot-to-restored-volume).
 
 #### Incremental Storage
 
@@ -170,7 +170,7 @@ EBS offers multiple volume types across two media families:
 
 This page covers the **General Purpose SSD** types, the **Provisioned IOPS SSD** types, and the **HDD-based** types in depth.
 
-## GP2 — General Purpose SSD (Credit-Bucket Model)
+## GP2: General Purpose SSD (Credit-Bucket Model)
 
 ![GP2 credit-bucket diagram showing the I/O credit accumulation and consumption flow between EBS volume and EC2 instance](../assets/ebs-gp2.png)
 
@@ -365,7 +365,7 @@ Despite this, GP3 typically remains cheaper than the equivalent GP2 configuratio
 - **Both** support boot volumes, dev/test, low-latency workloads.
 - Use **Elastic Volumes** to swap GP2 ↔ GP3 live — but remember to explicitly provision the IOPS/throughput GP3 needs after migrating from GP2.
 
-## Provisioned IOPS SSD — IO1, IO2, IO2 Block Express
+## Provisioned IOPS SSD: IO1, IO2, IO2 Block Express
 
 ![EBS IO1/IO2 infographic showing per-volume and per-instance performance ceilings for the Provisioned IOPS SSD family](../assets/ebs-io1-and-io2.png)
 
@@ -494,7 +494,7 @@ To reach the per-instance ceiling you almost always need multiple volumes workin
 - Pay for **size** and **provisioned IOPS** as separate line items.
 - Three things must align for maximum performance: **volume type**, **instance type**, **instance size**.
 
-## HDD-Based Volumes — ST1 and SC1
+## HDD-Based Volumes: ST1 and SC1
 
 ![EBS HDD-based volumes infographic comparing ST1 (Throughput Optimized HDD) on the left and SC1 (Cold HDD) on the right, showing size ranges, use cases, and performance numbers for each type](../assets/ebs-hdd-based-volumes.png)
 
@@ -529,7 +529,7 @@ Large I/O blocks play to a spinning disk's strength — sequential reads of big 
 
 ### Credit Bucket on HDD vs GP2
 
-ST1 and SC1 reuse the same **credit-bucket concept** from [GP2](#gp2--general-purpose-ssd-credit-bucket-model), with one key difference: the unit is **MB/s** (1 MB I/O blocks), not IOPS (16 KB credits). Baseline and burst performance both scale **per TB of volume size** — a larger volume earns proportionally more baseline throughput and burst headroom, just as a larger GP2 volume earns more IOPS.
+ST1 and SC1 reuse the same **credit-bucket concept** from [GP2](#gp2-general-purpose-ssd-credit-bucket-model), with one key difference: the unit is **MB/s** (1 MB I/O blocks), not IOPS (16 KB credits). Baseline and burst performance both scale **per TB of volume size** — a larger volume earns proportionally more baseline throughput and burst headroom, just as a larger GP2 volume earns more IOPS.
 
 | Volume type | Credit unit              | Baseline refill rate |
 | ----------- | ------------------------ | -------------------- |
@@ -561,7 +561,7 @@ ST1 and SC1 reuse the same **credit-bucket concept** from [GP2](#gp2--general-pu
 - **SC1 = infrequent, cold, archival** — the **lowest-cost EBS storage of all**.
 - **Neither type is suitable for IOPS-heavy or random-access workloads** — use SSD instead.
 
-## EBS vs Instance Store — Decision Framework
+## EBS vs Instance Store: Decision Framework
 
 For instance store architecture details (physical attachment, ephemeral behaviour, naming, performance numbers), see [EC2 — Instance Store](../services/ec2.md#instance-store).
 
@@ -659,7 +659,7 @@ The arrows tell the story:
 - **Yellow arrow** (KMS down to the green key icon on the host bar) — KMS returns the **plaintext DEK** into the EC2 host's memory. This is the only place plaintext key material ever lives.
 - **Host ↔ storage I/O** — the host uses the plaintext DEK to encrypt every write and decrypt every read. What crosses to and from raw storage is always ciphertext.
 
-When the instance moves to another host (stop/start, host failure, etc.), the plaintext DEK is discarded with the old host. The new host must re-decrypt the encrypted DEK from disk via KMS — which gives the platform a clean place to revoke access (revoke the [grant](kms.md#key-policy--grants); the next host can't decrypt).
+When the instance moves to another host (stop/start, host failure, etc.), the plaintext DEK is discarded with the old host. The new host must re-decrypt the encrypted DEK from disk via KMS — which gives the platform a clean place to revoke access (revoke the [grant](kms.md#key-policy-and-grants); the next host can't decrypt).
 
 ### How EBS Encryption Works
 
@@ -674,13 +674,13 @@ EBS encryption follows the standard [envelope encryption](kms.md#data-encryption
 5. **Host migration discards the plaintext DEK** — every host-move forces a re-decrypt against KMS, which makes grant revocation a true off-switch.
 
 > [!warning] Gotcha — the KMS key never encrypts volume data
-> The KMS key only **wraps the per-volume DEK**. The DEK does the bulk crypto on the EC2 host using AES-256. This indirection is the whole reason KMS's [4 KB direct-encrypt ceiling](kms.md#direct-encrypt--decrypt--4-kb) doesn't apply to multi-TB volumes — KMS never sees the data, only the key that protects it.
+> The KMS key only **wraps the per-volume DEK**. The DEK does the bulk crypto on the EC2 host using AES-256. This indirection is the whole reason KMS's [4 KB direct-encrypt ceiling](kms.md#direct-encrypt-and-decrypt-up-to-4-kb) doesn't apply to multi-TB volumes — KMS never sees the data, only the key that protects it.
 
 The handwritten diagram below is a conceptual walkthrough of volume creation and attachment. Its control-plane database box represents volume metadata, not a documented database implementation. On Nitro instances, the plaintext DEK is used in Nitro hardware to encrypt disk I/O, as described in [How Amazon EBS encryption works](https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html).
 
 ![Handwritten EBS encryption flow showing encrypted DEK generation in KMS, storage with volume metadata, EC2 grant creation and key decryption, and host-side encrypted disk I/O](../assets/ebs-encryption-handwrite.png)
 
-### DEK Reuse — Volume → Snapshot → Restored Volume
+### DEK Reuse: Volume to Snapshot to Restored Volume
 
 This is the single most exam-tested EBS encryption fact:
 

@@ -22,7 +22,7 @@ Both can be used independently. A user pool can protect an API without an identi
 > [!warning] Gotcha
 > A **JWT is not an AWS access key**. A user pool token can authorize an application API configured to trust it, but cannot itself sign an authenticated request to [S3](s3.md), DynamoDB, or [SQS](sqs.md). An identity pool supplies credentials for that direct-access path; alternatively, a backend can access AWS with its own role.
 
-## User Pools — Application Sign-In
+## User Pools: Application Sign-In
 
 A user pool is an AWS-managed directory that supports registration, sign-in, account recovery, email/phone verification, MFA, and custom workflows through [Lambda](lambda.md) triggers. An **app client** configures how an application uses the directory, including enabled sign-in flows and callback URLs. Browser/mobile public clients cannot keep a secret and should use an app client without one. [AWS app clients](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html).
 
@@ -49,7 +49,7 @@ The course diagram shows sign-in returning a JWT, followed by two application-ac
 - **Your backend:** validate the signature with the pool's public signing keys, expiration, issuer, intended app client, and token type; then enforce the permissions needed for the operation. Decoding a JWT is not validation. The database icon represents an application-controlled resource, not universal JWT support in databases. [AWS token verification](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html).
 - **API Gateway REST API:** use a `COGNITO_USER_POOLS` authorizer. ID tokens support identity-based checks; access tokens support authorization with OAuth scopes. [AWS REST authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html).
 - **API Gateway HTTP API:** use a JWT authorizer configured with the user pool issuer and app audience. Require route scopes when the API should accept access tokens for scoped authorization. [AWS HTTP JWT authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html).
-- **Application Load Balancer:** an [ALB](elb.md#rules--the-core-of-alb-flexibility) HTTPS listener can use `authenticate-cognito` to handle browser sign-in before forwarding to the application. It uses a user pool, not an identity pool. [AWS ALB authentication](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html).
+- **Application Load Balancer:** an [ALB](elb.md#rules-the-core-of-alb-flexibility) HTTPS listener can use `authenticate-cognito` to handle browser sign-in before forwarding to the application. It uses a user pool, not an identity pool. [AWS ALB authentication](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html).
 
 > [!warning] Gotcha
 > The slide's Twitter logo is not evidence of built-in **user pool** support. Its built-in social-provider list has four providers; other federation requires a compatible SAML/OIDC provider or intermediary. The **identity pool** API separately lists `api.twitter.com` as a supported login-provider key. The slide's “legacy Lambda custom authorizers” wording also does not mean Lambda authorizers are deprecated; they remain useful for custom authorization logic. [AWS identity pool API](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_CreateIdentityPool.html).
@@ -66,7 +66,7 @@ Current user pool plans distinguish baseline authentication from newer login and
 
 The classic hosted UI remains available across plans; managed login requires Essentials or Plus. Do not read the course's account-takeover-protection bullet as a feature included in every pool. [AWS feature plans](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-sign-in-feature-plans.html).
 
-## Identity Pools — Temporary AWS Credentials
+## Identity Pools: Temporary AWS Credentials
 
 An identity pool stores **identity identifiers and provider associations**, rather than acting as a password directory. It accepts a configured provider's proof of authentication, or a guest request when guest access is enabled, and brokers access to AWS. Providers can include a Cognito user pool, social providers, SAML, or OIDC. [AWS identity pools](https://docs.aws.amazon.com/cognito/latest/developerguide/identity-pools.html), [external providers](https://docs.aws.amazon.com/cognito/latest/developerguide/external-identity-providers.html).
 

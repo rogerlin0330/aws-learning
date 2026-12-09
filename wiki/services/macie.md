@@ -125,7 +125,7 @@ Macie skips objects it cannot read. It still reports their metadata, but it does
 | SSE-C                                           | No, metadata only                                                                                                                                        |
 | Client-side encryption                          | No, metadata only                                                                                                                                        |
 
-For a customer managed key in another account, the key owner must also let the bucket owner create a grant for Macie. See [S3 encryption](s3.md#object-encryption--sse-and-cse) for how these methods differ.
+For a customer managed key in another account, the key owner must also let the bucket owner create a grant for Macie. See [S3 encryption](s3.md#object-encryption-sse-and-cse) for how these methods differ.
 
 > [!warning] Gotcha: customer managed KMS keys block analysis by default
 > If objects are encrypted with a customer managed KMS key and the key policy does not allow Macie's service-linked role to decrypt, Macie cannot read the objects and reports no sensitive data in them. Fix the key policy, not the bucket policy.

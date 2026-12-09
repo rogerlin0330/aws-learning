@@ -60,7 +60,7 @@ An **alias** (e.g. `alias/unitpulse-prod-s3`) is a friendly, repointable name fo
 
 ## Cryptographic Operations
 
-### Direct encrypt / decrypt (≤ 4 KB)
+### Direct encrypt and decrypt (up to 4 KB)
 
 For small payloads (passwords, config secrets, short tokens), call `Encrypt` and `Decrypt` directly against a KMS Key:
 
@@ -181,7 +181,7 @@ After the key policy delegates to the account root, IAM identity policies decide
 
 The standard same-account [policy evaluation](../concepts/resource-vs-identity-policies.md) applies — but the **gate** (the key policy) must allow the account first.
 
-### Key policy + grants
+### Key policy and grants
 
 **Grants** are a third mechanism — temporary, programmatic permission delegations created via the KMS API (`CreateGrant`). They are how AWS services get short-lived, scoped access to use a key on a principal's behalf. Examples:
 
@@ -202,7 +202,7 @@ Either side missing = access denied. This is the same intersection rule from [Re
 
 ## Common Integration Patterns
 
-- **[S3 SSE-KMS](s3.md#sse-kms--kms-managed-keys)** — when you upload, S3 calls `GenerateDataKey` against your KMS Key, encrypts the object with the plaintext DEK, and stores the encrypted DEK in object metadata. Downloads do the reverse. Enables **role separation** — a bucket admin without KMS permissions cannot read object contents. For buckets with very high object counts, **[S3 Bucket Keys](s3.md#s3-bucket-keys-for-sse-kms-cost-and-throttling)** dramatically reduce KMS request volume by caching a short-lived bucket-level key inside S3 and deriving per-object DEKs locally — note that the **encryption context switches from object ARN to bucket ARN**, which breaks any `kms:EncryptionContext` conditions that named object ARNs.
+- **[S3 SSE-KMS](s3.md#sse-kms-kms-managed-keys)** — when you upload, S3 calls `GenerateDataKey` against your KMS Key, encrypts the object with the plaintext DEK, and stores the encrypted DEK in object metadata. Downloads do the reverse. Enables **role separation** — a bucket admin without KMS permissions cannot read object contents. For buckets with very high object counts, **[S3 Bucket Keys](s3.md#s3-bucket-keys-for-sse-kms-cost-and-throttling)** dramatically reduce KMS request volume by caching a short-lived bucket-level key inside S3 and deriving per-object DEKs locally — note that the **encryption context switches from object ARN to bucket ARN**, which breaks any `kms:EncryptionContext` conditions that named object ARNs.
 - **[EBS volumes](ebs.md#ebs-encryption)** — at volume-create time, EBS calls **`GenerateDataKeyWithoutPlaintext`** (it doesn't need the plaintext yet) and stores the encrypted DEK in volume metadata. At first attach, the EC2 host calls `Decrypt` to pull the plaintext DEK into host memory; the hypervisor then does AES-256 between the instance and raw storage. Snapshots and volumes restored from those snapshots **inherit the same DEK**; AMIs inherit the encryption similarly. See [EBS Encryption](ebs.md#ebs-encryption) for the end-to-end flow and the DEK-reuse rules.
 - **Secrets Manager / [SSM Parameter Store SecureString](ssm.md#securestring-encryption-with-kms)** — encrypts secret values under a KMS Key. **Standard** SecureStrings call `Encrypt` directly (≤ 4 KB); **advanced** SecureStrings use `GenerateDataKey` + the Encryption SDK for envelope encryption (≤ 8 KB).
 - **[RDS](rds.md#encryption-at-rest) / Aurora storage encryption** — must be enabled at instance creation; uses KMS for the storage-layer DEK. The **host** (not the engine) does the encryption against EBS, so the same KMS key covers storage, logs, snapshots, and replicas. Engine-native **TDE** (SQL Server/Oracle) is the alternative that encrypts inside the engine; see [RDS Data Security](rds.md#data-security).

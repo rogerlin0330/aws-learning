@@ -57,9 +57,9 @@ In every case the user authenticates *somewhere else*, then exchanges that proof
 
 ### Application tokens vs AWS credentials
 
-A [Cognito user pool](../services/cognito.md#user-pools--application-sign-in) issues **ID and access tokens** for application identity and authorization. An [API Gateway](../services/api-gateway.md#authentication) authorizer or an application backend can validate these tokens without giving the client AWS credentials.
+A [Cognito user pool](../services/cognito.md#user-pools-application-sign-in) issues **ID and access tokens** for application identity and authorization. An [API Gateway](../services/api-gateway.md#authentication) authorizer or an application backend can validate these tokens without giving the client AWS credentials.
 
-A [Cognito identity pool](../services/cognito.md#identity-pools--temporary-aws-credentials) bridges from a trusted provider to **temporary AWS credentials** for direct AWS calls. With both pools, the user pool ID token is the input to this exchange. With an existing external provider, a user pool is optional. Guests can receive credentials only when guest access is enabled, using the configured guest role.
+A [Cognito identity pool](../services/cognito.md#identity-pools-temporary-aws-credentials) bridges from a trusted provider to **temporary AWS credentials** for direct AWS calls. With both pools, the user pool ID token is the input to this exchange. With an existing external provider, a user pool is optional. Guests can receive credentials only when guest access is enabled, using the configured guest role.
 
 The distinction is between **a token accepted by an application** and **credentials used to sign an AWS request**. Federation does not always end in STS credentials: a user pool can federate sign-in and issue application tokens only. The STS table above describes federation for AWS resource access.
 

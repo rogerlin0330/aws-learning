@@ -64,7 +64,7 @@ Configure the crawler's source locations, [IAM role](iam.md#iam-roles), and any 
 
 This shared metadata layer helps teams reuse datasets without rebuilding every definition. **Discovery and authorization remain separate**: catalog visibility alone does not confer access to records. [AWS catalog integrations](https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html).
 
-## Worked Example — S3 Lease Records to Shared Catalog Consumers
+## Worked Example: S3 Lease Records to Shared Catalog Consumers
 
 This illustrative example follows the updated source note. Operations produces monthly lease records; finance queries them with Athena, data engineering prepares them with Glue, and analytics uses [Redshift Spectrum](redshift.md#querying-data-without-loading-it) or EMR. Names and inferred types below are examples, not guaranteed crawler output.
 
@@ -151,7 +151,7 @@ leases = glueContext.create_dynamic_frame.from_catalog(
 
 The returned object is a **DynamicFrame**. Its source location and schema come from the catalog, so this read does not hard-code an S3 path. It reads the table's registered partitions unless a filter such as `push_down_predicate` is supplied; the preceding Athena query does not filter this independent job. [AWS DynamicFrameReader](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame-reader.html).
 
-A typical next step is to validate values, fix types, convert CSV to Parquet, and write to `s3://company-data/curated/leases/`. Then crawl that output or update its catalog definition from the job. Keep the curated prefix outside the raw table's root so discovery does not mix both datasets. This implements the [raw-to-curated integration pattern](../concepts/data-integration.md#worked-example--raw-files-to-a-shared-dataset).
+A typical next step is to validate values, fix types, convert CSV to Parquet, and write to `s3://company-data/curated/leases/`. Then crawl that output or update its catalog definition from the job. Keep the curated prefix outside the raw table's root so discovery does not mix both datasets. This implements the [raw-to-curated integration pattern](../concepts/data-integration.md#worked-example-raw-files-to-a-shared-dataset).
 
 **Redshift Spectrum — join external and warehouse data.** Configure an external schema referencing the Glue database and grant access to both metadata and S3. Spectrum can join the external lease table with warehouse tables without first loading the lease records into Redshift. [AWS external schemas](https://docs.aws.amazon.com/redshift/latest/dg/c-spectrum-external-schemas.html).
 

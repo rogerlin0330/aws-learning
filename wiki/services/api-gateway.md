@@ -171,7 +171,7 @@ When you deploy an API configuration in API Gateway, you deploy it **to a stage*
 - A **stage** is a **named pointer** to one deployment.
 
 > [!warning] Gotcha — "V1/V2" is a backend concept, not an API Gateway one
-> API Gateway itself has no numbered "versions"; it has deployments (unique IDs) and stages (names). The versioning in the diagram lives in the **backend** — typically [Lambda function versions and aliases](lambda.md#versions--aliases). The diagram collapses the API Gateway layer and the backend layer into "V1 with LambdaV1, V2 with LambdaV2" for legibility. The backend need not be Lambda either; it could be an HTTP endpoint or another AWS service, so "V1/V2" generically means old backend behavior versus new.
+> API Gateway itself has no numbered "versions"; it has deployments (unique IDs) and stages (names). The versioning in the diagram lives in the **backend** — typically [Lambda function versions and aliases](lambda.md#versions-and-aliases). The diagram collapses the API Gateway layer and the backend layer into "V1 with LambdaV1, V2 with LambdaV2" for legibility. The backend need not be Lambda either; it could be an HTTP endpoint or another AWS service, so "V1/V2" generically means old backend behavior versus new.
 
 ### Canary deployments
 

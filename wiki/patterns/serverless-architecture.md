@@ -8,14 +8,14 @@ updated: 2026-11-04
 
 # Serverless Architecture
 
-**Serverless** is a *software* architecture (not a hardware one) whose goal is to manage **few, if any, servers** — because servers carry overhead in the form of **cost, administration, and risk**. There *are* still servers running behind the scenes; the point is that *you* don't manage them. This is the concrete, service-by-service realisation of the abstract "event-driven, consume-only-when-working" end state from [Architecture Evolution](architecture-evolution.md#stage-6--event-driven).
+**Serverless** is a *software* architecture (not a hardware one) whose goal is to manage **few, if any, servers** — because servers carry overhead in the form of **cost, administration, and risk**. There *are* still servers running behind the scenes; the point is that *you* don't manage them. This is the concrete, service-by-service realisation of the abstract "event-driven, consume-only-when-working" end state from [Architecture Evolution](architecture-evolution.md#stage-6-event-driven).
 
 Serverless blends the best parts of two other patterns:
 
 - **Microservices** — break the application into small, independent pieces.
 - **Event-driven architecture** — nothing runs until an event requires it.
 
-It pushes decomposition even further than [microservices](architecture-evolution.md#stage-5--microservices): an application becomes a collection of small, specialised **functions** that start up, do one thing well, and stop. In AWS this is **[Lambda](../services/lambda.md)** (a Function-as-a-Service / FaaS product); other clouds have equivalents (e.g. Azure Functions), and the specific technology matters less than the *pattern*.
+It pushes decomposition even further than [microservices](architecture-evolution.md#stage-5-microservices): an application becomes a collection of small, specialised **functions** that start up, do one thing well, and stop. In AWS this is **[Lambda](../services/lambda.md)** (a Function-as-a-Service / FaaS product); other clouds have equivalents (e.g. Azure Functions), and the specific technology matters less than the *pattern*.
 
 Core properties of these function environments:
 

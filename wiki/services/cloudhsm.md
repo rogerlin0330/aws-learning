@@ -124,7 +124,7 @@ The lecture's main point is that CloudHSM suits work that is not AWS-specific, w
 
 ### No direct AWS integration
 
-You cannot point [S3 server-side encryption](s3.md#object-encryption--sse-and-cse) directly at CloudHSM. Two options remain:
+You cannot point [S3 server-side encryption](s3.md#object-encryption-sse-and-cse) directly at CloudHSM. Two options remain:
 
 - **Client-side encryption**: your application encrypts the data with CloudHSM keys before uploading it.
 - **Server-side encryption through KMS**: use SSE-KMS with a KMS key in a CloudHSM key store.
@@ -147,7 +147,7 @@ This works well with [ELB TCP pass-through](elb.md#pass-through-nlb-tcp-listener
 
 ### Oracle TDE
 
-Oracle Database can use CloudHSM to protect its [Transparent Data Encryption (TDE)](rds.md#2-tde--transparent-data-encryption-engine-native) master key, because Oracle supports PKCS #11 HSMs. The lecture's example is **Oracle running on EC2**, which matches current AWS guidance.
+Oracle Database can use CloudHSM to protect its [Transparent Data Encryption (TDE)](rds.md#2-tde-transparent-data-encryption-engine-native) master key, because Oracle supports PKCS #11 HSMs. The lecture's example is **Oracle running on EC2**, which matches current AWS guidance.
 
 > [!warning] Gotcha — RDS for Oracle cannot use CloudHSM
 > The [Amazon RDS security FAQ](https://aws.amazon.com/rds/features/security/) states that an RDS for Oracle instance cannot be integrated with AWS CloudHSM. For TDE with CloudHSM, Oracle must be installed on EC2. The 2015 RDS for Oracle integration was built for the old CloudHSM Classic service and is no longer available. For RDS, the CloudHSM FAQ points to a KMS CloudHSM key store instead. See [RDS Data Security](rds.md#data-security).
@@ -170,7 +170,7 @@ A cluster with no HSMs is not billed, and backup storage is free. To save money 
 
 - [KMS](kms.md): the AWS-integrated key service; it can use CloudHSM as a custom key store.
 - [Secrets Manager](secrets-manager.md): stores secrets such as passwords and API keys, encrypted with KMS. It does not hold HSM keys.
-- [ELB](elb.md#ssltls-connection-modes--bridging-pass-through-offload): TCP pass-through keeps TLS certificates on instances, which can keep their private keys in CloudHSM.
+- [ELB](elb.md#ssltls-connection-modes-bridging-pass-through-offload): TCP pass-through keeps TLS certificates on instances, which can keep their private keys in CloudHSM.
 - [RDS](rds.md#data-security): RDS uses KMS for at-rest encryption, and RDS for Oracle does not integrate with CloudHSM.
 - [ACM](acm.md): AWS-managed certificates for AWS endpoints; ACM keys are not held in your CloudHSM cluster.
 

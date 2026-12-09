@@ -16,7 +16,7 @@ Two common designs are an isolated VPC that retrieves approved software from S3,
 
 ## Architecture: Replace the NAT Path for Service Traffic
 
-Without an endpoint, a typical IPv4 architecture reaches S3 through public networking: a public instance uses its public IPv4 address and the [internet gateway](vpc.md#internet-gateway-igw); a private instance uses a public [NAT gateway](vpc.md#nat--nat-gateway), then the internet gateway. The diagram below shows both paths. This design requires public egress infrastructure even if the application only needs S3. Calling a public AWS endpoint does not by itself mean traffic leaves AWS's network. ([AWS gateway endpoint overview](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html))
+Without an endpoint, a typical IPv4 architecture reaches S3 through public networking: a public instance uses its public IPv4 address and the [internet gateway](vpc.md#internet-gateway-igw); a private instance uses a public [NAT gateway](vpc.md#nat-and-nat-gateway), then the internet gateway. The diagram below shows both paths. This design requires public egress infrastructure even if the application only needs S3. Calling a public AWS endpoint does not by itself mean traffic leaves AWS's network. ([AWS gateway endpoint overview](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html))
 
 ![Before gateway endpoints: public instances access S3 through the VPC router and internet gateway, while the private instance first uses a NAT gateway](../assets/vpc-gateway-endpoints-without-endpoint.png)
 

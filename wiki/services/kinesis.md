@@ -132,7 +132,7 @@ On-demand streams scale to **10 GB/s write and 20 GB/s read** in us-east-1, us-w
 > [!warning] Gotcha — the old on-demand ceiling figure
 > Widely repeated study material still says on-demand "scales up to 200 MB/s and 200,000 records/s." That was the 2021 launch figure and now applies only to Regions outside the big three, and AWS now expresses on-demand capacity in **throughput** rather than records per second. The per-shard 1 MB/s and 1,000 records/s numbers are the ones that have not moved.
 
-### Kinesis vs SQS — the classic exam decision
+### Kinesis vs SQS: the classic exam decision
 
 There is almost always a question asking you to choose between these two. The reasoning behind the answer — and the Kafka comparison — is on [Streaming vs Messaging](../concepts/streaming-vs-messaging.md). Read every such question through this lens:
 

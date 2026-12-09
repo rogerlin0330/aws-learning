@@ -71,7 +71,7 @@ At each tier the server you ask says, in effect, *"I'm not authoritative for thi
 ![Three stacked DNS tiers (Root zone, .com zone, netflix.com zone): each upper tier responds non-authoritatively with the NS records of the next tier down (root returns the .com gtld-servers, .com returns the netflix.com awsdns nameservers), and the final netflix.com tier returns an authoritative CNAME record pointing www.netflix.com at www.dradis.netflix.com](../assets/dns-walking-the-tree-tech.png)
 
 > [!warning] Gotcha
-> **The authoritative answer is not always an IP.** Here `www.netflix.com` resolves to a **CNAME** (`www.dradis.netflix.com`) — another DNS name — so the resolver must **walk the tree all over again** for *that* name. Real queries frequently chain through several names like this, and the stacked network latency is a common reason apps feel slow. See [CNAME — Host-to-Host Alias](#cname--host-to-host-alias).
+> **The authoritative answer is not always an IP.** Here `www.netflix.com` resolves to a **CNAME** (`www.dradis.netflix.com`) — another DNS name — so the resolver must **walk the tree all over again** for *that* name. Real queries frequently chain through several names like this, and the stacked network latency is a common reason apps feel slow. See [CNAME: Host-to-Host Alias](#cname-host-to-host-alias).
 
 #### Hosts file: the pre-DNS override
 
@@ -149,7 +149,7 @@ A DNS zone stores several **record types**, each with a distinct job. The summar
 | SOA | Start of Authority — zone metadata | one per zone, auto-created |
 | PTR | Reverse DNS (IP to domain) | used for email reputation |
 
-### NS — Delegation
+### NS: Delegation
 
 **NS (Nameserver) records are what make delegation possible.** They are how one zone hands off responsibility for a child zone to another set of nameservers. The NS records live *inside the parent zone* and point outward at the servers that host the child zone — the child zone then holds the actual records (`www`, `mail`, and so on).
 
@@ -165,7 +165,7 @@ Both map a **hostname to an IP address**; they differ only in IP version. `A` re
 
 Admins commonly create **two records with the same name** — one A and one AAAA. The client's OS or DNS software then picks the address type it supports (AAAA when IPv6-capable, otherwise A). A useful anchor: the short name `A` maps to v4, the longer name `AAAA` maps to the longer v6 address.
 
-### CNAME — Host-to-Host Alias
+### CNAME: Host-to-Host Alias
 
 A **CNAME** maps one name to **another name** — the DNS equivalent of a shortcut or alias. In the diagram below, an `A` record `server` points at an IPv4 address, and three CNAMEs (`ftp`, `mail`, `www`) all point at `server`, so all four names resolve to the same IP.
 
@@ -192,7 +192,7 @@ Two details carry most of the exam weight:
 Delivery flow: the sending server reads the domain from the recipient address (`hi@google.com` gives `google.com`), performs an MX query through DNS, picks the record with the lowest priority number, resolves it to an IP, and connects over SMTP to deliver.
 
 > [!tip] MX is the *receiving* side
-> The MX record is published by the domain that **receives** mail — it advertises "deliver mail for me here." The description above is from the *remote sender's* lookup perspective, but the record exists for inbound delivery: no MX record, no incoming mail. There is **no DNS record for a domain's outbound/sending server** — that is client configuration. DNS's only role on the sending side is *authorization* (SPF/DKIM/DMARC in [TXT records](#txt--arbitrary-text)), not routing.
+> The MX record is published by the domain that **receives** mail — it advertises "deliver mail for me here." The description above is from the *remote sender's* lookup perspective, but the record exists for inbound delivery: no MX record, no incoming mail. There is **no DNS record for a domain's outbound/sending server** — that is client configuration. DNS's only role on the sending side is *authorization* (SPF/DKIM/DMARC in [TXT records](#txt-arbitrary-text)), not routing.
 
 The mail pipeline is a chain of **four agents** ([RFC 5598](https://datatracker.ietf.org/doc/html/rfc5598)) — **MUA** (Mail User Agent, your client), **MSA** (Mail Submission Agent), **MTA** (Mail Transfer Agent), and **MDA** (Mail Delivery Agent) — and MX governs only the MTA-to-MTA hop. Whether you call it "three legs" or "four legs" just depends on whether you slice by *transport phase* or by *software agent*; the wire transactions are identical. The table maps the agents to the protocol, port, and DNS record each transition uses:
 
@@ -206,9 +206,9 @@ The mail pipeline is a chain of **four agents** ([RFC 5598](https://datatracker.
 There is **no MX equivalent for IMAP/POP3**: a client finds its mailbox server by manual configuration or autoconfiguration (vendor autodiscover, or optional `SRV` records), never by MX. Mental model: **SMTP + MX move mail *to* a mailbox; IMAP/POP3 read it *from* the mailbox** — the two never overlap. **IMAP** keeps mail on the server and syncs read/folder state across devices (the modern default); **POP3** historically downloads and deletes (single-device).
 
 > [!warning] Gotcha
-> The authentication records **SPF, DKIM, and DMARC** (all [TXT records](#txt--arbitrary-text)) are *verified by the **receiving** server*, not by the sender's MSA. On the way out, the sending infrastructure authenticates the user and DKIM-*signs* the message; the recipient's MTA then checks the connecting IP against SPF, validates the DKIM signature, and applies the DMARC policy.
+> The authentication records **SPF, DKIM, and DMARC** (all [TXT records](#txt-arbitrary-text)) are *verified by the **receiving** server*, not by the sender's MSA. On the way out, the sending infrastructure authenticates the user and DKIM-*signs* the message; the recipient's MTA then checks the connecting IP against SPF, validates the DKIM signature, and applies the DMARC policy.
 
-### TXT — Arbitrary Text
+### TXT: Arbitrary Text
 
 **TXT records attach arbitrary text to a domain**, extending DNS with extra functionality. Two common uses:
 
@@ -232,7 +232,7 @@ This avoids two common problems:
 
 | Mechanism | Behaviour |
 | --- | --- |
-| **EC2 public DNS name** (e.g. `ec2-3-89-7-136.compute-1.amazonaws.com`) | Inside the VPC → resolves to the **private IPv4**; outside → resolves to the **public IPv4**. Built-in; no configuration required. See [EC2 — Network Interfaces (ENIs)](../services/ec2.md#split-horizon-dns--the-public-dns-name-resolves-differently-inside-vs-outside-the-vpc) |
+| **EC2 public DNS name** (e.g. `ec2-3-89-7-136.compute-1.amazonaws.com`) | Inside the VPC → resolves to the **private IPv4**; outside → resolves to the **public IPv4**. Built-in; no configuration required. See [EC2 — Network Interfaces (ENIs)](../services/ec2.md#split-horizon-dns-the-public-dns-name-resolves-differently-inside-vs-outside-the-vpc) |
 | **Route 53 split-view hosted zones** | Same domain registered as both a **public hosted zone** *and* a **private hosted zone** associated with a VPC — VPC queries hit the private zone, internet queries hit the public zone. See [Route 53](../services/route53.md) |
 
 > [!warning] Gotcha
@@ -247,7 +247,7 @@ The **authoritative DNS server** (nameserver) is the source of truth for a domai
 
 ## Securing DNS — DNSSEC
 
-Plain DNS has no way to validate the **origin** or **integrity** of an answer, which is what makes [cache poisoning](dnssec.md#why-dnssec-is-needed--cache-poisoning) possible — an attacker races a forged response into a resolver's cache during the [tree walk](#walking-the-tree-step-by-step), and every later client is served the poisoned record until its TTL expires. **[DNSSEC (DNS Security Extensions)](dnssec.md)** is the *add-on* that closes this gap: it layers digital signatures (RRSIG) over [RRSETs](dnssec.md#rrset--resource-record-set) and builds a cryptographically verifiable **chain of trust** from the root down to each record, so a validating resolver can detect and reject forged or altered data. It is additive and backward compatible — DNS-only clients never see the extra records. See the full treatment on the [DNSSEC](dnssec.md) page.
+Plain DNS has no way to validate the **origin** or **integrity** of an answer, which is what makes [cache poisoning](dnssec.md#why-dnssec-is-needed-cache-poisoning) possible — an attacker races a forged response into a resolver's cache during the [tree walk](#walking-the-tree-step-by-step), and every later client is served the poisoned record until its TTL expires. **[DNSSEC (DNS Security Extensions)](dnssec.md)** is the *add-on* that closes this gap: it layers digital signatures (RRSIG) over [RRSETs](dnssec.md#rrset-resource-record-set) and builds a cryptographically verifiable **chain of trust** from the root down to each record, so a validating resolver can detect and reject forged or altered data. It is additive and backward compatible — DNS-only clients never see the extra records. See the full treatment on the [DNSSEC](dnssec.md) page.
 
 ## DNS for Edge Application Entry
 

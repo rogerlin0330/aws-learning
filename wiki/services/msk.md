@@ -27,7 +27,7 @@ The lecture says AWS also scales the cluster for you. That is true only in part.
 
 ## How Kafka Stores and Serves Records
 
-Kafka is a **log**, not a queue. [Streaming vs Messaging](../concepts/streaming-vs-messaging.md#the-root-distinction--a-log-is-not-a-queue) explains why this matters; the essentials for MSK are:
+Kafka is a **log**, not a queue. [Streaming vs Messaging](../concepts/streaming-vs-messaging.md#the-root-distinction-a-log-is-not-a-queue) explains why this matters; the essentials for MSK are:
 
 - **Record**: a key and a value, plus a timestamp and optional headers. A producer might send one record per placed order.
 - **Topic**: a named log, such as `orders` or `shipping`. A topic is split into **partitions**, and the partitions are spread across brokers.

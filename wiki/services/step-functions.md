@@ -85,7 +85,7 @@ State machines are defined and exported using a template format called **Amazon 
 
 ### Permissions — IAM roles
 
-Like other AWS services, a state machine interacts with other AWS services via an **[IAM role](iam.md#iam-roles)**. The state machine **assumes the role while it runs** and gets temporary credentials for whatever services it needs — the same pattern as a [Lambda execution role](lambda.md#security) or an [EC2 instance role](ec2.md#instance-roles--instance-profiles).
+Like other AWS services, a state machine interacts with other AWS services via an **[IAM role](iam.md#iam-roles)**. The state machine **assumes the role while it runs** and gets temporary credentials for whatever services it needs — the same pattern as a [Lambda execution role](lambda.md#security) or an [EC2 instance role](ec2.md#instance-roles-and-instance-profiles).
 
 ## States
 

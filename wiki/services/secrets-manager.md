@@ -61,7 +61,7 @@ With a **customer-managed KMS key**, reading a secret requires authorization for
 | **Lambda rotation**  | A configured Lambda function updates the secret and the target                                               | Application database users and other secrets supported by templates or custom rotation code  |
 
 > [!warning] Gotcha
-> Automatic rotation does not automatically refresh a password already loaded into an application's configuration or connection pool. Clients need a retrieval/cache-refresh strategy. The [Spring Boot + Druid example](#example-spring-boot--alibaba-druid--rds-postgresql-auto-rotation) below explains new connections, rotation timing, and existing PostgreSQL sessions.
+> Automatic rotation does not automatically refresh a password already loaded into an application's configuration or connection pool. Clients need a retrieval/cache-refresh strategy. The [Spring Boot + Druid example](#example-spring-boot-alibaba-druid-and-rds-postgresql-auto-rotation) below explains new connections, rotation timing, and existing PostgreSQL sessions.
 
 ### Managed rotation
 
@@ -169,7 +169,7 @@ Both services can hold encrypted sensitive data and authorize access through IAM
 
 The published pricing examples use **$0.40 per secret per month** and **$0.05 per 10,000 API calls**; verify the applicable Region's price when estimating a deployment. New versions created by rotation do not incur another per-secret storage charge. Lambda-based rotation and customer-managed KMS keys can add their respective service charges. Caching reduces retrieval calls, but its refresh behavior must account for rotation. See [Secrets Manager pricing](https://aws.amazon.com/secrets-manager/pricing/) and the [service cost notes](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html#intro_pricing).
 
-## Example: Spring Boot + Alibaba Druid + RDS PostgreSQL Auto Rotation
+## Example: Spring Boot, Alibaba Druid, and RDS PostgreSQL Auto Rotation
 
 Assume a Spring Boot application connects directly to [RDS PostgreSQL](rds.md) through an Alibaba Druid pool, using a dedicated application database user whose Secrets Manager secret has automatic rotation enabled. The example in this section uses the **AWS Secrets Manager JDBC Library**, which wraps the PostgreSQL JDBC driver. This is password authentication, separate from [RDS IAM database authentication](rds.md#iam-authentication).
 

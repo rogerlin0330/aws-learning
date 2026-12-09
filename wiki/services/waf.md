@@ -129,7 +129,7 @@ A **regular rule** matches when something is present. A **rate-based rule** matc
 Example from the newer recording: a regular rule allows requests to `/admin` only from the office IP address. A rate-based rule blocks any client that sends more than 5,000 requests to `/login` in five minutes, because that pattern suggests a password brute-force attack.
 
 > [!warning] Gotcha: the original lecture's SSH examples are wrong
-> The original recording uses "allow SSH from an IP" and "5,000 SSH connections in five minutes" as examples. WAF only inspects HTTP requests that reach a supported service, so it never sees SSH traffic. SSH is controlled with [security groups and NACLs](vpc.md#security-groups-sg), or with an appliance behind a [Gateway Load Balancer](elb.md#gwlb-vs-waf--complementary-not-substitutes). The newer recording replaced the SSH examples with `/admin` and `/login`.
+> The original recording uses "allow SSH from an IP" and "5,000 SSH connections in five minutes" as examples. WAF only inspects HTTP requests that reach a supported service, so it never sees SSH traffic. SSH is controlled with [security groups and NACLs](vpc.md#security-groups-sg), or with an appliance behind a [Gateway Load Balancer](elb.md#gwlb-vs-waf-complementary-not-substitutes). The newer recording replaced the SSH examples with `/admin` and `/login`.
 
 How a rate-based rule counts ([AWS WAF: rate-based rule statement](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html)):
 
@@ -264,13 +264,13 @@ The base WAF cost is small. The optional threat mitigation features, especially 
 
 ## WAF Compared with Other Controls
 
-| Control                                                                                    | Layer                                      | What it sees                                   | Use it for                                                |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------- |
-| [Security group](vpc.md#security-groups-sg)                                                | 3/4, stateful                              | IPs, protocols, ports                          | Allowing only the ports and sources a resource needs      |
-| [NACL](vpc.md#network-acl-nacl)                                                            | 3/4, stateless                             | IPs, protocols, ports                          | Subnet-wide IP blocks                                     |
-| **AWS WAF**                                                                                | 7 (HTTP)                                   | URI, headers, cookies, body, IP, country       | SQL injection, XSS, rate limiting, bots, geo blocking     |
-| [Gateway Load Balancer](elb.md#gwlb-vs-waf--complementary-not-substitutes) plus appliances | 3 (all IP traffic)                         | Whatever the third-party appliance understands | Vendor firewalls, IDS/IPS, non-HTTP and egress inspection |
-| [AWS Shield](shield.md)                                                                    | 3/4 (Standard) and 7 (Advanced, using WAF) | Network-level DDoS patterns                    | DDoS protection; Standard is automatic and free           |
+| Control                                                                                   | Layer                                      | What it sees                                   | Use it for                                                |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------- |
+| [Security group](vpc.md#security-groups-sg)                                               | 3/4, stateful                              | IPs, protocols, ports                          | Allowing only the ports and sources a resource needs      |
+| [NACL](vpc.md#network-acl-nacl)                                                           | 3/4, stateless                             | IPs, protocols, ports                          | Subnet-wide IP blocks                                     |
+| **AWS WAF**                                                                               | 7 (HTTP)                                   | URI, headers, cookies, body, IP, country       | SQL injection, XSS, rate limiting, bots, geo blocking     |
+| [Gateway Load Balancer](elb.md#gwlb-vs-waf-complementary-not-substitutes) plus appliances | 3 (all IP traffic)                         | Whatever the third-party appliance understands | Vendor firewalls, IDS/IPS, non-HTTP and egress inspection |
+| [AWS Shield](shield.md)                                                                   | 3/4 (Standard) and 7 (Advanced, using WAF) | Network-level DDoS patterns                    | DDoS protection; Standard is automatic and free           |
 
 These are layers, not alternatives. A typical public web application uses security groups on the instances, WAF on the ALB or CloudFront, and [Shield Standard](shield.md#shield-standard) automatically. AWS Firewall Manager can push the same WAF rules to every account in an [Organization](organizations.md).
 

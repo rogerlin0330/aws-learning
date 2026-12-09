@@ -681,13 +681,13 @@ Here `!Ref WebSecurityGroup` returns the group ID, because the group sets `VpcId
 A stack can create an EC2 instance, but the instance's real work, installing and configuring software, happens **inside** the operating system after EC2 reports the instance as launched. Four features cover that gap:
 
 1. **[User data](ec2.md#bootstrapping)** runs a script once at first boot.
-2. **[Creation policies and `cfn-signal`](#creation-policies--cfn-signal)** make the stack **wait** until the instance reports that its configuration succeeded. **Wait conditions** do the same as a separate resource that can also carry data.
-3. **[`cfn-init`](#cfn-init--desired-state-bootstrapping)** applies a **desired state** described in the template's metadata, instead of a hand-written script.
-4. **[`cfn-hup`](#re-running-on-updates--cfn-hup)** watches that metadata and re-runs `cfn-init` when a stack update changes it.
+2. **[Creation policies and `cfn-signal`](#creation-policies-and-cfn-signal)** make the stack **wait** until the instance reports that its configuration succeeded. **Wait conditions** do the same as a separate resource that can also carry data.
+3. **[`cfn-init`](#cfn-init-desired-state-bootstrapping)** applies a **desired state** described in the template's metadata, instead of a hand-written script.
+4. **[`cfn-hup`](#re-running-on-updates-cfn-hup)** watches that metadata and re-runs `cfn-init` when a stack update changes it.
 
 The helper scripts `cfn-init`, `cfn-signal`, and `cfn-hup` come in the `aws-cfn-bootstrap` package under `/opt/aws/bin/`. They call the CloudFormation API, so the instance needs a network path to the CloudFormation endpoint: a public IP with an internet gateway, a NAT gateway, or an interface VPC endpoint ([helper scripts reference](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/cfn-helper-scripts-reference.html)).
 
-## Creation Policies & cfn-signal
+## Creation Policies and cfn-signal
 
 ### The problem
 
@@ -865,7 +865,7 @@ AWS recommends creation policies over wait conditions for EC2 and Auto Scaling r
 > [!tip] Exam Tip
 > "CloudFormation reports `CREATE_COMPLETE` but the application on the instance is not working" points to a **creation policy with `cfn-signal`**. "Pause the stack until an external system finishes, and pass a value back" points to a **wait condition**.
 
-## cfn-init — Desired-State Bootstrapping
+## cfn-init: Desired-State Bootstrapping
 
 `cfn-init` is a helper script that works like a **lightweight configuration-management system**. Instead of writing a script that runs line by line, you describe the state the instance should be in, inside the template, and `cfn-init` makes it so.
 
@@ -896,7 +896,7 @@ The desired state lives in the resource's `Metadata` under **`AWS::CloudFormatio
 
 ![CloudFormation cfn-init architecture. The top row shows the high-level flow Template, Stack, Instance connected by solid pink arrows: the template creates the stack, which creates the EC2 instance. On the left, the template's contents: the EC2Instance logical resource carries a CreationPolicy plus Metadata containing AWS::CloudFormation::Init with the configSets and five config keys (install_cfn, software_install, configure_instance, install_wordpress, configure_wordpress), which form the desired-state definition. At the bottom, the UserData block wraps a short script in Fn::Base64 and !Sub that runs cfn-init (highlighted) then cfn-signal; this is the only procedural part, kicking everything off at launch. Numbered dotted arrows trace the runtime: arrow 1 from the launched instance running its cfn-init line, arrow 2 from cfn-init consulting the stack using the substituted StackId and Region to pull the desired-state config, arrow 3 returning the config to be applied. The footer reads WORKS WITH STACK UPDATES](../assets/cfn-init.png)
 
-In the lecture's WordPress demo, the configset `wordpress_install` runs five config keys in order: `install_cfn`, `software_install`, `configure_instance`, `install_wordpress`, and `configure_wordpress`. The footer, **"works with stack updates"**, points at what user data lacks; that is the job of [cfn-hup](#re-running-on-updates--cfn-hup).
+In the lecture's WordPress demo, the configset `wordpress_install` runs five config keys in order: `install_cfn`, `software_install`, `configure_instance`, `install_wordpress`, and `configure_wordpress`. The footer, **"works with stack updates"**, points at what user data lacks; that is the job of [cfn-hup](#re-running-on-updates-cfn-hup).
 
 ### Inside AWS::CloudFormation::Init
 
@@ -917,7 +917,7 @@ Within one config key, `cfn-init` always processes the sections in the order sho
 > [!note] Package manager names on Amazon Linux 2023
 > There is no `dnf` key under `packages`. Use `yum`: AL2023 provides the `yum` command as an alias for `dnf`. The `systemd` key under `services` needs `aws-cfn-bootstrap` 2.0-29 or later on Amazon Linux 2 or newer, per the AWS::CloudFormation::Init reference. Older templates, including some course demos, use `sysvinit`.
 
-### Re-running on Updates — cfn-hup
+### Re-running on Updates: cfn-hup
 
 [User data](ec2.md#bootstrapping) runs **only once**, at first launch, and by default so does `cfn-init`. If you change the template's metadata and update the stack, nothing re-applies it. **`cfn-hup`** is a daemon you install and configure on the instance to fix this. It **polls the resource's metadata** and, when the metadata changes, runs a configured **action**, usually `cfn-init` again ([cfn-hup](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-hup.html)).
 

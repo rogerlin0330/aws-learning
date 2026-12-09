@@ -14,7 +14,7 @@ RDS databases are almost always relational and use the [ACID transaction model](
 
 For migration into or out of RDS with minimal downtime, use [DMS](dms.md) with change data capture rather than trying to invent database replication yourself.
 
-## Databases on EC2 — Why You Usually Shouldn't
+## Databases on EC2: Why You Usually Shouldn't
 
 You *can* run any database directly on an [EC2](ec2.md) instance. The honest framing is that doing so is **always a bad idea** — the only real question is whether the benefit to you or the business outweighs that fact. It can always be done, as long as you accept the negatives.
 
@@ -68,7 +68,7 @@ There *are* exam questions where "run the database on EC2" is correct. The justi
 > [!note] Exam scope — awareness only
 > RDS Custom is a **niche** topic. For the SAA exam you only need to know that it **exists** and **what gap it fills**. The detail below is for context; don't over-invest.
 
-RDS Custom is the **middle ground** on the spectrum between the two extremes this page has already drawn: fully managed [standard RDS](#what-rds-actually-is) at one end and a fully self-managed [database on EC2](#databases-on-ec2--why-you-usually-shouldnt) at the other.
+RDS Custom is the **middle ground** on the spectrum between the two extremes this page has already drawn: fully managed [standard RDS](#what-rds-actually-is) at one end and a fully self-managed [database on EC2](#databases-on-ec2-why-you-usually-shouldnt) at the other.
 
 | Option                  | Who manages the OS + engine                             | Access you get                                        |
 | ----------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
@@ -80,7 +80,7 @@ RDS Custom keeps the RDS managed-service automation but *also* lets you into the
 
 ### Key facts
 
-- **Supported engines: Microsoft SQL Server and Oracle only** — the *same pair* that supports engine-native [TDE](#2-tde--transparent-data-encryption-engine-native). MySQL, MariaDB, and PostgreSQL are **not** available on RDS Custom.
+- **Supported engines: Microsoft SQL Server and Oracle only** — the *same pair* that supports engine-native [TDE](#2-tde-transparent-data-encryption-engine-native). MySQL, MariaDB, and PostgreSQL are **not** available on RDS Custom.
 - **OS + engine access via SSH, RDP, and Session Manager** — the distinguishing feature versus standard RDS (which gives no OS access at all).
 - **Resources live in *your* account.** Unlike standard RDS, you **will see** the underlying [EC2](ec2.md) instance, [EBS](ebs.md) volumes, and [S3](s3.md) backups in your own console. Standard RDS hides all of this in an AWS-managed environment and only injects **elastic network interfaces (ENIs)** into your [VPC](vpc.md) for connectivity.
 
@@ -111,7 +111,7 @@ Read the diagram as four columns from most-customer-managed (left) to most-AWS-m
 
 > [!warning] Gotchas
 >
-> - **Engines: SQL Server + Oracle only** — the same pair as [TDE](#2-tde--transparent-data-encryption-engine-native). Don't confuse with the fuller standard-RDS engine list.
+> - **Engines: SQL Server + Oracle only** — the same pair as [TDE](#2-tde-transparent-data-encryption-engine-native). Don't confuse with the fuller standard-RDS engine list.
 > - **Visibility:** with **RDS Custom** you *see* the EC2/EBS/S3-backup resources in your account; with **standard RDS** you do **not** (AWS-managed, ENI injection only).
 > - **Access:** SSH / RDP / Session Manager access is the feature that separates RDS Custom from standard RDS (no OS access).
 
@@ -295,13 +295,13 @@ A **cross-region** read replica also serves reads for workloads in *that* region
 
 ### RPO / RTO and Disaster Recovery
 
-Read replicas are a **recovery-time (RTO)** tool, complementing the **recovery-point (RPO)** improvement that [backups](#backups-snapshots--restore) give you:
+Read replicas are a **recovery-time (RTO)** tool, complementing the **recovery-point (RPO)** improvement that [backups](#backups-snapshots-and-restore) give you:
 
 - **Near-zero RPO** — data is continuously synced from the primary, so little is at risk of loss (assuming the data is sound).
 - **Near-zero RTO** — a replica can be **promoted quickly** to a standalone instance during a disaster, far faster than restoring a large snapshot.
 
 > [!warning] Gotcha — DR only for failure, not corruption
-> Use a read replica for DR **only when recovering from failure**. If you are recovering from **data corruption**, the replica almost certainly holds a **copy of the corrupted data** — it replicated it. Read replicas give a great low RTO for **failure**; they are **not** a defence against bad/deleted/corrupted data (that's what point-in-time [backups](#backups-snapshots--restore) are for).
+> Use a read replica for DR **only when recovering from failure**. If you are recovering from **data corruption**, the replica almost certainly holds a **copy of the corrupted data** — it replicated it. Read replicas give a great low RTO for **failure**; they are **not** a defence against bad/deleted/corrupted data (that's what point-in-time [backups](#backups-snapshots-and-restore) are for).
 
 A cross-region read replica can also act as a **failover region** if AWS suffers a major regional issue.
 
@@ -312,7 +312,7 @@ A read replica is **read-only until promoted**. Once **promoted**, it becomes a 
 > [!tip] Exam Tip — three resilience tools, three jobs
 > **Multi-AZ standby** = in-region HA, synchronous, not readable, automatic failover. **Multi-AZ cluster readers** = in-region HA plus read scaling, semi-synchronous. **Read replica** = read scaling and/or **cross-region DR**, asynchronous, app-readable, **manual** promotion, no automatic failover. *"Read scaling"* points at a cluster **or** a read replica, **never** an instance-mode standby; *"cross-region DR"* or *"promote to standalone"* points specifically at a **read replica**.
 
-## Backups, Snapshots & Restore
+## Backups, Snapshots, and Restore
 
 RDS has **two backup-like mechanisms**: **manual snapshots** (you trigger) and **automated backups** (RDS triggers daily). Both land in **AWS-managed [S3](s3.md) buckets** — visible in the RDS console but **never in your own S3 console** (a classic exam trap). Because the data sits in S3, all backups are **regionally resilient**: S3 replicates them across AZs within the region, so they survive an AZ failure. When a scenario asks for **centralized backup management across services or accounts** (RDS alongside EBS, EFS, DynamoDB, S3), that's [AWS Backup](aws-backup.md), not per-service configuration.
 
@@ -402,7 +402,7 @@ This is supported by default across the RDS engines and happens **below the data
 > [!warning] Gotcha — encryption is a one-way, create-time-only decision
 > Two linked rules the exam tests hard: **(1)** encryption **cannot be removed** once an instance is encrypted, and **(2)** it can **only be enabled at instance creation** — you can't add it in place to an existing unencrypted instance. The workaround for an existing instance: take a snapshot, **copy the snapshot with encryption enabled**, then restore from the encrypted copy. A read replica's encryption state must also **match its source** — no encrypted replica of an unencrypted instance, or vice versa.
 
-#### 2. TDE — Transparent Data Encryption (engine-native)
+#### 2. TDE: Transparent Data Encryption (engine-native)
 
 - Only **Microsoft SQL Server** and **Oracle** support TDE.
 - Encryption happens **inside the database engine itself**, not on the host. Because the engine encrypts data **before it leaves the instance**, the trust boundary shrinks — data is protected from the moment the engine writes it.
@@ -421,7 +421,7 @@ The course says **RDS for Oracle** can use [CloudHSM](cloudhsm.md) for its TDE k
 
 Current options when keys must be held in HSMs you control:
 
-- **Oracle on EC2 + TDE + CloudHSM** — Oracle supports PKCS #11 HSMs, so a self-managed Oracle database on [EC2](ec2.md) can keep its TDE master key in CloudHSM. This is the route the [CloudHSM lecture](cloudhsm.md#oracle-tde) describes. You give up the RDS managed features (see [Databases on EC2](#databases-on-ec2--why-you-usually-shouldnt)).
+- **Oracle on EC2 + TDE + CloudHSM** — Oracle supports PKCS #11 HSMs, so a self-managed Oracle database on [EC2](ec2.md) can keep its TDE master key in CloudHSM. This is the route the [CloudHSM lecture](cloudhsm.md#oracle-tde) describes. You give up the RDS managed features (see [Databases on EC2](#databases-on-ec2-why-you-usually-shouldnt)).
 - **RDS + a KMS key in a CloudHSM key store** — RDS still uses the normal host-side KMS encryption above, but the KMS key's material is generated and held in your CloudHSM cluster. The [CloudHSM FAQ](https://aws.amazon.com/cloudhsm/faqs/) recommends this route for RDS. See [KMS With a CloudHSM Key Store](cloudhsm.md#kms-with-a-cloudhsm-key-store).
 
 > [!tip] Exam Tip
@@ -436,7 +436,7 @@ The visual contrast to lock in: the **TDE path encrypts inside the engine** (Ora
 > [!warning] Gotcha — historical CloudHSM link in the diagram
 > The CloudHSM-to-Oracle arrow on this course slide reflects the old CloudHSM Classic integration. RDS for Oracle cannot use CloudHSM today; see [CloudHSM-held keys](#3-cloudhsm-held-keys-course-claim-corrected).
 
-For password-based applications, [Secrets Manager](secrets-manager.md#example-spring-boot--alibaba-druid--rds-postgresql-auto-rotation) can rotate database credentials automatically. The Spring Boot + Druid example explains credential refresh for new physical connections and why existing PostgreSQL sessions survive password changes.
+For password-based applications, [Secrets Manager](secrets-manager.md#example-spring-boot-alibaba-druid-and-rds-postgresql-auto-rotation) can rotate database credentials automatically. The Spring Boot + Druid example explains credential refresh for new physical connections and why existing PostgreSQL sessions survive password changes.
 
 ### IAM Authentication
 

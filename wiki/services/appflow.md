@@ -50,7 +50,7 @@ The funnel is a conceptual illustration: filters select records, whereas validat
 
 Scheduled flows can transfer a **full snapshot** or **incremental records since the last successful run**. The selected timestamp matters: a creation timestamp identifies new records, while a suitable modification timestamp is needed to identify edits. Incremental transfer is not a blanket promise of database replication semantics, deletion propagation, or exactly-once delivery. [AWS flow triggers](https://docs.aws.amazon.com/appflow/latest/userguide/flow-triggers.html).
 
-## Worked Example — SaaS Records to an Analytics Dataset
+## Worked Example: SaaS Records to an Analytics Dataset
 
 This illustrative design extends the note's Zendesk-to-S3 example into the existing wiki's analytics model:
 
@@ -58,7 +58,7 @@ This illustrative design extends the note's Zendesk-to-S3 example into the exist
 2. Configure a flow to an S3 bucket/prefix in the same Region. Map the ticket identifier, status, and timestamps; exclude unnecessary fields and apply any supported masking or filters.
 3. Run it on demand first and inspect the output. If using a schedule with incremental transfer, select an appropriate change timestamp and check the connector's supported behavior.
 4. Enable **Glue Data Catalog registration** for eligible S3 output and supply the required [IAM role](iam.md). AppFlow can create table metadata, including partition keys, as it writes the data; a crawler is not required for this path. [AWS cataloging integration](https://docs.aws.amazon.com/appflow/latest/userguide/flows-catalog.html).
-5. Use the registered dataset for analysis, or run a Glue job to join ticket data with reference data and write curated output. The [Glue worked example](glue.md#worked-example--s3-lease-records-to-shared-catalog-consumers) shows how catalog metadata supports downstream readers.
+5. Use the registered dataset for analysis, or run a Glue job to join ticket data with reference data and write curated output. The [Glue worked example](glue.md#worked-example-s3-lease-records-to-shared-catalog-consumers) shows how catalog metadata supports downstream readers.
 
 **AppFlow moves records; S3 stores them; the catalog describes them; Glue jobs transform them; query engines answer questions.** Repeated snapshots and incremental batches still require a deliberate downstream strategy for duplicates and updates. Do not assume that landing files creates a single up-to-date relational table.
 

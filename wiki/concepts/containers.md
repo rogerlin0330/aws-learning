@@ -30,7 +30,7 @@ Traditional VM virtualization duplicates a full guest OS for every workload. Tha
 
 ## Container Images and Layers
 
-A **container image** is the template used to create containers. The useful mental model is similar to an [AMI](../services/ec2.md#ami--amazon-machine-image) launching EC2 instances, but the storage model is different: a container image is a stack of read-only filesystem layers, not one monolithic boot disk.
+A **container image** is the template used to create containers. The useful mental model is similar to an [AMI](../services/ec2.md#ami-amazon-machine-image) launching EC2 instances, but the storage model is different: a container image is a stack of read-only filesystem layers, not one monolithic boot disk.
 
 ![Docker image anatomy showing a Dockerfile whose FROM and RUN steps create stacked read-only filesystem layers in a Docker image](../assets/image-anatomy.png)
 

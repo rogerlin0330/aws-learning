@@ -106,7 +106,7 @@ So the real rule is not "CPU yes, memory no." It is: **activity/throughput of a 
 Installing the agent is not enough; it also requires two things:
 
 1. **Configuration** — a JSON document telling it *which* metrics and *which* log files to collect.
-2. **Permissions** — credentials to write to CloudWatch and CloudWatch Logs. The correct pattern is an **[EC2 instance role](ec2.md#instance-roles--instance-profiles)** (the managed `CloudWatchAgentServerPolicy`), never long-term access keys baked onto the box. Anything running on the instance — the agent included — inherits the role.
+2. **Permissions** — credentials to write to CloudWatch and CloudWatch Logs. The correct pattern is an **[EC2 instance role](ec2.md#instance-roles-and-instance-profiles)** (the managed `CloudWatchAgentServerPolicy`), never long-term access keys baked onto the box. Anything running on the instance — the agent included — inherits the role.
 
 ### Log groups and log streams
 
@@ -148,7 +148,7 @@ CloudWatch is a **regional service** — log groups and their data are region-sc
 
 - [IAM](iam.md) — roles and permissions for log access
 - [VPC Flow Logs](vpc-flow-logs.md) — capture scopes, delivery delay, and network-record interpretation
-- [EC2](ec2.md) — OS and app logs via the [CloudWatch Agent](#cloudwatch-agent); [instance roles](ec2.md#instance-roles--instance-profiles) supply the agent's permissions
+- [EC2](ec2.md) — OS and app logs via the [CloudWatch Agent](#cloudwatch-agent); [instance roles](ec2.md#instance-roles-and-instance-profiles) supply the agent's permissions
 - [Systems Manager (SSM)](ssm.md#parameter-store) — Parameter Store holds the agent config for fleet-wide reuse
 - [CloudTrail](cloudtrail.md) — API/account-activity audit; delivers events to CloudWatch Logs for search + alarms
 - [EventBridge](eventbridge.md) — CloudWatch Events' successor; event bus reacting to state changes and schedules (vs Alarms' metric thresholds)

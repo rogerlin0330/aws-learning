@@ -20,7 +20,7 @@ It delivers both by building a **cryptographically verifiable chain of trust** f
 > [!warning] DNSSEC validates, it does not correct
 > DNSSEC never tells you what the *right* answer should be. It only lets you **validate** whether data is authentic and unmodified. Knowing that integrity is intact (or in doubt) is enough — a validating resolver simply refuses to hand back data that fails the check.
 
-## Why DNSSEC Is Needed — Cache Poisoning
+## Why DNSSEC Is Needed: Cache Poisoning
 
 Plain DNS was designed for a friendlier early internet and has no built-in way to validate the origin or integrity of an answer. That opens it to **cache poisoning**, where an attacker tricks a resolver into caching a forged record.
 
@@ -60,7 +60,7 @@ dig www.icann.org +dnssec
 
 This half of DNSSEC secures records *inside* a single zone. It assumes background on DNS, hashing, and digital signatures.
 
-### RRSET — Resource Record Set
+### RRSET: Resource Record Set
 
 ![RRSET concept: within the icann.org zone, the four MX records sharing the same name and type form a single RRSET, while www CNAME, www.vip A, and www.vip AAAA are each their own RRSET](../assets/dnssec-RRSET.png)
 
@@ -115,7 +115,7 @@ The DNSKEY RRSET *itself* needs an RRSIG so it can be validated — but it is si
 
 ![DS record delegation: the parent .org zone holds a DS record containing a hash of the child icann.org's public KSK, plus an RRSIG DS signed by .org's ZSK; NS records integrate the child into DNS but provide no DNSSEC verification](../assets/dnssec-DS-record.png)
 
-A **DS (Delegated Signer)** record is how a **parent** zone delegates trust to a **child**. Take parent `.org` delegating to child `icann.org`. Because DNSSEC builds on DNS, delegation starts with ordinary [NS records](dns.md#ns--delegation) — but NS records only integrate the child into DNS; they provide **no DNSSEC verification**.
+A **DS (Delegated Signer)** record is how a **parent** zone delegates trust to a **child**. Take parent `.org` delegating to child `icann.org`. Because DNSSEC builds on DNS, delegation starts with ordinary [NS records](dns.md#ns-delegation) — but NS records only integrate the child into DNS; they provide **no DNSSEC verification**.
 
 For trust, the parent adds:
 
@@ -150,7 +150,7 @@ Trust flows root, then TLDs, then domains, then individual record sets — verif
 > [!tip] Mnemonic for the cross-zone link
 > *"Parent holds a **hash** of the child's **KSK**, in a **DS** record."* — **K**SK is hashed, **D**S delegates.
 
-## Worked Example — A Real Chain, End to End (`www.icann.org`)
+## Worked Example: A Real Chain, End to End (`www.icann.org`)
 
 The infographics above are conceptual; this walks the *same chain with real, observed values*. Key tags come from a DNSSEC debugger (VeriSign Labs / DNSViz) and are a snapshot — **ZSK tags rotate routinely**; KSK and DS are stable. The chain is signed end to end: root, then `org`, then `icann.org`, then `vip.icann.org`.
 
@@ -171,7 +171,7 @@ A second principle that the phases below lean on: **the DS record for a zone is 
 - **Phase 3 — `icann.org`.** Same step one level down: fetch `icann.org`'s public KSK 20149, **compute its digest, and compare it to the digest in `org`'s DS record for `icann.org`** (this zone uses ECDSA P-256). The KSK validates the DNSKEY RRSET (ZSK 54630 trusted). `www.icann.org` is a **CNAME** to `www.vip.icann.org`, and the CNAME RRSET's RRSIG verifies — **Secure** so far. The zone also carries the **DS for `vip.icann.org` (6025)**.
 - **Phase 4 — `vip.icann.org`: a signed proof of "no A record".** This zone is itself signed (validated via the DS from `icann.org`). Following the CNAME, the resolver asks for the target's A record — and there isn't one (a global traffic manager answers, not a static A record). Instead of an unsigned dead end, the zone returns an authenticated **NSEC3** record *proving no A record exists*, plus its RRSIG. The resolver verifies that and accepts the proof.
 
-Result: the entire path is **Secure** and carries the **AD** (Authenticated Data) flag. There is no A RRSIG simply because there is **no A RRSET** — its absence is itself cryptographically proven. Contrast this with an *unsigned* zone, where missing signatures mean **Insecure** (see [Troubleshooting](#troubleshooting--three-reasons-you-see-no-rrsig)).
+Result: the entire path is **Secure** and carries the **AD** (Authenticated Data) flag. There is no A RRSIG simply because there is **no A RRSET** — its absence is itself cryptographically proven. Contrast this with an *unsigned* zone, where missing signatures mean **Insecure** (see [Troubleshooting](#troubleshooting-three-reasons-you-see-no-rrsig)).
 
 ```mermaid
 flowchart TD
@@ -282,7 +282,7 @@ The mechanics above are vendor-neutral. On AWS they map onto [Route 53](../servi
 > [!warning] Enable/disable ordering
 > Turning DNSSEC on or off has a strict order to avoid a broken (Bogus) zone: when **enabling**, sign the zone *before* adding the parent DS record; when **disabling**, remove the parent DS record and wait for its TTL *before* unsigning. Get the order wrong and validating resolvers return **SERVFAIL** for the whole zone.
 
-## Troubleshooting — Three Reasons You See "No RRSIG"
+## Troubleshooting: Three Reasons You See "No RRSIG"
 
 `dig +dnssec` returning no RRSIG is a symptom with several distinct causes — telling them apart is most of the diagnostic work.
 
@@ -293,7 +293,7 @@ The mechanics above are vendor-neutral. On AWS they map onto [Route 53](../servi
 | a CNAME into an unsigned CDN zone | CNAME has an RRSIG, the final A does not | The **CNAME target zone is unsigned**, so that leaf is Insecure. |
 
 - **Unsigned zone (`netflix.com`).** *Unsigned* means the zone operator **has not enabled DNSSEC** for `netflix.com` — they never generated keys, so there is no DNSKEY RRSET, no RRSIGs on any record, and no DS in the `.com` parent. (This is the default state of any domain; DNSSEC is opt-in.) Ask a validating resolver for the zone's DNSKEY and nothing comes back, so no RRSIG exists for anything in it. The `.com` parent's lack of a DS for `netflix.com` is itself returned as a signed NSEC3, proving the absence. The result is a perfectly valid **Insecure**, not a failure.
-- **Signed chain, but no A record (`www.icann.org`).** The chain is signed all the way down, yet a direct A lookup shows no address RRSIG — because the name is a CNAME and the final target has no A record (a global traffic manager answers). The "missing" RRSIG is replaced by a signed NSEC3 proof of non-existence (the [Worked Example](#worked-example--a-real-chain-end-to-end-wwwicannorg) walks this in full).
+- **Signed chain, but no A record (`www.icann.org`).** The chain is signed all the way down, yet a direct A lookup shows no address RRSIG — because the name is a CNAME and the final target has no A record (a global traffic manager answers). The "missing" RRSIG is replaced by a signed NSEC3 proof of non-existence (the [Worked Example](#worked-example-a-real-chain-end-to-end-wwwicannorg) walks this in full).
 
 ### The four validation outcomes
 

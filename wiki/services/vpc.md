@@ -214,7 +214,7 @@ The correct mental model: **SG attaches to ENIs**. Any resource that creates an 
 | Logical resource references | No                                   | Yes                               |
 | Best use                    | Block bad IPs; subnet-level baseline | Fine-grained per-resource control |
 
-## NAT & NAT Gateway
+## NAT and NAT Gateway
 
 NAT (**Network Address Translation**) = **IP masquerading** — hides a private CIDR behind a single public IP.
 

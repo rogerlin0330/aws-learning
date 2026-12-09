@@ -78,7 +78,7 @@ A **subscription filter policy** lets a subscriber receive only the messages rel
 
 - Course example: a video-processing job published once, fanned out to several queues that each transcode a **different bitrate or resolution** variant. The full architecture diagram and walkthrough live on the SQS page: [SNS fanout to multiple SQS queues](sqs.md#sns-fanout-to-multiple-sqs-queues).
 - The reason the pattern exists: an [S3 event notification](s3.md#event-notifications) for an upload is **one event**, and fanout is how one event becomes several independent jobs.
-- This is the concrete decoupling primitive behind the [worker-fleet / event-driven progression](../patterns/architecture-evolution.md#stage-4--queue-decoupled-worker-fleet): SNS fans one event out to many queues, and each queue drives its own scale-to-zero worker fleet.
+- This is the concrete decoupling primitive behind the [worker-fleet / event-driven progression](../patterns/architecture-evolution.md#stage-4-queue-decoupled-worker-fleet): SNS fans one event out to many queues, and each queue drives its own scale-to-zero worker fleet.
 
 > [!tip] Exam Tip — fanout means SNS to SQS
 > If a question describes delivering a **single message to multiple queues**, or decoupling **one event into several parallel workloads**, the answer is **SNS fanout to SQS** — not multiple direct publishes and not a load balancer.

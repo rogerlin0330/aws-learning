@@ -81,7 +81,7 @@ Identity and resource policies are **the same JSON dialect**, so the case-sensit
 - Action names (`s3:GetObject`) and condition-key names (`aws:SourceIp`) **match case-insensitively** at evaluation time, but follow the documented casing for readability.
 - Values may or may not be case-sensitive depending on the operator (`StringEquals` vs `StringEqualsIgnoreCase`) and the resource (ARNs, tag values are generally case-sensitive).
 
-Full table and exam tip in [IAM — Policy JSON Case Sensitivity](../services/iam.md#policy-json--case-sensitivity).
+Full table and exam tip in [IAM — Policy JSON Case Sensitivity](../services/iam.md#policy-json-case-sensitivity).
 
 ## When to use which
 

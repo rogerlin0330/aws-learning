@@ -56,7 +56,7 @@ But a load balancer does **not** fix the two core problems: communication is sti
 > [!warning] Gotcha — load balancer ≠ decoupling
 > A load balancer gives HA and horizontal scaling but keeps communication synchronous and coupled. A **queue** is what actually decouples a producer from a consumer. If a scenario needs scale-to-zero or failure isolation, a load balancer alone is the wrong answer.
 
-## Stage 4 — Queue-Decoupled (Worker Fleet)
+## Stage 4: Queue-Decoupled (Worker Fleet)
 
 A **queue** placed *between* two tiers decouples them. The producer adds jobs and does not care about the consumer's health; the consumer reads jobs and does not care how they got there.
 
@@ -88,7 +88,7 @@ The SQS pattern-match for the exam:
 > [!note] The figures, now verified
 > FIFO throughput is **300 msg/s unbatched or 3,000 batched** in the default mode, with **high throughput mode** reaching up to **70,000 TPS per API action** in the highest-throughput Regions; Standard throughput is nearly unlimited ([SQS service quotas](https://docs.aws.amazon.com/general/latest/gr/sqs-service.html)). The **max payload was raised from 256 KB to 1 MiB** — this was previously flagged here as unverified and is now confirmed, though the change landed on **4 August 2025**, not January 2026 ([AWS — Amazon SQS increases maximum message payload size to 1 MiB](https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-sqs-max-payload-size-1mib)). Exam material still says 256 KB. Full detail on [the SQS page](../services/sqs.md#overview).
 
-## Stage 5 — Microservices
+## Stage 5: Microservices
 
 Keep breaking a monolith into smaller and smaller independent pieces and you arrive at a **microservices architecture** — a collection of small, self-sufficient applications, each with its own logic, its own data store, and its own I/O. CatTube might have hundreds or thousands of them.
 
@@ -100,7 +100,7 @@ In this model:
 
 The things services produce and consume are **events**. You *can* wire microservices together with queues, but with many services exchanging data pairwise, you end up needing **a lot of queues**. It works, but it gets complex fast — and that complexity is exactly what event-driven architecture is designed to solve.
 
-## Stage 6 — Event-Driven
+## Stage 6: Event-Driven
 
 An **event** is a signal that *something happened*: a customer clicks submit on an order, an error occurs packing an order or uploading a video, an upload completes or fails.
 

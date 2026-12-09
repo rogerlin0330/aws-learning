@@ -94,7 +94,7 @@ Parameter Store is a **public AWS service**, so any consumer must be an AWS serv
 Because it is an AWS service, it is **tightly integrated with [IAM](iam.md)**:
 
 - Every access is **authenticated and authorized**.
-- Credentials can be **long-term** (access keys) or, preferably, delivered via an [EC2 instance role](ec2.md#instance-roles--instance-profiles) / IAM role.
+- Credentials can be **long-term** (access keys) or, preferably, delivered via an [EC2 instance role](ec2.md#instance-roles-and-instance-profiles) / IAM role.
 - If a parameter is encrypted, **[KMS](kms.md)** is involved and the caller also needs the appropriate permissions on the **KMS key**.
 
 > [!warning] Gotcha
@@ -121,13 +121,13 @@ There are **two tiers** of SecureString, and they encrypt differently.
 
 #### Standard SecureString — direct encryption
 
-A standard parameter (max **4 KB**) is encrypted **directly** under the chosen KMS key. Parameter Store calls KMS `Encrypt` with the plaintext value; KMS returns the ciphertext, which is stored against the parameter name. On retrieval with `WithDecryption`, Parameter Store calls KMS `Decrypt` to return the plaintext. This is the same **4 KB direct-encrypt ceiling** described on the [KMS page](kms.md#direct-encrypt--decrypt--4-kb).
+A standard parameter (max **4 KB**) is encrypted **directly** under the chosen KMS key. Parameter Store calls KMS `Encrypt` with the plaintext value; KMS returns the ciphertext, which is stored against the parameter name. On retrieval with `WithDecryption`, Parameter Store calls KMS `Decrypt` to return the plaintext. This is the same **4 KB direct-encrypt ceiling** described on the [KMS page](kms.md#direct-encrypt-and-decrypt-up-to-4-kb).
 
 ![Standard SecureString flow: Parameter Store sends the plaintext value through KMS Encrypt against the KMS key, and stores the returned encrypted value back against the parameter name](../assets/ssm-parameter-store-standard-parameter-encryption.png)
 
 #### Advanced SecureString — envelope encryption
 
-An advanced parameter (max **8 KB**) uses **[envelope encryption](kms.md#data-encryption-keys-deks)** via the **AWS Encryption SDK**. Each value is encrypted under a **unique data key**, and that data key is itself encrypted under the KMS key. The result — an **encrypted message** bundling the encrypted value together with the encrypted data key — is stored as the parameter value. This is the same DEK pattern that lets [S3 SSE-KMS](s3.md#object-encryption--sse-and-cse) and [EBS](ebs.md#ebs-encryption) encrypt payloads larger than 4 KB.
+An advanced parameter (max **8 KB**) uses **[envelope encryption](kms.md#data-encryption-keys-deks)** via the **AWS Encryption SDK**. Each value is encrypted under a **unique data key**, and that data key is itself encrypted under the KMS key. The result — an **encrypted message** bundling the encrypted value together with the encrypted data key — is stored as the parameter value. This is the same DEK pattern that lets [S3 SSE-KMS](s3.md#object-encryption-sse-and-cse) and [EBS](ebs.md#ebs-encryption) encrypt payloads larger than 4 KB.
 
 ![Advanced SecureString flow: the Encryption SDK calls KMS GenerateDataKey, which returns an encrypted and a plaintext data key; the SDK encrypts the value with the plaintext data key and stores the encrypted message (encrypted value plus encrypted data key) against the parameter name](../assets/ssm-parameter-store-advanced-parameter-encryption.png)
 

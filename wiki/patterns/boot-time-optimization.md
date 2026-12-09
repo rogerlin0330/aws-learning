@@ -23,7 +23,7 @@ The whole game is shrinking part 2, because it is the slow, variable tail that d
 
 | Approach | What it does | Trade-off |
 | --- | --- | --- |
-| **Bootstrapping** | Automates installs and config *after* launch ([user data](../services/ec2.md#bootstrapping) or [cfn-init](../services/cloudformation.md#cfn-init--desired-state-bootstrapping)) | Flexible and repeatable, but the work still happens post-launch, so the time is still spent on every launch |
+| **Bootstrapping** | Automates installs and config *after* launch ([user data](../services/ec2.md#bootstrapping) or [cfn-init](../services/cloudformation.md#cfn-init-desired-state-bootstrapping)) | Flexible and repeatable, but the work still happens post-launch, so the time is still spent on every launch |
 | **AMI baking** | Front-loads the work into a pre-configured ([golden](../services/ec2.md#ami-baking)) AMI | Removes most post-launch time, but the config is **frozen** into the image — less flexible, and a change means baking a new AMI |
 | **Both combined** *(optimal)* | Bake the **time-intensive, slow-changing** part into the AMI; bootstrap the **final, fast-changing** config | Low boot time to service time **and** retained flexibility |
 
@@ -44,7 +44,7 @@ The dotted "Optimal" box around rows 2 and 3 is the takeaway: **combine them**. 
 The canonical example is a "90/10" application: 90% of the time-to-ready is installing a large, stable software stack, and 10% is environment-specific configuration that changes per deploy.
 
 - **Bake the 90%** into an AMI — the OS hardening, the runtime, the heavy dependencies — using a pipeline tool like **EC2 Image Builder** or **Packer**.
-- **Bootstrap the 10%** at launch — pull the current app version, write environment-specific config, register with discovery — using [user data](../services/ec2.md#bootstrapping) or [cfn-init](../services/cloudformation.md#cfn-init--desired-state-bootstrapping).
+- **Bootstrap the 10%** at launch — pull the current app version, write environment-specific config, register with discovery — using [user data](../services/ec2.md#bootstrapping) or [cfn-init](../services/cloudformation.md#cfn-init-desired-state-bootstrapping).
 
 This keeps launches fast (most work is pre-baked) while staying flexible (the volatile bits are still applied fresh each launch, so you are not rebaking an AMI for every config change).
 
@@ -52,7 +52,7 @@ This keeps launches fast (most work is pre-baked) while staying flexible (the vo
 > Whenever a question pairs **"minimize boot time to service time"** with **"keep flexibility / still apply per-launch config,"** the answer is **combine AMI baking with bootstrapping** — bake the slow, stable part; bootstrap the fast-changing part. "Bake everything" loses flexibility; "bootstrap everything" stays slow on every launch.
 
 > [!tip] Why this matters for scaling
-> In an Auto Scaling Group, boot time to service time *is* your responsiveness to load. A 20-minute bootstrap means new capacity is 20 minutes late to every traffic spike; a baked AMI that is ready in 2 minutes lets the group track demand far more tightly. This is a frequent reason to favour AMI baking for fleet members — the baked AMI and any residual user data are captured in the group's [launch template](../services/ec2.md#launch-configurations--launch-templates). See [Scaling](scaling.md).
+> In an Auto Scaling Group, boot time to service time *is* your responsiveness to load. A 20-minute bootstrap means new capacity is 20 minutes late to every traffic spike; a baked AMI that is ready in 2 minutes lets the group track demand far more tightly. This is a frequent reason to favour AMI baking for fleet members — the baked AMI and any residual user data are captured in the group's [launch template](../services/ec2.md#launch-configurations-and-launch-templates). See [Scaling](scaling.md).
 
 ## References
 

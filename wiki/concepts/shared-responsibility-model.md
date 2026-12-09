@@ -77,7 +77,7 @@ Two Lambda cases move part of the line back to you:
 
 ### Server-side encryption is your choice, even when AWS does the work
 
-The slide lists server-side encryption under the customer. AWS performs the encryption. Your part is deciding to use it, choosing the type and keys, and controlling access to those keys. Some services now set a secure default. Since January 5, 2023, S3 encrypts all new object uploads with SSE-S3, and this cannot be turned off for new objects. Objects uploaded before then are not encrypted automatically ([AWS: S3 default encryption FAQ](https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html), checked 2026-12-02). Choosing SSE-KMS with a customer managed key, and writing its key policy, is still your decision (see [S3 object encryption](../services/s3.md#object-encryption--sse-and-cse)).
+The slide lists server-side encryption under the customer. AWS performs the encryption. Your part is deciding to use it, choosing the type and keys, and controlling access to those keys. Some services now set a secure default. Since January 5, 2023, S3 encrypts all new object uploads with SSE-S3, and this cannot be turned off for new objects. Objects uploaded before then are not encrypted automatically ([AWS: S3 default encryption FAQ](https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html), checked 2026-12-02). Choosing SSE-KMS with a customer managed key, and writing its key policy, is still your decision (see [S3 object encryption](../services/s3.md#object-encryption-sse-and-cse)).
 
 ## Inherited, Shared, and Customer-Specific Controls
 

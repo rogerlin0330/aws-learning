@@ -16,7 +16,7 @@ The mental model for the whole service is: **"if X happens, or if it's a certain
 - **Y** — a certain time or time range, expressed as a schedule expression
 - **Z** — a supported target service that receives the event (commonly [Lambda](lambda.md))
 
-This is the AWS implementation of the generic **event router + event bus** stage of the [event-driven architecture](../patterns/architecture-evolution.md#stage-6--event-driven) progression.
+This is the AWS implementation of the generic **event router + event bus** stage of the [event-driven architecture](../patterns/architecture-evolution.md#stage-6-event-driven) progression.
 
 ## EventBridge is "CloudWatch Events v2"
 
@@ -204,7 +204,7 @@ Different services, different triggers. (For the reverse relationship — reacti
 - [Lambda](lambda.md) — the canonical EventBridge target and the "do Z" action
 - [CloudWatch](cloudwatch.md) — the metrics/logs/alarms platform EventBridge split out from; contrast Alarms (metric threshold) with EventBridge (events + schedules)
 - [CloudTrail](cloudtrail.md) — put an EventBridge rule on management events for fast reactions, since CloudTrail delivery is not real-time
-- [Architecture Evolution — event-driven stage](../patterns/architecture-evolution.md#stage-6--event-driven) — the generic event router + bus pattern EventBridge implements
+- [Architecture Evolution — event-driven stage](../patterns/architecture-evolution.md#stage-6-event-driven) — the generic event router + bus pattern EventBridge implements
 - [Amazon EventBridge — What is EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)
 - [Amazon EventBridge FAQs](https://aws.amazon.com/eventbridge/faqs/)
 - [Creating an EventBridge rule that runs on a schedule](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html)

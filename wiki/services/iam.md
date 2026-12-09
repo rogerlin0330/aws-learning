@@ -123,7 +123,7 @@ AWS services like Lambda and [EC2](ec2.md) are **not IAM identities** — they h
 
 This pattern handles unknown-number-of-principals naturally: Lambda might spin up thousands of concurrent execution environments, each assuming the same role independently.
 
-For **EC2** there's one extra wrinkle: a role can't attach to an instance directly — it's wrapped in an **instance profile**, and the profile is what gets attached. The role's temporary credentials are then delivered to the instance through [IMDS](ec2.md#instance-metadata-service-imds). See [EC2 — Instance Roles & Instance Profiles](ec2.md#instance-roles--instance-profiles) for the full mechanism (and the credential provider chain that lets the CLI pick them up automatically).
+For **EC2** there's one extra wrinkle: a role can't attach to an instance directly — it's wrapped in an **instance profile**, and the profile is what gets attached. The role's temporary credentials are then delivered to the instance through [IMDS](ec2.md#instance-metadata-service-imds). See [EC2 — Instance Roles and Instance Profiles](ec2.md#instance-roles-and-instance-profiles) for the full mechanism (and the credential provider chain that lets the CLI pick them up automatically).
 
 > [!warning] Gotcha
 > Never bake long-term IAM user access keys into Lambda code, EC2 user-data, or container images. Use a role instead — temporary credentials, automatic rotation, no secret leakage if code is exposed.
@@ -144,8 +144,8 @@ This is essential at scale: the **5,000 IAM users per account** hard limit makes
 
 Apps with millions of end users (ride-share, photo apps) cannot create an IAM user per customer. Instead:
 
-- Users authenticate against an external provider or a [Cognito user pool](cognito.md#user-pools--application-sign-in).
-- A [Cognito identity pool](cognito.md#identity-pools--temporary-aws-credentials) can broker the exchange for temporary role credentials; in its enhanced flow, Cognito handles the STS call. Direct STS federation with a supported, trusted provider is another option.
+- Users authenticate against an external provider or a [Cognito user pool](cognito.md#user-pools-application-sign-in).
+- A [Cognito identity pool](cognito.md#identity-pools-temporary-aws-credentials) can broker the exchange for temporary role credentials; in its enhanced flow, Cognito handles the STS call. Direct STS federation with a supported, trusted provider is another option.
 - The role's permissions are typically narrow (e.g. read/write only the user's own DynamoDB rows or S3 prefix).
 
 The app holds temporary credentials at runtime, but no long-term AWS keys need to be embedded in its code. This design scales beyond the 5,000-user limit. If clients only call an application API that validates user pool tokens, they do not need AWS credentials at all.
@@ -207,7 +207,7 @@ Every policy is a **JSON document** with one or more statements:
 | `Action`   | Single string or array of actions (e.g. `s3:GetObject`) |
 | `Resource` | ARN(s) the action applies to                            |
 
-### Policy JSON — Case Sensitivity
+### Policy JSON: Case Sensitivity
 
 Identity policies and [resource policies](../concepts/resource-vs-identity-policies.md) share the same JSON grammar, so these rules apply to both. Different parts of a policy follow different rules — it is **not** uniformly case-sensitive.
 

@@ -47,11 +47,11 @@ Choose by the data source, transfer semantics, and processing required, rather t
 | Match events and route them to targets                                                                 | [EventBridge](../services/eventbridge.md)                                              | Event routing is different from bulk record transfer                                              |
 | Discover datasets or perform flexible joins, cleanup, and format conversion                            | [Glue](../services/glue.md)                                                            | Separate catalog/crawler work from ETL jobs; connectors can also reach external sources           |
 
-These services can cooperate. In the [AppFlow SaaS-to-analytics example](../services/appflow.md#worked-example--saas-records-to-an-analytics-dataset), AppFlow transfers records to S3 and can populate Glue catalog metadata directly, then a Glue job performs further preparation. A crawler is one way to register metadata, not a mandatory step in every pipeline. [AWS AppFlow catalog integration](https://docs.aws.amazon.com/appflow/latest/userguide/flows-catalog.html).
+These services can cooperate. In the [AppFlow SaaS-to-analytics example](../services/appflow.md#worked-example-saas-records-to-an-analytics-dataset), AppFlow transfers records to S3 and can populate Glue catalog metadata directly, then a Glue job performs further preparation. A crawler is one way to register metadata, not a mandatory step in every pipeline. [AWS AppFlow catalog integration](https://docs.aws.amazon.com/appflow/latest/userguide/flows-catalog.html).
 
-## Worked Example — Raw Files to a Shared Dataset
+## Worked Example: Raw Files to a Shared Dataset
 
-The [lease-record walkthrough on the Glue page](../services/glue.md#worked-example--s3-lease-records-to-shared-catalog-consumers) makes this concrete with monthly CSV files, crawler configuration, the `raw.leases` catalog table, Athena SQL, a Glue read, and Redshift Spectrum/EMR consumers. It also distinguishes registering new partitions from Athena-only partition projection.
+The [lease-record walkthrough on the Glue page](../services/glue.md#worked-example-s3-lease-records-to-shared-catalog-consumers) makes this concrete with monthly CSV files, crawler configuration, the `raw.leases` catalog table, Athena SQL, a Glue read, and Redshift Spectrum/EMR consumers. It also distinguishes registering new partitions from Athena-only partition projection.
 
 1. An application lands records in an S3 raw-data prefix.
 2. A Glue crawler discovers the file schema, or the team defines the catalog table explicitly.

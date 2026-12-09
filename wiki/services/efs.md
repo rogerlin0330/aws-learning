@@ -47,10 +47,10 @@ The course teaches two:
 
 The course teaches two — **Bursting** and **Provisioned**:
 
-| Mode                            | Behavior                                                                                               | EBS analogy (course)                                               |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| **Bursting** *(course default)* | Throughput **scales with file system size** (more data stored means more throughput); has a burst pool | Like [GP2](ebs.md#gp2--general-purpose-ssd-credit-bucket-model)    |
-| **Provisioned**                 | Specify throughput **independently of size**                                                           | Like [IO1](ebs.md#provisioned-iops-ssd--io1-io2-io2-block-express) |
+| Mode                            | Behavior                                                                                               | EBS analogy (course)                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| **Bursting** *(course default)* | Throughput **scales with file system size** (more data stored means more throughput); has a burst pool | Like [GP2](ebs.md#gp2-general-purpose-ssd-credit-bucket-model)    |
+| **Provisioned**                 | Specify throughput **independently of size**                                                           | Like [IO1](ebs.md#provisioned-iops-ssd-io1-io2-io2-block-express) |
 
 > [!warning] Gotcha — there are now THREE throughput modes
 > AWS added **Elastic throughput**, which auto-scales throughput to demand (pay per data read and written, no burst credits) — and **Elastic is now the default** when creating a file system in the console, not Bursting as the course states ([AWS EFS performance docs](https://docs.aws.amazon.com/efs/latest/ug/performance.html)). Bursting still exists and still scales with stored size. The course default (Bursting) may still be tested; newer questions may reference Elastic. Watch the phrasing.

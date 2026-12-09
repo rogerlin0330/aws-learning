@@ -18,7 +18,7 @@ ElastiCache offers three engines as a service: **Valkey**, **Redis OSS**, and **
 | --- | --- |
 | **Read-heavy** workloads | Repeated reads are served from memory instead of the database, reducing database load and cost |
 | **Low-latency** access requirements | In-memory reads return in sub-millisecond time, avoiding disk-bound database latency |
-| **Session state** for web or application servers | Sessions live off-host, so the servers become [stateless](../patterns/scaling.md#the-critical-consideration--sessions) and any instance can serve any user |
+| **Session state** for web or application servers | Sessions live off-host, so the servers become [stateless](../patterns/scaling.md#the-critical-consideration-sessions) and any instance can serve any user |
 
 Databases, and relational databases in particular, are relatively hard to scale. They are also expensive relative to the data they hold and the performance they deliver. Offloading heavy reads to a cache is therefore a cost tool as well as a performance tool, which is why it appears as the [caching tier](../patterns/global-regional-architecture.md#caching-tier) of a regional architecture.
 
@@ -61,7 +61,7 @@ In the lecture's fault-tolerant web store, an Auto Scaling group runs three EC2 
 
 ![A user's session written to ElastiCache by one EC2 instance in an Auto Scaling group; when that instance fails, another instance loads the session from the cache and the user continues uninterrupted, while Aurora stores persistent data](../assets/elasticache-session-state.png)
 
-Without this design, the failed instance's sessions would be lost and users would be disrupted. Externalizing session state moves the application beyond simple high availability toward **fault tolerance**: users do not notice a component failure. This is the well-architected alternative to [ALB sticky sessions](elb.md#session-stickiness). Stickiness pins a user to one instance, so the session is lost if that instance fails. Off-host sessions make every instance interchangeable, which [EC2 Auto Scaling](ec2-auto-scaling.md) needs anyway. The general principle is covered in [Scaling: Horizontal vs Vertical](../patterns/scaling.md#the-critical-consideration--sessions).
+Without this design, the failed instance's sessions would be lost and users would be disrupted. Externalizing session state moves the application beyond simple high availability toward **fault tolerance**: users do not notice a component failure. This is the well-architected alternative to [ALB sticky sessions](elb.md#session-stickiness). Stickiness pins a user to one instance, so the session is lost if that instance fails. Off-host sessions make every instance interchangeable, which [EC2 Auto Scaling](ec2-auto-scaling.md) needs anyway. The general principle is covered in [Scaling: Horizontal vs Vertical](../patterns/scaling.md#the-critical-consideration-sessions).
 
 > [!warning] Gotcha: off-host sessions still need a resilient cache
 > The lecture's design survives a **web-instance** failure. The cache itself is still a component that can fail. A node-based Memcached cluster has no replication, so a failed node loses its share of sessions. For session stores that must survive cache-node failure, use Valkey/Redis OSS with replicas and Multi-AZ automatic failover, or ElastiCache Serverless, which [replicates data across multiple AZs](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html). If sessions must survive anything, store them in a durable service such as [DynamoDB](dynamodb.md).
