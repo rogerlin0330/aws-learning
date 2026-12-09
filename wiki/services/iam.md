@@ -3,7 +3,7 @@ title: IAM — Identity and Access Management
 type: service
 tags: [iam_accounts_and_aws_organisations, iam, identity, security]
 certs: [aws-saa, aws-aip]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # IAM — Identity and Access Management
@@ -173,7 +173,7 @@ Roles are the canonical mechanism for granting access between AWS accounts:
 - A user in account A calls `sts:AssumeRole` against the account B role.
 - They get credentials that act as identities **inside account B** — resource ownership and billing stay with account B.
 
-This is also how [AWS Organizations](organizations.md) moves users between accounts (the management account assumes an `OrganizationAccountAccessRole` in each member account) — a single sign-in covers many accounts without per-account IAM users.
+When an account is created through [AWS Organizations](organizations.md), Organizations adds an IAM role to the created account, named `OrganizationAccountAccessRole` by default, that grants full administrative permissions in the member account to the management account. Management-account users who are allowed `sts:AssumeRole` on that role can switch into the member account without an IAM user there. Invited accounts do not get the `OrganizationAccountAccessRole` created automatically; it can be created manually. [AWS Organizations: access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html), [OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html). For human access across many accounts, AWS recommends IAM Identity Center; see [OrganizationAccountAccessRole vs IAM Identity Center](organizations.md#organizationaccountaccessrole-vs-iam-identity-center). [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html).
 
 > [!tip] Exam Tip
 > External identities — Active Directory users, Google/Facebook accounts, users in other AWS accounts — **cannot directly access AWS resources**. They must assume a role to obtain temporary credentials. Pattern-match this in exam questions: "company has existing AD" or "millions of mobile users" → IAM role + federation, not IAM users.
@@ -306,6 +306,9 @@ IAM controls *what* you can do (API-level authorization). [VPC](vpc.md) security
 - [IAM identifiers: unique ID prefixes](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-unique-ids) (checked 2026-12-08)
 - [AWS Well-Architected: Break-glass procedures](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)
 - [AWS cross-account break-glass example](https://github.com/aws-samples/aws-cross-account-break-glass-example#the-break-glass-user)
+- [AWS Organizations: Access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html) (checked 2026-12-09)
+- [AWS Organizations: OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html) (checked 2026-12-09)
+- [IAM security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) (checked 2026-12-09)
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/iam.md`
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/iam_users_and_arns.md`
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/iam_groups.md`

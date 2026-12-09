@@ -2839,6 +2839,7 @@ See [Organizations](../services/organizations.md) for full details.
 - **OUs** allow nested grouping (root → OU → sub-OU → account); SCPs attach at root/OU/account and inherit downward
 - **Volume discounts + RI/SP benefits pool org-wide by default** — bought-in-account-A floats to account-B's matching usage
 - New accounts created inside the org get an automatic **`OrganizationAccountAccessRole`** trusting the management account → one-click Switch Role
+- Invited accounts do **not** get that role automatically. For human access across many accounts, AWS recommends **IAM Identity Center** permission sets; see [OrganizationAccountAccessRole vs IAM Identity Center](../services/organizations.md#organizationaccountaccessrole-vs-iam-identity-center)
 
 ### SCPs
 

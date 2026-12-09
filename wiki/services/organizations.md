@@ -3,7 +3,7 @@ title: AWS Organizations
 type: service
 tags: [iam_accounts_and_aws_organisations, organizations, governance]
 certs: [aws-saa]
-updated: 2026-06-09
+updated: 2026-12-09
 ---
 
 # AWS Organizations
@@ -74,9 +74,29 @@ Member accounts should generally **not have their own IAM users**. Best practice
 3. To work in a member account, the user **assumes a [cross-account role](iam.md#when-to-use-roles)** in that account using `sts:AssumeRole`.
 4. The console exposes this as a one-click **"Switch Role"** experience.
 
-When you create a new account inside an organization, AWS automatically provisions an **`OrganizationAccountAccessRole`** in it, trusting the management account. The management account can role-switch in immediately — no extra setup.
+When you create a new account inside an organization, AWS automatically provisions an IAM role in it, named **`OrganizationAccountAccessRole`** by default, that grants full administrative permissions in the member account to the management account. Management-account users still need permission to call `sts:AssumeRole` on that role before they can switch in. Accounts invited into the organization do not get the role automatically; it can be created manually. [AWS: Access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html), [AWS: OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html).
 
 See [IAM Roles → Cross-account access](iam.md#cross-account-access) for the underlying mechanics.
+
+### OrganizationAccountAccessRole vs IAM Identity Center
+
+Both give a person temporary credentials for an IAM role in a member account, so neither needs an IAM user there. They differ in where the person's identity lives and how the person is allowed into the role. For centralized human access across accounts, AWS recommends IAM Identity Center (formerly AWS SSO). [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html).
+
+| Aspect | `OrganizationAccountAccessRole` | IAM Identity Center |
+| --- | --- | --- |
+| Where the person's identity lives | An IAM user or role in the management account | One identity source per organization: the Identity Center directory (the default), Active Directory, or an external IdP such as Okta or Microsoft Entra ID |
+| Where the member-account role comes from | Organizations creates it in accounts it creates; invited accounts need it created manually | Assigning a user or group with a **permission set** to an account makes Identity Center create a role named `AWSReservedSSO_<permission-set-name>_<unique-suffix>` there; removing every assignment of that permission set in the account deletes the role |
+| Who can enter the role | Management-account principals that IAM policies you write allow to call `sts:AssumeRole` on it | Only Identity Center users; the role's trust policy cannot be changed to admit principals outside Identity Center |
+| Permissions | One role with full administrative permissions | One role per permission set, built from AWS managed, customer managed, or inline policies, with an optional permissions boundary. One permission set can be assigned to many accounts, and a user can have several |
+| How the person signs in | Sign in to the management account, then use **Switch Role** | Sign in to the AWS access portal and choose an account and role. The AWS CLI retrieves and refreshes temporary credentials while the portal session is active |
+| Who manages the role | You, in IAM | Only Identity Center can modify the roles it creates |
+
+Sources for the table: [OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html), [access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html), [Identity Center identity sources](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html), [permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html), [referencing permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html), [getting role credentials](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html).
+
+Role sessions from a permission set last one hour by default, configurable up to 12 hours. [AWS: Set session duration](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtosessionduration.html). The organization's Identity Center instance lives in the management account, and its administration can be delegated to a member account. [AWS: Delegated administration](https://docs.aws.amazon.com/singlesignon/latest/userguide/delegated-admin.html). AWS does not document what the `AWSReservedSSO_` roles' trust policies name or which STS operation creates their sessions, so this page does not state them.
+
+> [!warning] Gotcha
+> An `AWSReservedSSO_` role's name includes a unique suffix. If every assignment is removed and a later assignment recreates the role, it gets a **different suffix**, so a policy that names the old role ARN, such as a KMS key policy, no longer matches. [AWS: Referencing permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html).
 
 ## Service Control Policies (SCPs)
 
@@ -177,5 +197,9 @@ Then the result is **intersected with the identity policy's allow set** for the 
 - [Identity and Access — Identity Federation](../concepts/identity-and-access.md#identity-federation)
 - [Cost Optimization patterns](../patterns/cost-optimization.md)
 - [AWS Organizations Documentation](https://docs.aws.amazon.com/organizations/)
+- [AWS Organizations: Access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html) (checked 2026-12-09)
+- [AWS Organizations: OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html) (checked 2026-12-09)
+- [IAM security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) (checked 2026-12-09)
+- IAM Identity Center user guide: [identity sources](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html), [permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html), [referencing permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html), [getting role credentials](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html), [session duration](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtosessionduration.html), [delegated administration](https://docs.aws.amazon.com/singlesignon/latest/userguide/delegated-admin.html) (all checked 2026-12-09)
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/organization.md`
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/organization_scp.md`
