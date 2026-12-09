@@ -10,7 +10,7 @@ updated: 2026-12-09
 
 AWS Organizations lets an enterprise manage **many AWS accounts as a single unit**: one consolidated bill, shared volume discounts and [Savings Plan / Reserved Instance benefits](../patterns/cost-optimization.md), centralized policy guardrails, and a single sign-in path that uses [IAM roles](iam.md#iam-roles) to switch between accounts. It is the answer to almost every SAA exam question about "we have many AWS accounts and want to…".
 
-When a question wants the *whole* well-architected multi-account environment stood up automatically — landing zone, foundational accounts, SSO, guardrails, and account provisioning — the answer is [AWS Control Tower](control-tower.md), which orchestrates Organizations (and turns SCPs into preventative guardrails) on top of this foundation.
+When a question wants the *whole* well-architected multi-account environment stood up automatically — landing zone, foundational accounts, SSO, guardrails, and account provisioning — the answer is [AWS Control Tower](control-tower.md), which orchestrates Organizations (and turns SCPs into preventative guardrails) on top of this foundation. The dependency is one way: Organizations works without Control Tower, but Control Tower always runs on an organization. Once Control Tower manages an OU, change its SCPs, OUs, and enrolled accounts through Control Tower; editing them here causes [drift](control-tower.md#drift-changing-managed-resources-outside-control-tower).
 
 ## Core Architecture
 
@@ -176,6 +176,23 @@ Then the result is **intersected with the identity policy's allow set** for the 
 - Cap **EC2 instance sizes** in non-prod OUs
 - Deny use of **root user access keys**, root login outside MFA, etc.
 
+## Resource Control Policies (RCPs)
+
+An SCP limits what **principals** in member accounts can do. A resource control policy (RCP) limits what can be done **to resources** in member accounts. [AWS: Resource control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html). An RCP applies to every request for a covered resource, whether the caller belongs to your organization or not, and that includes root users. That makes RCPs the tool for organization-wide rules such as "no one outside our organization may read our S3 buckets." An SCP cannot enforce that, because it never applies to principals in other organizations.
+
+RCPs follow the same rules as SCPs:
+
+- **They never grant.** An RCP only sets the maximum permissions. An identity-based or resource-based policy must still allow the request.
+- **The management account is exempt.** RCPs don't affect resources in the management account.
+- **Service-linked roles are exempt.** RCPs cannot restrict them.
+- **Coverage is per service.** Only the services listed on the RCP documentation page support RCPs.
+
+[Control Tower](control-tower.md#axis-2-functional-type) uses RCPs, along with SCPs and declarative policies, to implement some preventive controls. A declarative policy is a third kind of organization policy. It sets a service configuration across the organization, such as blocking public internet access to VPC resources. [AWS: Declarative policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html).
+
+## Integrating Other AWS Services
+
+**Trusted access** lets a supported AWS service perform tasks in your organization and its accounts on your behalf. Services such as [Control Tower](control-tower.md), [AWS Config](config.md), and [AWS Backup](aws-backup.md) need it to work across the organization. [AWS: Using Organizations with other AWS services](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html). Many services also let the management account register a member account as their **delegated administrator**. That account then manages the service for the whole organization, so day-to-day security tooling such as [GuardDuty](guardduty.md) does not have to run from the management account.
+
 ## Resilience and Scope
 
 - AWS Organizations is a **global** service tied to the management account.
@@ -183,13 +200,14 @@ Then the result is **intersected with the identity policy's allow set** for the 
 
 ## Common Exam Patterns
 
-| Symptom in question                                                     | Answer                                                                                      |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| "Many accounts, want one bill"                                          | Consolidated billing via Organizations                                                      |
-| "Maximize RI / Savings Plan utilization across accounts"                | Organizations (benefits pool automatically)                                                 |
-| "Centralize identity, avoid IAM users in every account"                 | Login account + cross-account role assumption + federation                                  |
-| "Prevent accounts from using a forbidden region / disabling CloudTrail" | SCP attached at the OU                                                                      |
-| "Restrict the management account itself"                                | **Trick** — SCPs do not apply to the management account; move workloads to a member account |
+| Symptom in question                                                      | Answer                                                                                      |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| "Many accounts, want one bill"                                           | Consolidated billing via Organizations                                                      |
+| "Maximize RI / Savings Plan utilization across accounts"                 | Organizations (benefits pool automatically)                                                 |
+| "Centralize identity, avoid IAM users in every account"                  | Login account + cross-account role assumption + federation                                  |
+| "Prevent accounts from using a forbidden region / disabling CloudTrail"  | SCP attached at the OU                                                                      |
+| "Restrict the management account itself"                                 | **Trick** — SCPs do not apply to the management account; move workloads to a member account |
+| "Block access to our resources from principals outside the organization" | **RCP**, which governs resources in member accounts regardless of who calls                 |
 
 ## References
 
@@ -198,6 +216,9 @@ Then the result is **intersected with the identity policy's allow set** for the 
 - [Cost Optimization patterns](../patterns/cost-optimization.md)
 - [AWS Organizations Documentation](https://docs.aws.amazon.com/organizations/)
 - [AWS Organizations: Access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html) (checked 2026-12-09)
+- [AWS Organizations: Resource control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html) (checked 2026-12-09)
+- [AWS Organizations: Declarative policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html) (checked 2026-12-09)
+- [AWS Organizations: Using Organizations with other AWS services](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) (checked 2026-12-09)
 - [AWS Organizations: OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html) (checked 2026-12-09)
 - [IAM security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) (checked 2026-12-09)
 - IAM Identity Center user guide: [identity sources](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html), [permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html), [referencing permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html), [getting role credentials](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html), [session duration](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtosessionduration.html), [delegated administration](https://docs.aws.amazon.com/singlesignon/latest/userguide/delegated-admin.html) (all checked 2026-12-09)

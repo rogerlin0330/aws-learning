@@ -2851,6 +2851,7 @@ See [Service Control Policies](../services/organizations.md#service-control-poli
 - SCPs **can** indirectly restrict the **account root user** — one of the few mechanisms in AWS that bounds root
 - Default model is **deny list**: AWS attaches a `FullAWSAccess` SCP everywhere; you add explicit `Deny` statements for what you don't want. Low overhead, new AWS services are automatically permitted
 - **Allow list** model = remove `FullAWSAccess`, add explicit `Allow`s. More secure, much higher admin overhead — every service must be added
+- **SCP vs [RCP](../services/organizations.md#resource-control-policies-rcps):** an SCP limits what **principals in member accounts** can do; an RCP limits what **anyone, inside or outside the organization**, can do **to resources in member accounts**. Neither grants, and neither affects the management account. "Block outside principals from our resources org-wide" means RCP
 
 > [!tip] Exam Tip
 > "Many accounts, want one bill" / "maximize RI utilization across accounts" → consolidated billing via **Organizations**. "Prevent accounts from using region X" / "block disabling CloudTrail" / "restrict EC2 instance sizes" → **SCP** at the right OU.
@@ -2869,6 +2870,9 @@ See [Control Tower](../services/control-tower.md) for full details.
 - **Guardrails, two independent axes:** enforcement level (**mandatory / strongly recommended / elective**) and functional type (**preventative = SCP, stops the action**; **detective = Config rule, only flags it**). Optional modern third type: **proactive = CloudFormation hooks**, block at deploy time
 - **Account Factory** = self-service automated account creation with guardrails auto-applied and cookie-cutter **account + network baselines** (non-overlapping VPC IPs), via console / Service Catalog / API
 - **IAM Identity Center** = formerly **AWS SSO**; both federated and internal identities funnel through it for SSO
+- **Dependency is one way:** Organizations works alone; Control Tower always runs on an organization, which it creates during setup or adopts. Existing OUs are brought under governance by **registering** them, which enrolls their accounts. See [Control Tower vs Organizations](../services/control-tower.md#control-tower-vs-organizations)
+- **Preventive controls are Organizations policies:** mainly SCPs, but current Control Tower also uses **RCPs** and **declarative policies**
+- **Drift:** changing Control Tower's SCPs, OUs, or enrolled accounts directly in Organizations is reported as drift; repair with **Reset** (landing zone settings) or **Re-register OU**. Add your own rules as separate SCPs instead of editing Control Tower's
 
 > [!tip] Exam Tip
 > "Quickly set up a **secure, well-architected, multi-account** environment with governance baked in" → **Control Tower** (not raw Organizations). "Self-service standardized account provisioning with guardrails pre-applied" → **Account Factory**. "Isolated read-only log store from every account" → **Log Archive**. "Governance-change notifications / third-party audit tooling" → **Audit account**.

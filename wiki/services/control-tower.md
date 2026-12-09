@@ -3,7 +3,7 @@ title: AWS Control Tower
 type: service
 tags: [iam_accounts_and_aws_organisations, control-tower, governance]
 certs: [aws-saa]
-updated: 2026-11-13
+updated: 2026-12-09
 ---
 
 # AWS Control Tower
@@ -67,6 +67,8 @@ The landing zone is the feature that lets *anyone* stand up a well-architected m
 - **Identity:** IAM Identity Center provides SSO and supports **federation** with existing identity stores.
 - **Self-service provisioning:** end users can provision new accounts through **Service Catalog**.
 
+Landing zone version 4.0, released on November 17, 2025, makes this structure less fixed. A Security OU is no longer required, but the hub accounts must share one OU. You choose which of the AWS Config, CloudTrail, Security Roles, and AWS Backup integrations to turn on. Turning off the Config integration also requires turning off Security Roles, IAM Identity Center, and Backup. A controls-only option sets up a minimal landing zone with basic Organizations integration. It is meant for organizations that already have their own Organizations setup and mainly want Control Tower's managed controls. [AWS: Control Tower 2025 release notes](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html). The course material and the description above cover the full landing zone with all integrations enabled.
+
 ### The Two Foundational Accounts
 
 | Account         | Purpose                                                                        | Key services                                                                                            | Access model                                                         |
@@ -89,14 +91,19 @@ The landing zone is the feature that lets *anyone* stand up a well-architected m
 | **Strongly recommended** | AWS strongly advises enabling                |
 | **Elective**             | Optional; for niche or specific requirements |
 
+Control Tower enables the mandatory controls when you register an OU. Landing zone 4.0 changed the mandatory set. It removed several CloudTrail and Log Archive controls that protected resources older landing zones deployed, and added controls for the new CloudTrail and Config integrations. [AWS: Mandatory controls](https://docs.aws.amazon.com/controltower/latest/controlreference/mandatory-controls.html).
+
 ### Axis 2: Functional type
 
-| Type             | Mechanism                                                                         | What it does                                               | States                             |
-| ---------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------- |
-| **Preventative** | [Service Control Policies (SCPs)](organizations.md#service-control-policies-scps) | **Stops** disallowed actions before they happen            | Enforced / Not enabled             |
-| **Detective**    | [AWS Config rules](config.md#config-rules)                                        | **Identifies / flags** non-compliant config after the fact | Clear / In violation / Not enabled |
+| Type             | Mechanism                                                                                                                                                             | What it does                                                        | States                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
+| **Preventative** | AWS Organizations policies: [SCPs](organizations.md#service-control-policies-scps), [RCPs](organizations.md#resource-control-policies-rcps), and declarative policies | **Stops** disallowed actions before they happen                     | Enforced / Not enabled             |
+| **Detective**    | [AWS Config rules](config.md#config-rules)                                                                                                                            | **Identifies / flags** non-compliant config after the fact          | Clear / In violation / Not enabled |
+| **Proactive**    | [CloudFormation](cloudformation.md) hooks                                                                                                                             | **Blocks** non-compliant resources at deployment, before they exist | —                                  |
 
 Examples — *preventative:* deny use of certain regions; disallow S3 bucket-policy changes in landing-zone accounts. *Detective:* check whether CloudTrail is enabled; check whether any EC2 instance has a public IPv4 address.
+
+Course material describes preventive guardrails as SCPs only. Current Control Tower also implements preventive controls with resource control policies (RCPs) and declarative policies. [AWS: Preventive controls](https://docs.aws.amazon.com/controltower/latest/controlreference/preventive-controls.html); [AWS: Declarative-policy controls launch](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-control-tower-managed-controls-declarative-policies/). An SCP limits what principals in member accounts can do. An RCP limits what anyone can do to resources in member accounts. A declarative policy fixes a service configuration, such as blocking public access to VPC resources. All three are Organizations policy types attached at the OU. A preventive control therefore reaches every account in that OU, including accounts not enrolled in Control Tower.
 
 > [!warning] Gotcha
 > **Preventative guardrails STOP things (SCP). Detective guardrails only IDENTIFY things after the fact (Config).** Detective is *not* blocking — it reports, it does not prevent. Mnemonic: **P**reventative = **P**olicy (SCP) and *Prohibits*; **D**etective = config **D**rift *Discovery*.
@@ -120,12 +127,40 @@ Automated account provisioning — a "team of robots" that creates, modifies, or
 
 ## Control Tower vs Organizations
 
-|                  | [AWS Organizations](organizations.md)                  | AWS Control Tower                                                                                   |
-| ---------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| **What it is**   | The account-grouping and policy *primitive*            | An *orchestration layer* that builds a governed environment on top of Organizations                 |
-| **You get**      | Root, OUs, member accounts, consolidated billing, SCPs | A pre-built landing zone: default OUs, foundational accounts, SSO, baselines, guardrails, dashboard |
-| **Effort**       | You assemble governance yourself                       | One-click, well-architected by default                                                              |
-| **Relationship** | The foundation                                         | Uses Organizations under the covers (and turns SCPs into preventative guardrails)                   |
+Organizations is the base service, and Control Tower is built on it. The dependency only goes one way. Organizations works on its own. Control Tower always runs on an organization: during setup it either creates a new organization or uses an existing one. [AWS: Govern existing organizations](https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html). Organizations provides the tools: the account tree, organization policies, consolidated billing, and [trusted access](organizations.md#integrating-other-aws-services) for other services. You decide how to structure and use them. Control Tower applies a standard design built from those same tools.
+
+|                       | [AWS Organizations](organizations.md)                                   | AWS Control Tower                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **What it is**        | The account-grouping and policy *primitive*                             | An *orchestration layer* that builds a governed environment on top of Organizations                                  |
+| **Depends on**        | Nothing; usable on its own                                              | An organization, which it creates during setup or adopts                                                             |
+| **You get**           | Root, OUs, member accounts, consolidated billing, organization policies | A pre-built landing zone: default OUs, foundational accounts, SSO, baselines, guardrails, dashboard                  |
+| **Policies**          | You write SCPs and other policies and attach them yourself              | You enable controls from a managed catalog; Control Tower creates the SCPs, RCPs, Config rules, or hooks behind them |
+| **Account creation**  | Console, CLI, or API; you configure each new account                    | Account Factory, with baselines and controls applied automatically                                                   |
+| **Logging and audit** | You set up organization trails and Config yourself                      | Centralized in the Log Archive and Audit accounts during setup                                                       |
+| **Flexibility**       | High; any structure you design                                          | More opinionated; resources it manages should be changed through Control Tower                                       |
+| **Effort**            | You assemble governance yourself                                        | Well-architected by default                                                                                          |
+
+Use Organizations alone when you mainly need consolidated billing and a few SCPs. Use Control Tower when you want a standardized, governed multi-account environment without assembling the logging accounts, SSO, controls, and account provisioning yourself. You are not choosing one instead of the other, because Control Tower always uses Organizations.
+
+### Bringing an Existing Organization Under Control Tower
+
+You can set up a landing zone in an organization you already run. Existing OUs and accounts then appear in Control Tower but are not governed until you **register** each OU. Registering an OU enrolls its accounts. Control Tower adds the `AWSControlTowerExecution` role to each account that is not yet enrolled and enables the mandatory controls on the OU and its accounts. An OU can be registered if it has at most 1,000 accounts. If some accounts fail to enroll, **Re-register OU** retries them. [AWS: Govern existing organizations](https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html).
+
+### Drift: Changing Managed Resources Outside Control Tower
+
+Control Tower does not lock Organizations. You can still change OUs, accounts, and policies in the Organizations console or API. If the change touches something Control Tower manages, Control Tower reports it as **drift**. [AWS: Types of governance drift](https://docs.aws.amazon.com/controltower/latest/userguide/governance-drift.html). Common causes:
+
+- Moving an enrolled account to another OU, or removing it from the organization
+- Editing or detaching an SCP that Control Tower created for a registered OU
+- Deleting the foundational OU, or disabling Control Tower's trusted access in Organizations
+- Changing the RCP or declarative policy behind a control
+
+To repair drift, choose **Reset** on the Landing zone settings page. Reset requires landing zone version 3.1 or later. **Re-register OU** fixes some OU-level drift. It restores the OU's preventive-control SCPs to their default definitions and updates its accounts to the current landing zone. For drift on a single control, call the `ResetEnabledControl` API. [AWS: Resolve drift with Reset and Re-register](https://docs.aws.amazon.com/controltower/latest/userguide/resolve-drift.html).
+
+AWS's guidance is not to modify or detach the SCPs Control Tower creates. For your own rules, create new SCPs in Organizations and attach them to the OU next to Control Tower's. [AWS: Organizations guidance for Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/orgs-guidance.html).
+
+> [!warning] Gotcha
+> Drift detection does not cover everything Control Tower relies on. Changes to the `FullAWSAccess` SCP are **not** reported as drift, even though AWS warns they can break Control Tower functionality in unpredictable ways. [AWS: Organizations guidance for Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/orgs-guidance.html).
 
 ## Resilience and Scope
 
@@ -138,9 +173,11 @@ Control Tower is governed from the **management account** and operates across th
 - **Landing Zone** = the multi-account environment; has a **home region** (always available; other regions can be allowed/denied).
 - **Default OUs:** Foundational/**Security** (holds Audit + Log Archive) and Custom/**Sandbox**.
 - **Log Archive** = isolated, **read-only**, explicitly-granted store of Config + CloudTrail logs for all enrolled accounts. **Audit** = governance/security change notifications (SNS) + landing-zone-wide monitoring (CloudWatch) + third-party audit tooling.
-- **Guardrails, two axes:** enforcement (**mandatory / strongly recommended / elective**) and type (**preventative = SCP, stops; detective = Config rules, flags only**).
+- **Guardrails, two axes:** enforcement (**mandatory / strongly recommended / elective**) and type (**preventative = Organizations policy (SCP, and now also RCP or declarative policy), stops; detective = Config rules, flags only**; proactive = CloudFormation hooks, blocks at deployment).
 - **Account Factory** = self-service automated account provisioning, guardrails auto-applied, cookie-cutter account + network baselines (non-overlapping VPC IPs), via console / Service Catalog / API.
 - Identities (**Federated + Internal**) both flow through **IAM Identity Center** for SSO and federation.
+- **Dependency is one way:** Organizations works alone; Control Tower always runs on an organization (creates one or adopts an existing one, whose OUs you **register** to enroll their accounts).
+- **Drift:** editing Control Tower's SCPs, OUs, or enrolled accounts directly in Organizations causes drift; repair with **Reset** (landing zone settings) or **Re-register OU**. Add your own rules as separate SCPs.
 
 ## References
 
@@ -149,4 +186,14 @@ Control Tower is governed from the **management account** and operates across th
 - [CloudTrail](cloudtrail.md) and [CloudWatch](cloudwatch.md) — logging and monitoring in the foundational accounts
 - [Resource Scope](../concepts/resource-scope.md) — global vs regional governance
 - [AWS Control Tower Documentation](https://docs.aws.amazon.com/controltower/)
+- AWS docs checked 2026-12-09:
+  - [Govern existing organizations](https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html)
+  - [Types of governance drift](https://docs.aws.amazon.com/controltower/latest/userguide/governance-drift.html)
+  - [Resolve drift with Reset and Re-register](https://docs.aws.amazon.com/controltower/latest/userguide/resolve-drift.html)
+  - [AWS Organizations guidance for Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/orgs-guidance.html)
+  - [Preventive controls](https://docs.aws.amazon.com/controltower/latest/controlreference/preventive-controls.html)
+  - [Mandatory controls](https://docs.aws.amazon.com/controltower/latest/controlreference/mandatory-controls.html)
+  - [Control Tower release notes, January 2025 to present](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html) (landing zone 4.0)
+  - [Control Tower managed controls using declarative policies (What's New, December 2024)](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-control-tower-managed-controls-declarative-policies/)
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/control_tower_101.md`
+- Source: user-supplied chat summary comparing Control Tower and Organizations (2026-12-09), checked against the AWS docs above
