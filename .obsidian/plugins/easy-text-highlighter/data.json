@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "settings": {
+    "language": "auto",
+    "color": "slot-2",
+    "style": "highlight",
+    "sidebarFontSize": 0,
+    "height": 2,
+    "width": 2,
+    "opacity": 0.3,
+    "colors": {
+      "slot-2": "#fdf85d",
+      "slot-5": "#a9eae2",
+      "slot-1": "#91f476",
+      "slot-3": "#f7a3b3",
+      "slot-4": "#ceaef4"
+    }
+  },
+  "records": [
+    {
+      "id": "a0b8ab05-db77-496f-9830-79a17ac49786",
+      "created": 1796756969386,
+      "color": "slot-2",
+      "style": "highlight",
+      "path": "wiki/services/iam.md",
+      "from": 1888,
+      "to": 1995,
+      "quote": "cannot be referenced by [resource-based policies](#policy-evaluation--priority) (only users and roles can).",
+      "before": "credentials, cannot be logged into, and ",
+      "after": "\n\n![IAM Groups overview: groups are orga",
+      "updated": 1796756969386
+    }
+  ]
+}

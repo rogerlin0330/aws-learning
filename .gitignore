@@ -101,7 +101,12 @@ Temporary Items
 
 ### Obsidian ###
 # config dir
-.obsidian/
+.obsidian/*
+!.obsidian/plugins/
+.obsidian/plugins/*
+!.obsidian/plugins/easy-text-highlighter/
+.obsidian/plugins/easy-text-highlighter/*
+!.obsidian/plugins/easy-text-highlighter/data.json
 
 ### Vim ###
 # Swap
