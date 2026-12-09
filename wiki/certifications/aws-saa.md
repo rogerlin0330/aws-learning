@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -122,6 +122,8 @@ See [Cognito](../services/cognito.md) for the three diagram walkthroughs and [Id
 | Logged-in users call an API Gateway HTTP API                                                                               | JWT authorizer with the user pool issuer/audience; scopes as needed                                                 |
 | Browser sign-in in front of an [ALB](../services/elb.md) application                                                       | User pool + HTTPS listener `authenticate-cognito` action                                                            |
 | Many sign-in providers and direct AWS access                                                                               | User pool standardizes tokens → identity pool trusts that user pool; upstream providers still require configuration |
+| Different signed-in users need different IAM roles from one identity pool                                                  | [Role selection](../services/cognito.md#role-selection): rules on token claims, or user pool group roles            |
+| No role rule matches a signed-in user                                                                                      | Role resolution setting: default authenticated role or deny the request                                             |
 | Which user pool token goes into the identity pool?                                                                         | **ID token**, not access token                                                                                      |
 | Avoid embedded long-term AWS keys                                                                                          | Identity pool returns temporary access key ID + secret access key + session token                                   |
 | Millions of users; option proposes an IAM user per customer                                                                | Use application identities/federation; IAM has a 5,000-user account limit                                           |

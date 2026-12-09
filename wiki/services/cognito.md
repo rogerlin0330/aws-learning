@@ -3,7 +3,7 @@ title: Amazon Cognito — User and Identity Pools
 type: service
 tags: [serverless_and_application_services, cognito, identity, serverless]
 certs: [aws-saa]
-updated: 2026-11-04
+updated: 2026-12-09
 ---
 
 # Amazon Cognito — User and Identity Pools
@@ -12,10 +12,10 @@ updated: 2026-11-04
 
 Amazon Cognito manages application identities for web and mobile apps. It connects two distinct parts of [identity and access](../concepts/identity-and-access.md): signing users in to an application, and granting those users permission to call AWS APIs through [IAM roles](iam.md#iam-roles).
 
-| Component | Responsibility | Result for the application |
-| --- | --- | --- |
-| **User pool** | User directory, sign-up/sign-in, and federation with external identity providers | User pool tokens: ID and access JWTs; refresh tokens in supported flows |
-| **Identity pool** | Map authenticated or guest identities to AWS access | Temporary AWS credentials associated with an IAM role |
+| Component         | Responsibility                                                                   | Result for the application                                              |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **User pool**     | User directory, sign-up/sign-in, and federation with external identity providers | User pool tokens: ID and access JWTs; refresh tokens in supported flows |
+| **Identity pool** | Map authenticated or guest identities to AWS access                              | Temporary AWS credentials associated with an IAM role                   |
 
 Both can be used independently. A user pool can protect an API without an identity pool; an identity pool can accept an external provider directly without a user pool. Combine them when an application needs both managed sign-in and direct AWS API access. [AWS Cognito overview](https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html).
 
@@ -30,11 +30,11 @@ A user pool is an AWS-managed directory that supports registration, sign-in, acc
 
 The same pool can contain users who sign in locally and users who authenticate through an external identity provider (IdP).
 
-| Aspect | Local user | Federated user |
-| --- | --- | --- |
-| Who authenticates the user? | Cognito, using the configured local sign-in method | External IdP; its password stays with that provider |
-| What does the user pool retain? | User profile and local authentication information | A user profile with attributes mapped from the IdP |
-| What tokens does the app receive? | Cognito user pool tokens | Cognito user pool tokens, regardless of the upstream provider |
+| Aspect                            | Local user                                         | Federated user                                                |
+| --------------------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| Who authenticates the user?       | Cognito, using the configured local sign-in method | External IdP; its password stays with that provider           |
+| What does the user pool retain?   | User profile and local authentication information  | A user profile with attributes mapped from the IdP            |
+| What tokens does the app receive? | Cognito user pool tokens                           | Cognito user pool tokens, regardless of the upstream provider |
 
 Built-in social providers are **Google, Facebook, Login with Amazon, and Sign in with Apple**. User pools also federate with SAML 2.0 and OIDC providers. Attribute mapping normalizes provider-specific claims, and mapped profile values are updated on sign-in. [AWS social providers](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-social-idp.html), [attribute mapping](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
 
@@ -58,11 +58,11 @@ The course diagram shows sign-in returning a JWT, followed by two application-ac
 
 Current user pool plans distinguish baseline authentication from newer login and security features:
 
-| Plan | Relevant capabilities |
-| --- | --- |
-| **Lite** | Core sign-up/sign-in, federation, classic hosted UI |
-| **Essentials** | Default for new pools; adds managed login and newer authentication capabilities |
-| **Plus** | Essentials plus threat protection, including compromised-credential detection and adaptive authentication |
+| Plan           | Relevant capabilities                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| **Lite**       | Core sign-up/sign-in, federation, classic hosted UI                                                       |
+| **Essentials** | Default for new pools; adds managed login and newer authentication capabilities                           |
+| **Plus**       | Essentials plus threat protection, including compromised-credential detection and adaptive authentication |
 
 The classic hosted UI remains available across plans; managed login requires Essentials or Plus. Do not read the course's account-takeover-protection bullet as a feature included in every pool. [AWS feature plans](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-sign-in-feature-plans.html).
 
@@ -86,9 +86,33 @@ In the **enhanced (simplified) flow**:
 
 Enhanced-flow credentials last **one hour**. The app or its credential provider obtains replacements as needed; refreshing the upstream login token and refreshing AWS credentials are separate operations. The **basic (classic) flow** instead returns an identity-pool token with `GetOpenIdToken`, and the app calls `sts:AssumeRoleWithWebIdentity` itself. [AWS authentication flows](https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flow.html).
 
+### Role selection
+
+In step 4 of the enhanced flow, the identity pool's configuration decides which role an authenticated user receives. The mapping is not stored against the identity ID. Cognito evaluates it on each `GetCredentialsForIdentity` request, using the login provider and the claims in the token presented with that request. As a result, the same identity ID can receive a different role after the claims in a newly issued token change, such as user pool group membership or attributes mapped from an external IdP (an inference from how selection works, not an AWS statement). Whoever has IAM permission to change the pool's role settings (`cognito-identity:SetIdentityPoolRoles`) defines the mapping. There is no separate Cognito administrator. [AWS role-based access control](https://docs.aws.amazon.com/cognito/latest/developerguide/role-based-access-control.html), [RoleMapping API](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_RoleMapping.html).
+
+Each identity provider configured in the pool uses one of three options:
+
+| Option                               | How the role is chosen                                                                                                                                                                                                   | When no single role is found                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Default authenticated role**       | Every user that provider authenticates gets the pool's authenticated role                                                                                                                                                | Not applicable                                                                                                               |
+| **Choose role with rules** (`Rules`) | Each rule compares one token claim with a value using `Equals`, `NotEqual`, `StartsWith`, or `Contains`. Rules are evaluated in order and the first match wins. Up to 25 rules per provider; this limit cannot be raised | The **role resolution** setting (`AmbiguousRoleResolution`) applies: use the default authenticated role, or deny the request |
+| **Choose role from token** (`Token`) | Cognito user pool groups that have IAM roles. The ID token's `cognito:roles` claim lists every allowed role, and `cognito:preferred_role` is the role of the group with the lowest precedence value                      | The same role resolution setting applies when there are several roles and no preferred role                                  |
+
+For example, a rule can map `cognito:groups` containing `admin` to an admin role, and a second rule can map `custom:department` equal to `finance` to a finance role. A user in both matches whichever rule comes first. Rules can read the claims of any supported provider, including all claims in an OIDC token or SAML assertion. AWS documents token-based selection only for Cognito user pool groups. [AWS role-based access control](https://docs.aws.amazon.com/cognito/latest/developerguide/role-based-access-control.html), [MappingRule API](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_MappingRule.html).
+
+The client can still influence the choice in two ways:
+
+1. **`CustomRoleArn` in the enhanced flow.** The client can pass `CustomRoleArn` to `GetCredentialsForIdentity` when the token or SAML assertion allows more than one role. With token-based selection, the ARN must be one of the roles in `cognito:roles` or Cognito denies access. With rules, AWS says it overrides the rule order. The client chooses among roles the configuration already allows. [GetCredentialsForIdentity API](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_GetCredentialsForIdentity.html).
+2. **The basic (classic) flow.** Role mappings do not apply. A pool with role mappings rejects `GetOpenIdToken`, and in the basic flow the app passes its chosen role ARN to `AssumeRoleWithWebIdentity`. Any role whose trust policy accepts the identity pool's token can be requested. That makes the [trust policy](#roles-guests-and-access-boundaries) the real boundary, so AWS advises securing role-selection logic in the client against modification. [AWS authentication flows](https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flow.html).
+
+Guests have no token to evaluate and receive the unauthenticated role. To vary permissions by user attribute without creating more roles, an identity pool can also map claims to session tags for [attribute-based access control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html). One role's policies then check `aws:PrincipalTag` conditions.
+
+> [!warning] Gotcha
+> Do not map an elevated role from a claim the user can edit. If the app client has write permission for `custom:department`, a user can set it to `finance` and match the finance rule. Also check the fallback: **Use default authenticated role** gives that role to every user the provider authenticates when no rule matches. With a SAML provider, that can include users who signed in for other applications. Choose **Deny request** when unmatched users should get no AWS access. [AWS role-based access control](https://docs.aws.amazon.com/cognito/latest/developerguide/role-based-access-control.html).
+
 ### Roles, guests, and access boundaries
 
-Configure an authenticated role for signed-in users and an unauthenticated role **if guest access is enabled**. An identity pool can support authenticated access, guest access, or both; the notes' “at least two roles” rule is not universal. Rules or token claims can also select among multiple authenticated roles. [AWS identity pool configuration](https://docs.aws.amazon.com/cognito/latest/developerguide/identity-pools.html).
+Configure an authenticated role for signed-in users and an unauthenticated role **if guest access is enabled**. An identity pool can support authenticated access, guest access, or both; the notes' “at least two roles” rule is not universal. Rules or token claims can also select among multiple authenticated roles; see [Role selection](#role-selection). [AWS identity pool configuration](https://docs.aws.amazon.com/cognito/latest/developerguide/identity-pools.html).
 
 The role's **trust policy** controls who can assume it; its **permissions policy** controls which AWS operations the resulting session can perform. Trust `cognito-identity.amazonaws.com`, restrict `cognito-identity.amazonaws.com:aud` to the intended identity pool, and constrain `amr` to the appropriate authenticated/unauthenticated state. Permissions should grant only the needed operations and resources, such as a user's own S3 prefix. Other applicable policies can further restrict access. [AWS Cognito IAM roles](https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html).
 
@@ -115,13 +139,13 @@ The [PetTube serverless pattern](../patterns/serverless-architecture.md#the-cogn
 
 ## Choosing an Architecture
 
-| Requirement | Design | Where authorization happens |
-| --- | --- | --- |
+| Requirement                                                       | Design                                                    | Where authorization happens                                                          |
+| ----------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Managed registration and sign-in; clients call an application API | User pool → API Gateway authorizer or application backend | Token validation, scopes, and application permissions; backend uses its own AWS role |
-| Browser sign-in for an application behind a load balancer | User pool + ALB `authenticate-cognito` | ALB handles authentication; application enforces business permissions |
-| Existing external login; clients call AWS APIs directly | External IdP → identity pool | IAM policies on temporary role sessions |
-| Managed sign-in plus direct AWS access | User pool → identity pool | User pool authenticates; identity pool maps to roles; IAM authorizes AWS calls |
-| Direct AWS access without registration | Identity pool with guest access | Restricted guest role |
+| Browser sign-in for an application behind a load balancer         | User pool + ALB `authenticate-cognito`                    | ALB handles authentication; application enforces business permissions                |
+| Existing external login; clients call AWS APIs directly           | External IdP → identity pool                              | IAM policies on temporary role sessions                                              |
+| Managed sign-in plus direct AWS access                            | User pool → identity pool                                 | User pool authenticates; identity pool maps to roles; IAM authorizes AWS calls       |
+| Direct AWS access without registration                            | Identity pool with guest access                           | Restricted guest role                                                                |
 
 An identity pool can also supply credentials to invoke an API Gateway API using **IAM/SigV4 authentication**. That is a different configuration from a user pool/JWT authorizer.
 
@@ -136,3 +160,7 @@ An identity pool can also supply credentials to invoke an API Gateway API using 
 - [AWS — Verifying user pool JWTs](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html)
 - [AWS — Identity pool authentication flows](https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flow.html)
 - [AWS — Identity pool IAM roles](https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html)
+- [AWS — Role-based access control](https://docs.aws.amazon.com/cognito/latest/developerguide/role-based-access-control.html) — rules, token-based selection, role resolution; checked 2026-12-09
+- [AWS — RoleMapping](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_RoleMapping.html) and [MappingRule](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_MappingRule.html) API references; checked 2026-12-09
+- [AWS — GetCredentialsForIdentity](https://docs.aws.amazon.com/cognitoidentity/latest/APIReference/API_GetCredentialsForIdentity.html) — `CustomRoleArn`; checked 2026-12-09
+- [AWS — Attributes for access control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html)
