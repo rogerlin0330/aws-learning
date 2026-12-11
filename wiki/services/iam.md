@@ -283,6 +283,10 @@ Bob's policy below lets him pass one role, and only to Lambda:
 
 The lecture uses "role separation" for **job** roles, not IAM roles: one group of people creates roles, and another group uses them. A security team writes `my-role-for-XYZ`. Bob, a developer, gets `iam:PassRole` on that role, plus `iam:ListRoles` for the console, but no `iam:CreateRole`, `iam:PutRolePolicy`, or `iam:AttachRolePolicy`. He can configure a service with the role but cannot change what the role allows.
 
+![Lecture slide titled "Service-linked roles - Mgmt.": a red helmet labeled Role has an arrow down into a purple Service icon; Bob has an arrow into the same Service; below, a policy box captioned "PassRole Permissions" allows iam:ListRoles and iam:PassRole on arn:aws:iam::123456789012:role/my-role-for-XYZ, with an arrow from the policy up to Bob](../assets/iam-passrole-lecture-slide.png)
+
+The lecture's slide shows this pattern: the role and Bob both point into the service, and the PassRole policy attached to Bob is what lets him hand the role over. Read it with two corrections. First, the slide is titled "Service-linked roles", but what it shows is passing an ordinary service role such as `my-role-for-XYZ`; a service-linked role is usually assumed by its service with no pass at all (see the gotcha below). Second, the slide grants `iam:ListRoles` on the role ARN, while AWS's example grants it on `"*"`, as in Bob's policy above.
+
 The role can hold permissions Bob doesn't have. That is the point of the [CloudFormation stack role](cloudformation.md#stack-roles): Bob can create stacks and pass the stack role, and the role, not Bob, creates the resources. It is also the risk. Whatever the role allows, Bob can do *through* the service, for example by deploying a template or function code that uses those permissions. Keep each passable role narrow, and limit which roles each person can pass.
 
 > [!warning] Gotcha
