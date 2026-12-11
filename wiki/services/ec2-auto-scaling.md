@@ -12,7 +12,7 @@ updated: 2026-07-15
 
 An ASG does not know how to build instances itself. It delegates that to a **[launch template](ec2.md#launch-configurations-and-launch-templates)** (or, on older exam questions, a launch configuration) — 1 specific document, 1 specific version, linked to the group at any given time. You can change which template, version, or configuration is linked, but only 1 is active at a time, so every instance the ASG launches comes from that single definition.
 
-> [!tip] Exam Tip — the division of labour
+> [!tip] Exam Tip — the division of labor
 > **The ASG controls the _when_ and the _where_** (when instances launch, and which subnets/AZs they land in). **The launch template controls the _what_** (which AMI, instance type, and bootstrap configuration is used).
 
 > [!warning] Gotcha — three different "Auto Scaling" services
@@ -26,7 +26,7 @@ An ASG is the automation engine that makes [horizontal scaling](../patterns/scal
 
 - ASGs are linked to a **[VPC](vpc.md)**, and you configure **which subnets** the ASG can use. Instances are only ever launched into those configured subnets.
 - The ASG is not tied to a single subnet or AZ — it is configured with a _set_ of subnets (typically 1 per AZ) and provisions instances across them. This is the mechanism that gives ASGs **Multi-AZ resilience "for free."**
-- When provisioning, the ASG attempts to **keep the instance count balanced across AZs** — with 3 subnets and a desired capacity of 3, you would probably (not guaranteed) get 1 instance per AZ. It is a best-effort leveling behaviour, not a hard guarantee.
+- When provisioning, the ASG attempts to **keep the instance count balanced across AZs** — with 3 subnets and a desired capacity of 3, you would probably (not guaranteed) get 1 instance per AZ. It is a best-effort leveling behavior, not a hard guarantee.
 
 ## Min, Desired, Max — the Three Core Values
 
@@ -109,7 +109,7 @@ Anything else requires a **custom metric specification** on a custom [CloudWatch
 > [!warning] Gotcha — do not touch target tracking's alarms
 > AWS **creates and manages** the CloudWatch alarms behind a target tracking policy and may edit, replace, or delete them; you must not create, edit, or delete them yourself ([Target tracking docs](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)). With **simple and step scaling, _you_ own the alarms**. "Who owns the alarm?" is a clean exam discriminator: you means simple/step; AWS means target tracking.
 
-Target tracking also **prioritizes availability**: it scales in more gradually when traffic decreases. If a question demands precise, granular control over scaling behaviour, **step scaling** is the better answer ([Target tracking docs](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)).
+Target tracking also **prioritizes availability**: it scales in more gradually when traffic decreases. If a question demands precise, granular control over scaling behavior, **step scaling** is the better answer ([Target tracking docs](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)).
 
 #### Scaling based on SQS
 
@@ -127,7 +127,7 @@ The course-era framing ("AWS recommends step over simple") is outdated in two wa
 
 The **real mechanical difference** between simple and step (not covered in the course) is **cooldown blocking**: after a simple scaling activity starts, the policy must wait for that activity **and the cooldown period** to finish before responding to further alarms. A step scaling policy keeps responding to additional alarms even while a scaling activity is in progress ([Step and simple scaling policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html)). This is why AWS recommends step over simple **even for a single scaling adjustment**.
 
-Know the whole hierarchy for the exam: **target tracking first, then step, then simple** — and pick based on what the question offers. Multiple policies can coexist on one ASG (target tracking and step together are allowed), but AWS advises caution because conflicting policies can cause undesirable behaviour ([Dynamic scaling docs](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html)).
+Know the whole hierarchy for the exam: **target tracking first, then step, then simple** — and pick based on what the question offers. Multiple policies can coexist on one ASG (target tracking and step together are allowed), but AWS advises caution because conflicting policies can cause undesirable behavior ([Dynamic scaling docs](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html)).
 
 ## Cooldown vs Instance Warmup
 
@@ -172,7 +172,7 @@ When an ASG is attached to a load balancer's target group, it can use **[ELB hea
 When an ASG is linked to an [ELB](elb.md) target group:
 
 - Instances the ASG provisions are **automatically registered** as targets; instances it terminates are **automatically deregistered**. You never manually manage target group membership.
-- Users connect via the load balancer and are abstracted from the individual instances — this fluid, automatic add/remove behaviour is what makes the architecture **elastic**.
+- Users connect via the load balancer and are abstracted from the individual instances — this fluid, automatic add/remove behavior is what makes the architecture **elastic**.
 - The ASG can consume the **load balancer's health check results** rather than relying purely on EC2 status checks (the "application awareness" callout in the diagram).
 
 This ASG plus ALB combination is the standard pattern for elastic, self-scaling web applications — the concrete realization of [horizontal scaling](../patterns/scaling.md), and the reason [boot-time optimization](../patterns/boot-time-optimization.md) matters: how fast an instance goes from launch to in-service is how fast the group can track demand.
@@ -281,7 +281,7 @@ Additionally, an **individual instance** can be set to **Standby** — temporari
 
 - **ASGs themselves are free** — you pay only for the resources (EC2 instances and so on) the ASG provisions.
 - Cooldowns (simple scaling) and instance warmup (target tracking and step) exist partly to avoid rapid, chaotic scaling that racks up cost — instances have a **minimum billable period** regardless of how briefly they run.
-- **Favour more, smaller instances over fewer, larger ones.** Adding 1 instance to a fleet of 20 small ones is a much smaller cost and capacity jump than adding 1 of 2 large ones — granularity is a recurring SAA cost-optimization theme, the same argument made in [Scaling — Horizontal vs Vertical](../patterns/scaling.md).
+- **Favor more, smaller instances over fewer, larger ones.** Adding 1 instance to a fleet of 20 small ones is a much smaller cost and capacity jump than adding 1 of 2 large ones — granularity is a recurring SAA cost-optimization theme, the same argument made in [Scaling — Horizontal vs Vertical](../patterns/scaling.md).
 
 ## Quick Reference
 

@@ -27,7 +27,7 @@ Without the proxy, each client opens a brand-new connection directly to the data
 
 ## Diagram Walkthrough
 
-![RDS Proxy architecture inside VPC1 in us-east-1, spanning three AZs: a Multi-AZ primary in AZB replicating synchronously to a standby in AZC, one logical RDS Proxy spanning all three AZs, EC2 application servers and a Lambda ENI connecting to the proxy, with a large bundle of client connections funnelling into a small persistent database connection pool](../assets/rds-proxy-architecture.png)
+![RDS Proxy architecture inside VPC1 in us-east-1, spanning three AZs: a Multi-AZ primary in AZB replicating synchronously to a standby in AZC, one logical RDS Proxy spanning all three AZs, EC2 application servers and a Lambda ENI connecting to the proxy, with a large bundle of client connections funneling into a small persistent database connection pool](../assets/rds-proxy-architecture.png)
 
 The whole architecture lives **inside a VPC** — nothing here is public. Across three availability zones (AZA, AZB, AZC), each with a **private subnet**:
 
@@ -38,7 +38,7 @@ The whole architecture lives **inside a VPC** — nothing here is public. Across
 The point of the diagram is the two sides of the proxy:
 
 - **Left of the proxy (client-to-proxy):** a *thick bundle* of connections — **many** short-lived client connections.
-- **Right of the proxy (proxy-to-database):** the lines **pinch together** through a small ellipse labelled **"Long Term Connection Pool"** with a **"Multiplexing"** marker. That pinch *is* the multiplexing — a large number of client connections funnelling into a smaller, persistent pool of database connections.
+- **Right of the proxy (proxy-to-database):** the lines **pinch together** through a small ellipse labeled **"Long Term Connection Pool"** with a **"Multiplexing"** marker. That pinch *is* the multiplexing — a large number of client connections funneling into a smaller, persistent pool of database connections.
 
 **Reading the failover story off the diagram:** clients hold connections to the proxy endpoint. If the Primary in AZB fails, the proxy establishes new pool connections to the promoted Standby in AZC **in the background**. The client-side lines never break — clients stay connected to the same endpoint and simply wait. The application never knows a failover happened.
 
@@ -50,7 +50,7 @@ The point of the diagram is the two sides of the proxy:
 2. **Proxy to database (the pool).** Long-lived, created and maintained independently of client activity. Reused across clients and across Lambda invocations.
 3. **Multiplexing.** N client connections onto M database connections, where M is less than N. This reduces database-side connection count, memory, and CPU.
 
-### Failover behaviour
+### Failover behavior
 
 The critical mental model: **the client's endpoint never changes.**
 
@@ -67,7 +67,7 @@ The reason the improvement is so large: the proxy **bypasses DNS caching** entir
 
 ## When to Use RDS Proxy
 
-This maps most directly to exam questions. Recognise these scenario types:
+This maps most directly to exam questions. Recognize these scenario types:
 
 | Scenario | Why RDS Proxy |
 | --- | --- |

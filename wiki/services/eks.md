@@ -100,7 +100,7 @@ Recall from [Kubernetes](../concepts/kubernetes.md#storage-and-state) that stora
 
 The deployment conceptually spans **two VPCs**:
 
-1. **AWS-managed VPC** — where the **EKS control plane** runs, labelled "Control Plane — Managed & Multi-AZ." This VPC is owned and operated by AWS; it is **not** in your account.
+1. **AWS-managed VPC** — where the **EKS control plane** runs, labeled "Control Plane — Managed & Multi-AZ." This VPC is owned and operated by AWS; it is **not** in your account.
 2. **Customer VPC** — your account's [VPC](vpc.md), holding the **EC2 worker nodes** spread across AZs. If you use EC2 worker nodes, they live here.
 
 The two are connected in three ways:

@@ -75,7 +75,7 @@ A transit gateway routes with its own route tables, separate from the VPC route 
 - **Association:** each attachment is associated with exactly **one** route table. That table decides where traffic **arriving from** the attachment goes.
 - **Propagation:** an attachment can propagate its routes into **one or more** route tables. A VPC propagates its CIDRs; VPN and Direct Connect attachments propagate the routes learned through BGP.
 - **Static routes** are added by hand and win over a propagated route for the same destination. **Blackhole routes** drop matching traffic.
-- **Peering attachments do not propagate.** Routes towards a peer must be static.
+- **Peering attachments do not propagate.** Routes toward a peer must be static.
 
 Source: [AWS: how transit gateways work](https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html), checked 2026-11-29.
 

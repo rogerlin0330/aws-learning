@@ -30,7 +30,7 @@ Step Functions is one of AWS's application-integration and [decoupling](../patte
 
 ## Architecture
 
-![Step Functions architecture diagram for the Pet Cuddle-O-Tron demo: on the left a user (Bob) with a laptop downloads a static website from an S3 bucket (step 1), interacts with it and clicks a button (step 2) that calls API Gateway, which triggers API_Lambda (step 3), which starts the state machine execution (step 4); a dotted pink box labelled Pet Cuddle-O-Tron encloses the state machine, containing a Timer wait state that waits for a period of time (step 5) feeding a Choice state that evaluates conditions (step 6) and branches to three orange task states, EmailOnly (7a), EmailAndSMS (7b), and SMSOnly (7c); the two Lambda functions email_reminder_lambda (top right) and sms_reminder_lambda (bottom right) sit outside the dotted box, with a green line joining EmailOnly to the email function and on to Simple Email Service which sends Bob an email reminder (step 8), and a blue line joining SMSOnly to the SMS function (step 9) and on to Simple Notification Service which sends Bob an SMS reminder (step 10); pink lines carry the main request flow and the EmailAndSMS branch, which touches both Lambda functions](../assets/step-functions-architecture.png)
+![Step Functions architecture diagram for the Pet Cuddle-O-Tron demo: on the left a user (Bob) with a laptop downloads a static website from an S3 bucket (step 1), interacts with it and clicks a button (step 2) that calls API Gateway, which triggers API_Lambda (step 3), which starts the state machine execution (step 4); a dotted pink box labeled Pet Cuddle-O-Tron encloses the state machine, containing a Timer wait state that waits for a period of time (step 5) feeding a Choice state that evaluates conditions (step 6) and branches to three orange task states, EmailOnly (7a), EmailAndSMS (7b), and SMSOnly (7c); the two Lambda functions email_reminder_lambda (top right) and sms_reminder_lambda (bottom right) sit outside the dotted box, with a green line joining EmailOnly to the email function and on to Simple Email Service which sends Bob an email reminder (step 8), and a blue line joining SMSOnly to the SMS function (step 9) and on to Simple Notification Service which sends Bob an SMS reminder (step 10); pink lines carry the main request flow and the EmailAndSMS branch, which touches both Lambda functions](../assets/step-functions-architecture.png)
 
 This is the **Pet Cuddle-O-Tron** demo scenario: Whiskers the cat reminds his human Bob when a cuddle is needed. Read it in three passes — the **serverless front end** (steps 1 to 4, left and top), the **state machine internals** (steps 5 to 7, the dotted box on the right), and the **notification back end** (steps 8 to 10, returning to Bob).
 
@@ -47,7 +47,7 @@ Step by step:
 9. **SMS invocation** — the state machine triggers `sms_reminder_lambda` to send the SMS.
 10. **SMS delivery** — `sms_reminder_lambda` uses **[SNS](sns.md)** to send Bob an SMS reminder.
 
-**Reading the line colours** (the diagram encodes routing this way even though the lesson does not call it out):
+**Reading the line colors** (the diagram encodes routing this way even though the lesson does not call it out):
 
 - The **green** path runs from **EmailOnly (7a)** across to `email_reminder_lambda` and on to SES — the email-only route.
 - The **blue** path runs from **SMSOnly (7c)** down to `sms_reminder_lambda` and out to SNS — the SMS-only route.

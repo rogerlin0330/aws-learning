@@ -1958,3 +1958,7 @@ The user confirmed the screenshot's landing zone is version 4.0. In [The Baselin
 ## [2026-12-11] update | CloudTrail log file validation screenshot
 
 Added the user's CloudTrail console screenshot of the `aws-controltower-BaselineCloudTrail` General details panel to [Log File Integrity Validation](services/cloudtrail.md#log-file-integrity-validation), showing Log file validation Enabled and the last digest delivery time. Cropped it to the panel, removed the signed-in user, and replaced the account IDs and organization ID with the same AWS example values as the earlier trail screenshot.
+
+## [2026-12-11] update | American English spelling across the wiki
+
+Renamed the course-section tag `iam_accounts_and_aws_organisations` to `iam_accounts_and_aws_organizations` on the CloudTrail, Control Tower, IAM, and Organizations pages. Converted British spellings to American English in 50 wiki pages, README, and one diagram source (about 320 words: -ise/-isation to -ize/-ization, -our to -or, -re to -er, doubled l before suffixes to single l, licence, defence, fulfilment, acknowledgement, grey, analogue, artefact, towards). The heading "Private Distribution Behaviors" on CloudFront changed its anchor, and every inbound link was updated. Left unchanged: direct quotations, URLs, the proper names FSx for Lustre, MITRE, and Fibre Channel, and earlier log entries. The S3 Bucket Keys diagram's changed word is in a note box that the PNG already clipped, so the existing PNG was kept. Added the American English rule to `AGENTS.md` and `CLAUDE.md`.

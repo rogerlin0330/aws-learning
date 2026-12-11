@@ -30,7 +30,7 @@ A relational database can store relationships as foreign keys and join tables, b
 1. They are usually designed in advance and are awkward to change once the schema is in use.
 2. Every hop in a question ("people who share a card with someone who lives at an address that…") becomes another join. Deep or variable-length relationship queries are expensive to run and hard to write, and they get worse at scale.
 
-A graph engine is designed around following relationships from one node to its neighbours, so a multi-hop question becomes a **traversal** instead of a chain of joins.
+A graph engine is designed around following relationships from one node to its neighbors, so a multi-hop question becomes a **traversal** instead of a chain of joins.
 
 For example, the credit card `cc00001` in the diagram belongs to both bob and bobgoblin, who live at different addresses. That is a classic fraud signal. In openCypher, one of Neptune's query languages, the question "which cards are shared by people at different addresses?" is a single pattern:
 

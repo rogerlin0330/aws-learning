@@ -31,13 +31,13 @@ You integrate Lex instead of writing this yourself. It scales, is quick to deplo
 | Intent            | An action the user wants to perform                                 | Order a pizza, a milkshake, or fries                   |
 | Sample utterances | Ways a user might say the intent                                    | "Can I order...", "I want to order...", "Give me a..." |
 | Slot              | A parameter of the intent; can be required                          | Size (small, medium, large); crust (normal or cheesy)  |
-| Fulfilment        | How the intent is carried out, often a [Lambda](lambda.md) function | Lambda starts the pizza order                          |
+| Fulfillment       | How the intent is carried out, often a [Lambda](lambda.md) function | Lambda starts the pizza order                          |
 
 Once Lex has matched the intent and filled the slots, it hands the request to your code. The lesson notes that Lambda, being event-driven, complements Lex well. See [conversational bot](../concepts/machine-learning-services.md#conversational-bot).
 
 ## Changes since the lecture
 
-Lex V1 reached end of support on 2025-09-15; bots now run on **Lex V2**. The concepts in the lesson (bots, intents, utterances, slots, Lambda fulfilment) are the same in V2, but V1 bots had to be migrated ([AWS: end-of-support notice in the Amazon Connect guide](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-lex.html), checked 2026-12-03).
+Lex V1 reached end of support on 2025-09-15; bots now run on **Lex V2**. The concepts in the lesson (bots, intents, utterances, slots, Lambda fulfillment) are the same in V2, but V1 bots had to be migrated ([AWS: end-of-support notice in the Amazon Connect guide](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-lex.html), checked 2026-12-03).
 
 > [!tip] Exam Tip
 > **Chatbot, voice assistant, conversational interface, "like Alexa"** is Lex. Lex understands the request; a Lambda function fulfils it.
@@ -46,7 +46,7 @@ Lex V1 reached end of support on 2025-09-15; bots now run on **Lex V2**. The con
 
 - [What is Amazon Lex V2](https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html) — current developer guide
 - [Lex V2 concepts](https://docs.aws.amazon.com/lexv2/latest/dg/how-it-works.html) — bots, locales, intents, slots, and versions
-- [Add an Amazon Lex bot to Connect](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-lex.html) — Lex in a contact-centre call flow, with the V1 end-of-support notice
+- [Add an Amazon Lex bot to Connect](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-lex.html) — Lex in a contact-center call flow, with the V1 end-of-support notice
 
 ## References
 

@@ -37,10 +37,10 @@ Read the diagram left to right, following the event's journey:
 4. **The two rule stacks (right of center).** An **Event Pattern Rule** (checklist icon) matches on the *content* of events as they pass through the bus. A **Schedule Rule** (clock icon) matches a **time or range of times** rather than an event's content.
 5. **Red arrows from each rule to the Lambda targets (far right).** When a rule matches, it **routes the matched event to one or more targets**. Lambda is the example target here.
 
-The horizontal band packed with small coloured blocks at the bottom is the **Default Event Bus** — the stream of events from all supported services in the account. Each coloured block is one event. The **JSON callout** on the far right is the reminder that every event is just a JSON structure; the target (for example Lambda) receives this JSON, which carries *which* instance changed, *what* state it moved to, the *timestamp*, and other detail.
+The horizontal band packed with small colored blocks at the bottom is the **Default Event Bus** — the stream of events from all supported services in the account. Each colored block is one event. The **JSON callout** on the far right is the reminder that every event is just a JSON structure; the target (for example Lambda) receives this JSON, which carries *which* instance changed, *what* state it moved to, the *timestamp*, and other detail.
 
-> [!note] Reading tip — arrow colours encode roles
-> Blue is a **producer writing to the bus**, purple is **EventBridge observing the bus**, red is a **matched rule delivering to a target**. Tracking colour is the fastest way to answer "who is doing what" on this style of exam diagram.
+> [!note] Reading tip — arrow colors encode roles
+> Blue is a **producer writing to the bus**, purple is **EventBridge observing the bus**, red is a **matched rule delivering to a target**. Tracking color is the fastest way to answer "who is doing what" on this style of exam diagram.
 
 ## Mechanics
 

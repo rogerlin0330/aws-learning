@@ -25,7 +25,7 @@ Any time-series data where you have a lot of history: retail demand, supply chai
    - The **forecast**: the expected future demand or requirement.
    - **Forecast explainability**: the reasons behind changes in the forecast. In the lesson's example, weather drives retail demand; heavy rain can raise demand for certain clothing.
 
-You can use the web console, which shows past data, the forecast, and its explainability as visualisations, or the CLI, APIs, and Python SDK.
+You can use the web console, which shows past data, the forecast, and its explainability as visualizations, or the CLI, APIs, and Python SDK.
 
 ## Further reading
 

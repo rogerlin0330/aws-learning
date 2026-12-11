@@ -103,7 +103,7 @@ See [Serverless Architecture](../patterns/serverless-architecture.md) for the fu
 - **S3 static website + client-side JavaScript** is a fully serverless front end with **no compute**. "Download HTML/JS from S3, JS runs in the browser" is the front-end pattern.
 - **S3 event, then Lambda** is the canonical event-driven trigger. "Object uploaded, then process it" points to an [S3 event notification](../services/s3.md#event-notifications) invoking Lambda (an **async** invocation).
 - **Idle serverless is approximately zero cost** (consumption-based billing). Any answer implying persistent/always-on compute cost for a serverless design is wrong.
-- **The managed transcoding role is MediaConvert.** **Amazon Elastic Transcoder was discontinued Nov 13, 2025**, so don't pick it as a *current* service, but recognise it if the exam still names it; learn the *role* (master file in, multiple renditions out), not the brand.
+- **The managed transcoding role is MediaConvert.** **Amazon Elastic Transcoder was discontinued Nov 13, 2025**, so don't pick it as a *current* service, but recognize it if the exam still names it; learn the *role* (master file in, multiple renditions out), not the brand.
 - In real designs **[API Gateway](../services/api-gateway.md)** sits between the client JS and Lambda (the web-tier front door); the diagram omits it for simplicity.
 
 ## Amazon Cognito
@@ -192,7 +192,7 @@ See [Resource Policies vs Identity Policies](../concepts/resource-vs-identity-po
 > Pattern-match by what's controlled: *"What can this user do?"* → identity policy. *"Who can access this bucket / key / queue?"* → resource policy. *"Grant anonymous read"* → resource policy (only option). *"Grant another AWS account"* → resource policy on this side + identity policy on theirs.
 
 > [!warning] Gotcha
-> Same-account behaviour is NOT an intersection — that's only true cross-account. A bucket policy in your own account that grants `s3:GetObject` to your IAM user is sufficient even if the user's identity policy says nothing about that bucket.
+> Same-account behavior is NOT an intersection — that's only true cross-account. A bucket policy in your own account that grants `s3:GetObject` to your IAM user is sufficient even if the user's identity policy says nothing about that bucket.
 
 ## S3 Foundations
 
@@ -490,7 +490,7 @@ See [S3 — Replication](../services/s3.md#replication) for full details.
 | Not replicated                                          | Why / detail                                                                                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Pre-existing objects**                                | Configure **S3 Batch Replication** to backfill                                                                                                 |
-| **Lifecycle transitions / expirations**                 | System events aren't replicated; user-driven events are. Configure the same lifecycle rule on **both** buckets if you want symmetric behaviour |
+| **Lifecycle transitions / expirations**                 | System events aren't replicated; user-driven events are. Configure the same lifecycle rule on **both** buckets if you want symmetric behavior  |
 | **Glacier Flexible Retrieval and Deep Archive objects** | Treat those classes as a separate product. (Glacier *Instant* Retrieval **is** replicable)                                                     |
 | **Delete markers** (by default)                         | Can be opted in per rule                                                                                                                       |
 | **Versioned (permanent) deletes**                       | **Never** replicated, by design — replication is for survival, not synchronized destruction                                                    |
@@ -516,7 +516,7 @@ See [S3 — Replication](../services/s3.md#replication) for full details.
 | Sovereignty-bound resilience (data must stay in region, isolated audit account) | **SRR** cross-account |
 
 > [!tip] Exam Tip
-> Pattern-match: *"replicate to another region for DR"* → **CRR**. *"15-minute SLA"* → **RTC**. *"backfill existing objects after enabling replication"* → **S3 Batch Replication**. *"destination account can't read replicated objects in its own bucket"* → **object-ownership override** wasn't set on the rule. *"replication doesn't propagate deletes"* → **default behaviour** — delete markers can be opted in; permanent versioned deletes never replicate. *"lifecycle expirations don't propagate"* → by design — system events aren't replicated.
+> Pattern-match: *"replicate to another region for DR"* → **CRR**. *"15-minute SLA"* → **RTC**. *"backfill existing objects after enabling replication"* → **S3 Batch Replication**. *"destination account can't read replicated objects in its own bucket"* → **object-ownership override** wasn't set on the rule. *"replication doesn't propagate deletes"* → **default behavior** — delete markers can be opted in; permanent versioned deletes never replicate. *"lifecycle expirations don't propagate"* → by design — system events aren't replicated.
 
 > [!warning] Gotcha — Versioning prerequisite vs the one-way door
 > Replication requires versioning on both buckets. Once enabled, [versioning can only be Suspended, never Disabled](../services/s3.md#state-machine-one-way-door). Turning on replication is therefore a partial one-way door for the destination bucket — you can stop replication later, but the destination is permanently a versioned bucket.
@@ -965,7 +965,7 @@ See [EC2](../services/ec2.md) for full details.
 | "Long-running 24/7 server with a specific OS"               | **EC2** (Lambda has a 15-min runtime cap; containers / Beanstalk are deviations that require a reason)                       |
 
 > [!tip] Exam Tip
-> Pattern-match: *"reduce cost of an idle instance overnight"* → **stop** it (saves compute) — but note **storage still bills**. *"reduce cost permanently"* → **terminate** + snapshot first if data matters. *"instance fails, AZ failed"* → expected behaviour; HA is a **multi-AZ fleet** concern, not an instance property. *"AMI not available in region X"* → **copy** AMI from source region. *"cannot SSH but security group + route are correct"* → check **NACL ephemeral return ports** (NACLs are stateless). *"scratch disk gone after cycling the instance"* → it was a **stop/start**, not a restart; the instance may have moved to a new host. *"BYOL with per-socket licensing"* → **Dedicated Host**.
+> Pattern-match: *"reduce cost of an idle instance overnight"* → **stop** it (saves compute) — but note **storage still bills**. *"reduce cost permanently"* → **terminate** + snapshot first if data matters. *"instance fails, AZ failed"* → expected behavior; HA is a **multi-AZ fleet** concern, not an instance property. *"AMI not available in region X"* → **copy** AMI from source region. *"cannot SSH but security group + route are correct"* → check **NACL ephemeral return ports** (NACLs are stateless). *"scratch disk gone after cycling the instance"* → it was a **stop/start**, not a restart; the instance may have moved to a new host. *"BYOL with per-socket licensing"* → **Dedicated Host**.
 
 > [!warning] Common EC2 Gotchas
 >
@@ -1194,7 +1194,7 @@ See [EC2 — Instance Types](../services/ec2.md#instance-types) for full details
 
 - The whole string (e.g. `R5dn.8xlarge`) is the **instance type** — use it in full; sub-components: family letter + generation + optional capability letters + size
 - **Category = workload bottleneck**: C = CPU, R = RAM, I/D = local storage throughput, G/P = GPU/parallel processing, T/M = general purpose (burstable vs steady-state)
-- **Additional capability letters** between the generation and size: `a` = AMD, `d` = NVMe local disk, `n` = network optimised, `e` = extra RAM/storage, `g` = Graviton (ARM)
+- **Additional capability letters** between the generation and size: `a` = AMD, `d` = NVMe local disk, `n` = network optimized, `e` = extra RAM/storage, `g` = Graviton (ARM)
 - **Prefer the newest generation** within a family — better price-to-performance. Only deviate if the region lacks it or approvals require otherwise
 - EBS-heavy workloads: the **instance's storage network bandwidth cap** is an independent ceiling from the EBS volume's provisioned IOPS — check both
 
@@ -1203,13 +1203,13 @@ See [EC2 — Instance Types](../services/ec2.md#instance-types) for full details
 | Category                  | Keyword in the question                                                               | Typical families               |
 | ------------------------- | ------------------------------------------------------------------------------------- | ------------------------------ |
 | **General Purpose**       | "default", "balanced", "burst", "low average load"                                    | T3, T3a, M5, M5a, M5n, A1, M6g |
-| **Compute Optimized**     | "CPU-intensive", "HPC", "media encoding", "gaming server", "scientific modelling"     | C5, C5n                        |
+| **Compute Optimized**     | "CPU-intensive", "HPC", "media encoding", "gaming server", "scientific modeling"      | C5, C5n                        |
 | **Memory Optimized**      | "in-memory database", "cache", "Redis", "real-time analytics", "large dataset in RAM" | R5, R5a, X1, z1d, High Memory  |
 | **Accelerated Computing** | "GPU", "ML training/inference", "FPGA", "parallel processing", "genomics"             | P3, G4, F1, Inf1               |
 | **Storage Optimized**     | "NoSQL", "Elasticsearch", "data warehouse", "high IOPS local storage", "Hadoop/HDFS"  | I3/I3en, D2, H1                |
 
 > [!tip] Exam Tip
-> Pattern-match: *"T3 performance degraded over time under consistent load"* → **CPU credit exhaustion** — switch to **M5** for sustained CPU workloads. *"max RAM per dollar / in-memory workload"* → **R5 / X1**. *"GPU / ML training"* → **P3 / G4**. *"programmable hardware / genomics / financial analysis"* → **F1 (FPGA)**. *"large NVMe SSD, NoSQL or analytics"* → **I3/I3en**. *"Hadoop / HDD-heavy throughput"* → **D2 / H1**. *"ARM-native, cost-optimised"* → **A1 / M6g (Graviton)**.
+> Pattern-match: *"T3 performance degraded over time under consistent load"* → **CPU credit exhaustion** — switch to **M5** for sustained CPU workloads. *"max RAM per dollar / in-memory workload"* → **R5 / X1**. *"GPU / ML training"* → **P3 / G4**. *"programmable hardware / genomics / financial analysis"* → **F1 (FPGA)**. *"large NVMe SSD, NoSQL or analytics"* → **I3/I3en**. *"Hadoop / HDD-heavy throughput"* → **D2 / H1**. *"ARM-native, cost-optimized"* → **A1 / M6g (Graviton)**.
 
 > [!warning] Gotcha — T3 burstable vs M5 steady-state
 > **T3** instances accrue CPU credits at idle and spend them under load. Once credits run out, CPU is throttled to baseline. The trap: a T3 performs well initially then slows down. This is **not** an infrastructure failure — it is the burstable billing model working as designed. **M5** (non-burstable) is the correct fix for sustained steady-state CPU workloads.
@@ -1259,15 +1259,15 @@ See [EC2 — Network Interfaces (ENIs)](../services/ec2.md#network-interfaces-en
 - **Every instance has exactly 1 primary ENI + 0 or more secondary ENIs.** The primary ENI **cannot be detached**; secondary ENIs **can** be detached and re-attached to another instance — the MAC, IPs, EIPs, and SGs travel with the ENI
 - **All ENIs on one instance must be in the same AZ.** They can sit in **different subnets**, but those subnets must all belong to the same AZ — there is no cross-AZ ENI
 - **Internal DNS name format**: `ip-<private-ipv4-dashed>.ec2.internal` (e.g. `ip-10-16-0-10.ec2.internal`) — resolvable only **inside the VPC**, always to the **private** IP
-- **Public DNS name format**: `ec2-<public-ipv4-dashed>.compute-1.amazonaws.com` — and resolves with **split-horizon** behaviour
+- **Public DNS name format**: `ec2-<public-ipv4-dashed>.compute-1.amazonaws.com` — and resolves with **split-horizon** behavior
 - **The auto-assigned public IPv4 is NOT visible inside the OS** — 1:1 NAT applied at the [IGW](../services/vpc.md#internet-gateway-igw). Configure only the **private** IPv4 in the guest. **IPv6 is OS-visible** (and all IPv6 in AWS is publicly routable)
 - **The auto public IPv4 is dynamic** — released on **Stop**, a **new one** assigned on **Start**, preserved across **Reboot**. *"My public IP changed after I rebooted"* → the action was a **Stop/Start**, not a reboot
 - **Attaching an EIP removes the dynamic public IPv4**; detaching the EIP later gives a **new, different** dynamic public IP — the original is **lost for good**
 - **Source/destination check** is enabled by default — **must be disabled** for [NAT instances](../services/vpc.md#nat-gw-vs-nat-instance), software routers, or any in-line forwarding role
 - **Security Groups attach to ENIs.** A SG governs **every IP on the ENI**. Need different SGs for different IPs on the same instance → split them across **multiple ENIs**
-- **Movable secondary ENI = MAC-licensing & IP-failover pattern.** Bind the licence (or service IP + EIP) to a secondary ENI; re-attach it to a replacement instance instead of re-issuing or re-DNS-ing
+- **Movable secondary ENI = MAC-licensing & IP-failover pattern.** Bind the license (or service IP + EIP) to a secondary ENI; re-attach it to a replacement instance instead of re-issuing or re-DNS-ing
 
-#### Split-horizon DNS — the most exam-tested ENI behaviour
+#### Split-horizon DNS — the most exam-tested ENI behavior
 
 The EC2 public DNS name resolves **differently depending on caller location**:
 
@@ -1285,12 +1285,12 @@ One hostname works everywhere; **intra-VPC traffic stays private** (never hairpi
 | "Security Group attaches to…"                                              | **ENI**, not the instance or subnet                                                                              |
 | "Different SGs for different IPs on one instance"                          | Split IPs across **multiple ENIs**                                                                               |
 | "Multiple ENIs on different subnets"                                       | Allowed only if those subnets are in the **same AZ**                                                             |
-| "Move the licence with the server when I replace it"                       | **Secondary ENI** with the MAC-bound licence + re-attach on the replacement                                      |
+| "Move the license with the server when I replace it"                       | **Secondary ENI** with the MAC-bound license + re-attach on the replacement                                      |
 | "Stable public IPv4 across stop/start"                                     | **Elastic IP** (EIP)                                                                                             |
 | "Detached my EIP and the original public IP came back"                     | Wrong — a **new, different** dynamic public IP is assigned; the original is lost                                 |
 | "Public IP changed after rebooting"                                        | Likely a **Stop/Start in disguise** — reboot preserves the auto public IPv4                                      |
 | "Internal DNS name doesn't resolve from on-prem"                           | `ip-…ec2.internal` is **VPC-only**; use Route 53 Resolver inbound endpoints or split-view PHZ for hybrid         |
-| "Public DNS name resolves to a private IP from inside the VPC"             | **Split-horizon DNS** — intended behaviour                                                                       |
+| "Public DNS name resolves to a private IP from inside the VPC"             | **Split-horizon DNS** — intended behavior                                                                        |
 | "Apps in two peered VPCs connect via public DNS — does traffic leave AWS?" | **No** — split-horizon DNS resolves to the **private IP** on both sides                                          |
 | "EC2 acting as a NAT instance drops packets"                               | **Source/destination check** is still enabled — disable it on the NAT instance's ENI                             |
 | "Configure the public IPv4 inside the guest OS"                            | Not possible — public IPv4 is invisible to the OS; only IPv6 is OS-visible                                       |
@@ -1475,13 +1475,13 @@ See [EC2 — Placement Groups](../services/ec2.md#placement-groups) for full det
 
 #### Placement group decision table
 
-| If the question emphasises…                                                                              | Pick          |
+| If the question emphasizes…                                                                              | Pick          |
 | -------------------------------------------------------------------------------------------------------- | ------------- |
 | Highest performance, lowest latency, fastest node-to-node (HPC, scientific)                              | **Cluster**   |
 | Small number of critical instances, max availability, separate blast radius                              | **Spread**    |
 | Large-scale distributed/replicated app, more than 7 instances, topology-aware (HDFS / HBase / Cassandra) | **Partition** |
 
-#### Numbers to memorise
+#### Numbers to memorize
 
 | Fact                              | Value                                             |
 | --------------------------------- | ------------------------------------------------- |
@@ -1588,7 +1588,7 @@ See [EBS — Elastic Block Store](../services/ebs.md) for full details.
 **Migration:** use **Elastic Volumes** to switch GP2 ↔ GP3 with no downtime — but after moving to GP3, explicitly provision the IOPS/throughput you need above the 3,000/125 MB/s standard; GP3 does not auto-scale with volume size.
 
 > [!tip] Exam Tip
-> Pattern-match: *"small EBS volume has inconsistent, degrading IOPS over time"* → **GP2 credit exhaustion** — switch to GP3 or size the volume larger for a higher baseline. *"need to set IOPS independently of volume size"* → **GP3** (or Provisioned IOPS). *"cost-optimise existing GP2 volumes"* → migrate to GP3 (~20% cheaper base). *"4× throughput compared to GP2"* → GP3 max is 1,000 MB/s vs GP2's 250 MB/s. *"boot volume / general workload / no special requirement"* → GP3 (current AWS default).
+> Pattern-match: *"small EBS volume has inconsistent, degrading IOPS over time"* → **GP2 credit exhaustion** — switch to GP3 or size the volume larger for a higher baseline. *"need to set IOPS independently of volume size"* → **GP3** (or Provisioned IOPS). *"cost-optimize existing GP2 volumes"* → migrate to GP3 (~20% cheaper base). *"4× throughput compared to GP2"* → GP3 max is 1,000 MB/s vs GP2's 250 MB/s. *"boot volume / general workload / no special requirement"* → GP3 (current AWS default).
 
 > [!warning] Gotcha — GP2 credit trap
 > A workload that **consistently exceeds the GP2 baseline** (e.g. 3,000 IOPS on a 100 GB volume whose baseline is only 300 IOPS) will eventually drain the credit bucket to zero. Once empty, performance collapses to the 300 IOPS baseline — not the 3,000 burst rate — and stays there until credits rebuild. Monitor `BurstBalance` CloudWatch metric for GP2 volumes.
@@ -1728,7 +1728,7 @@ See [Amazon FSx](../services/fsx.md) for the lecture architecture slides, deploy
 | Users restore earlier versions of files themselves (right-click, Previous Versions)                   | FSx for Windows **shadow copies (VSS)**                                               |
 | Group shares from many file servers under one namespace, scale beyond one file system                 | FSx for Windows with **DFS Namespaces**                                               |
 | Windows file shares that survive an AZ failure                                                        | FSx for Windows **Multi-AZ** (standby in a second AZ, failover in under 30 seconds)   |
-| HPC, machine learning, big data, or financial modelling on Linux; POSIX; hundreds of GB/s or more     | **FSx for Lustre**                                                                    |
+| HPC, machine learning, big data, or financial modeling on Linux; POSIX; hundreds of GB/s or more      | **FSx for Lustre**                                                                    |
 | Process data held in S3 at file system speed, then write results back                                 | FSx for Lustre **linked to S3** (lazy loading, then automatic export or export tasks) |
 | Cheapest, fastest temporary Lustre file system; losing data on hardware failure is acceptable         | Lustre **scratch**                                                                    |
 | Long-running Lustre workload that must survive hardware failure                                       | Lustre **persistent** (replicated within one AZ)                                      |
@@ -1858,7 +1858,7 @@ Niche topic — **awareness only** (know it exists and what gap it fills). See [
 
 - **Count:** **5** read replicas per instance (the long-standing/course number) or **up to 15** in current AWS docs — know both. **Cascading** replicas (replicas of replicas) are allowed but **lag compounds** at each hop
 - **Db2/Oracle exception:** RDS for Db2 standby replicas and RDS for Oracle mounted replicas don't accept user connections, so they are **DR-only** rather than read-scaling targets
-- **RPO/RTO:** read replicas give **near-zero RPO and RTO** via fast **promotion** to a standalone read/write instance — but only for **failure recovery**. For **data corruption** the replica holds a copy of the corrupted data, so it's **no defence** (use point-in-time backups instead). Backups improve **RPO**; read replicas improve **RTO**
+- **RPO/RTO:** read replicas give **near-zero RPO and RTO** via fast **promotion** to a standalone read/write instance — but only for **failure recovery**. For **data corruption** the replica holds a copy of the corrupted data, so it's **no defense** (use point-in-time backups instead). Backups improve **RPO**; read replicas improve **RTO**
 - Async means a small **replication lag** (seconds); cross-region replication is **AWS-managed and encrypted in transit**
 
 > [!tip] Exam Tip
@@ -2215,7 +2215,7 @@ See [ELB](../services/elb.md) for the full treatment.
 - **NLB is L4 (TCP/TLS/UDP)** — no header/cookie visibility, no HTTP stickiness, no path/host routing; millions of requests per second at roughly a quarter of ALB latency.
 - **NLB TCP listener = pass-through** — the canonical unbroken end-to-end encryption answer. The NLB **TLS listener terminates** (needs a cert) — don't conflate them.
 - **PrivateLink = NLB.** High-value exam fact.
-- **Decision framework — memorise the 5 NLB reasons, else default to ALB**: (1) unbroken end-to-end encryption, (2) static IPs for whitelisting, (3) absolute best performance, (4) non-HTTP/HTTPS protocols, (5) PrivateLink.
+- **Decision framework — memorize the 5 NLB reasons, else default to ALB**: (1) unbroken end-to-end encryption, (2) static IPs for whitelisting, (3) absolute best performance, (4) non-HTTP/HTTPS protocols, (5) PrivateLink.
 
 ### ELB — pattern-match cheat-sheet
 
@@ -2250,7 +2250,7 @@ See [SSL/TLS connection modes](../services/elb.md#ssltls-connection-modes-bridgi
 - **The listener protocol determines the mode, not the LB type** — NLB has supported TLS termination since January 2019. TCP listener = pass-through; HTTPS/TLS listener = terminated.
 - **Stickiness is a target-group setting** — not a listener setting, not a load-balancer setting. LB-generated **`AWSALB`** cookie, duration **1 second to 7 days**; breaks on **instance failure** or **cookie expiry**; causes **uneven backend load**.
 - **Two stickiness types**: duration-based (`AWSALB`) and application-based (**`AWSALBAPP-`** cookie, app-set, February 2021). **CLB** uses **`AWSELB`**.
-- **Lost carts / repeated logins has two answers**: stickiness is the *quick fix*; externalising state to [DynamoDB](../services/dynamodb.md) / ElastiCache is the *well-architected* answer — "best practice" / "scalable" / "even load distribution" wording points to stateless.
+- **Lost carts / repeated logins has two answers**: stickiness is the *quick fix*; externalizing state to [DynamoDB](../services/dynamodb.md) / ElastiCache is the *well-architected* answer — "best practice" / "scalable" / "even load distribution" wording points to stateless.
 
 | Trigger phrase                                                                                   | Answer                                                                 |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
@@ -2262,7 +2262,7 @@ See [SSL/TLS connection modes](../services/elb.md#ssltls-connection-modes-bridgi
 | "Listener configured for TCP"                                                                    | **Pass-through** — no decryption                                       |
 | "Listener configured for HTTPS"                                                                  | Terminated on the LB — bridging *or* offload                           |
 | Compliance requires encryption in transit "end-to-end" / "at all times"                          | **Offload is wrong** (plaintext on the AWS network)                    |
-| "Users being logged out" / "shopping cart emptied" / "session lost"                              | **Stickiness** (quick fix) or **externalise state** (best practice)    |
+| "Users being logged out" / "shopping cart emptied" / "session lost"                              | **Stickiness** (quick fix) or **externalize state** (best practice)    |
 | "AWSALB cookie"                                                                                  | ALB **duration-based** stickiness                                      |
 | "AWSELB cookie"                                                                                  | **CLB** stickiness                                                     |
 | "AWSALBAPP-" cookie                                                                              | ALB **application-based** stickiness                                   |
@@ -2274,7 +2274,7 @@ See [SSL/TLS connection modes](../services/elb.md#ssltls-connection-modes-bridgi
 
 See [EC2 Auto Scaling](../services/ec2-auto-scaling.md) for the full treatment.
 
-- **Division of labour**: the ASG controls the **when** and **where** (launch timing, subnets/AZs); the [launch template](../services/ec2.md#launch-configurations-and-launch-templates) controls the **what** (AMI, type, bootstrap). Hooks and policies attach to the **ASG**, not the template.
+- **Division of labor**: the ASG controls the **when** and **where** (launch timing, subnets/AZs); the [launch template](../services/ec2.md#launch-configurations-and-launch-templates) controls the **what** (AMI, type, bootstrap). Hooks and policies attach to the **ASG**, not the template.
 - **Min / Desired / Max** = floor / target / ceiling. The ASG's one job: keep running count equal to desired. **Min/max always clamp** whatever a policy calculates.
 - **Scaling policies are optional** — a policy-free ASG just holds static values. Manual scaling = editing min/desired/max yourself (also a cost-control pin).
 - **Scheduled scaling** for predictable patterns ("every day at 9am", "sales event").
@@ -2308,7 +2308,7 @@ See [EC2 Auto Scaling](../services/ec2-auto-scaling.md) for the full treatment.
 | "Signal the hook is done / resume immediately"                                               | `CompleteLifecycleAction`                                         |
 | "Maintenance on one ASG instance without termination or scaling interference"                | Set the instance to **Standby**                                   |
 | "Notify a topic when scaling occurs" / "event-driven response to scaling"                    | Lifecycle hooks with **SNS** / **EventBridge**                    |
-| "Pre-initialised instances kept stopped and ready"                                           | **Warm pools** (not plain lifecycle hooks)                        |
+| "Pre-initialized instances kept stopped and ready"                                           | **Warm pools** (not plain lifecycle hooks)                        |
 
 > [!warning] Gotcha — ASG traps
 >
@@ -2316,7 +2316,7 @@ See [EC2 Auto Scaling](../services/ec2-auto-scaling.md) for the full treatment.
 > - Hook timeout numbers: default **3600 s**, single-window max **7200 s**, global max **48 h or 100 times the heartbeat, whichever is smaller** — three different numbers, don't conflate.
 > - A health check that depends on a downstream database means a **DB outage churns the whole fleet** — the ASG replaces healthy instances while the real problem goes unaddressed.
 > - AZ balance is **best-effort**, not guaranteed.
-> - Lifecycle hooks are not user data: user data runs at boot with no coordination; a hook **holds the ASG state machine** until signalled.
+> - Lifecycle hooks are not user data: user data runs at boot with no coordination; a hook **holds the ASG state machine** until signaled.
 
 ## AWS Lambda
 
@@ -2765,7 +2765,7 @@ See [DNS — Record Types](../concepts/dns.md#dns-record-types) for full details
 - **Latency**: each record tagged with an **AWS region** (one record per name per region); AWS holds a **latency database** between user location and regions. Returns the **lowest-estimated-latency healthy** record; if unhealthy, the next-lowest. Latency data is **estimated / not real-time**. Triggers: "lowest latency", "best performance for a global app".
 - **Geolocation vs Geoproximity** — the most-tested distinction:
   - **Geolocation** = match by **tagged location** (US state, country, continent, default). Specificity order State → Country → Continent → Default, stopping at the first match; no match and no default → **"no answer"**. It returns **relevant records only, NEVER the closest** as a fallback. Triggers: "restrict content by region", "block/allow by country", "language-specific content".
-  - **Geoproximity** = **physical distance** to the resource (AWS region for AWS resources, **lat/long** for external), plus a **bias**: `+` grows a resource's service area (shrinking neighbours), `-` shrinks it. Only geoproximity lets you **shift traffic away from the geographically closest** resource. Triggers: "closest resource", "bias", "route more/less traffic to a region".
+  - **Geoproximity** = **physical distance** to the resource (AWS region for AWS resources, **lat/long** for external), plus a **bias**: `+` grows a resource's service area (shrinking neighbors), `-` shrinks it. Only geoproximity lets you **shift traffic away from the geographically closest** resource. Triggers: "closest resource", "bias", "route more/less traffic to a region".
 - **Multi-value**: returns **up to 8 healthy** records (random 8 if more exist), each with its **own health check**; client picks one. **Improves availability, is NOT a load balancer** — it doesn't manage connections.
 
 > [!tip] Exam Tip
@@ -2787,7 +2787,7 @@ See [Route 53 Health Checks](../services/route53.md#health-checks) for full deta
 - **18 % rule**: if more than 18 % of distributed checkers report healthy → overall healthy; otherwise unhealthy
 - Firewalls ([SG](../services/vpc.md#security-groups-sg)/[NACL](../services/vpc.md#network-acl-nacl)) must **allow Route 53 health checker IP ranges** or checks will false-fail
 - Unhealthy records are normally **excluded from DNS responses**
-- **SNS integration** for alerting on state change — independent of routing behaviour
+- **SNS integration** for alerting on state change — independent of routing behavior
 
 > [!tip] Exam Tip
 > When a question describes verifying that an app is **actually working** (not just reachable), the answer is **HTTP/HTTPS with string matching**. TCP only proves the port is open; plain HTTP only proves the web server responds; string matching proves the response body is correct.
@@ -2952,7 +2952,7 @@ A reservation has a **billing component** and a **capacity component**, and they
 | "BYOL Oracle / SQL Server / Windows per-socket licensing"                               | **Dedicated Hosts**                                                                                                                 |
 | "No co-tenant hardware, don't need to target the host"                                  | **Dedicated Instances**                                                                                                             |
 | "Region-wide capacity shortage — what guarantees launch?"                               | **Reserved capacity** — Zonal RI or On-Demand Capacity Reservation                                                                  |
-| "Reserved Instance bought in account A, account A doesn't use it"                       | Floats automatically to a sibling account with matching usage (default org behaviour)                                               |
+| "Reserved Instance bought in account A, account A doesn't use it"                       | Floats automatically to a sibling account with matching usage (default org behavior)                                                |
 | "Unused Reserved Instance or Capacity Reservation costs anything?"                      | **Yes — billed whether used or not**                                                                                                |
 
 > [!warning] Common purchase-option gotchas
@@ -3068,7 +3068,7 @@ See [KMS](../services/kms.md) for full details.
 
 See [S3 — Object Encryption](../services/s3.md#object-encryption-sse-and-cse) for full details.
 
-- **Buckets aren't encrypted — objects are.** "Bucket default encryption" only sets the default SSE flavour for new uploads; two objects in the same bucket can use different SSE methods
+- **Buckets aren't encrypted — objects are.** "Bucket default encryption" only sets the default SSE flavor for new uploads; two objects in the same bucket can use different SSE methods
 - **SSE is mandatory** on S3 (no opt-out since 2023) — the question is only *which* SSE method, not whether to encrypt
 - **In transit (HTTPS)** is automatic and orthogonal to **at rest (SSE/CSE)** — both happen
 - **CSE ≠ SSE-C.** SSE-C is still **server-side** — S3 does the crypto; you just provide the key per request. CSE means S3 never touches plaintext
@@ -3081,7 +3081,7 @@ See [S3 — Object Encryption](../services/s3.md#object-encryption-sse-and-cse) 
 | **SSE-KMS** | You + [KMS](../services/kms.md) | S3         | Rotation control + **role separation** + CloudTrail audit |
 
 - **SSE-S3** = the default low-overhead option. S3 generates a per-object DEK, encrypts with **AES-256**, and wraps the DEK with an invisible internal master key. You give up key control, rotation control, and role separation
-- **SSE-KMS** = uses [`GenerateDataKey`](../services/kms.md#data-encryption-keys-deks) against a Customer Managed KMS key. The encrypted DEK is stored in object metadata. This is the only SSE flavour that supports **role separation**, **rotation control**, and **CloudTrail-audited key usage**
+- **SSE-KMS** = uses [`GenerateDataKey`](../services/kms.md#data-encryption-keys-deks) against a Customer Managed KMS key. The encrypted DEK is stored in object metadata. This is the only SSE flavor that supports **role separation**, **rotation control**, and **CloudTrail-audited key usage**
 - **SSE-C** = client supplies key on every PUT/GET. S3 keeps a hash to verify but destroys the key. Lose the key and the data is gone — by design
 
 > [!tip] Exam Tip
@@ -3354,24 +3354,24 @@ See [AWS Machine Learning Services](../concepts/machine-learning-services.md) fo
 - **In scope ([SAA-C03 in-scope services](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-in-scope-services.html), checked 2026-12-03):** Comprehend, Lex, Polly, Rekognition, SageMaker AI, Textract, Transcribe, Translate. The course also covers Forecast, Fraud Detector, and Kendra, which are not on the current list and are all closed to new customers.
 - **AI services vs SageMaker AI:** AI services are pre-trained and called through an API; [SageMaker AI](../services/sagemaker.md) (renamed from Amazon SageMaker in December 2024) is for building, training, and hosting your **own** models.
 - **[Rekognition](../services/rekognition.md):** images and video; objects, people, celebrities, text, activities, content moderation, face detection, analysis, and comparison. Event-driven pattern: S3 upload, S3 event invokes Lambda, Lambda calls Rekognition, results stored in DynamoDB. Live video through Kinesis Video Streams.
-- **[Textract](../services/textract.md):** text, structure, and analysis from JPEG, PNG, PDF, or TIFF documents; expense (receipt) and identity document analysis, with licence and passport numbers both normalised to `DOCUMENT_NUMBER`. Single-page documents synchronous; multipage PDF or TIFF asynchronous.
+- **[Textract](../services/textract.md):** text, structure, and analysis from JPEG, PNG, PDF, or TIFF documents; expense (receipt) and identity document analysis, with license and passport numbers both normalized to `DOCUMENT_NUMBER`. Single-page documents synchronous; multipage PDF or TIFF asynchronous.
 - **[Comprehend](../services/comprehend.md):** NLP on text; entities, key phrases, language, PII, and sentiment, each with a confidence score; pre-trained or custom models.
 - **[Transcribe](../services/transcribe.md):** speech to text (ASR); PII redaction, vocabulary filtering, speaker identification, custom vocabularies and language models; Medical and Call Analytics variants.
 - **[Polly](../services/polly.md):** text to speech in the **same** language (no translation); standard (concatenative) vs neural voices; SSML for emphasis, pronunciation, whispering, Newscaster style.
 - **[Translate](../services/translate.md):** text to text across languages; encoder, decoder, attention; auto-detects the source language; usually one step in a larger process.
-- **[Lex](../services/lex.md):** chatbots and voice assistants ("Lex for Alexa"); ASR plus NLU; bots, intents, sample utterances, slots, and Lambda fulfilment.
+- **[Lex](../services/lex.md):** chatbots and voice assistants ("Lex for Alexa"); ASR plus NLU; bots, intents, sample utterances, slots, and Lambda fulfillment.
 
 > [!tip] Exam Tip
 >
 > | Requirement | Answer |
 > | --- | --- |
-> | Analyse an image as soon as it lands in S3 | S3 event, Lambda, Rekognition |
+> | Analyze an image as soon as it lands in S3 | S3 event, Lambda, Rekognition |
 > | Extract fields and tables from scanned forms, receipts, or IDs | Textract |
 > | Sentiment or PII in customer reviews or emails | Comprehend |
 > | Subtitles, captions, or searchable call recordings | Transcribe |
 > | Read text aloud | Polly |
 > | Speech in another language | Translate, then Polly |
-> | Chatbot or voice assistant that places orders | Lex with Lambda fulfilment |
+> | Chatbot or voice assistant that places orders | Lex with Lambda fulfillment |
 > | Train and host a custom model | SageMaker AI |
 
 > [!warning] Gotcha

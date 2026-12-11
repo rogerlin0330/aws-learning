@@ -132,7 +132,7 @@ The first query for a record walks the full [resolution chain](#resolution-chain
 > TTL propagation is **not instantaneous**. If you lower TTL from 86400 s (1 day) to 60 s, you must wait the full 24 hours for all resolvers to re-query before the short TTL takes effect. This is why best practice is to **lower TTLs well in advance** of any migration — sometimes days ahead. The classic failure: migrating email to a new provider while the **MX TTL is high**, so resolvers keep using the old cached MX values and mail delivery breaks until the cache expires.
 
 > [!warning] Gotcha
-> A resolver *should* honour TTL but is not forced to — its operator can override the value locally. TTL/caching behaviour is a frequent cause of real-world DNS problems precisely because you don't fully control downstream caches.
+> A resolver *should* honor TTL but is not forced to — its operator can override the value locally. TTL/caching behavior is a frequent cause of real-world DNS problems precisely because you don't fully control downstream caches.
 
 ## DNS Record Types
 
@@ -230,7 +230,7 @@ This avoids two common problems:
 
 [Interface endpoint Private DNS](../services/vpc-interface-endpoints.md#dns-names-and-private-dns) applies the same principle to AWS service names: inside the associated VPC, the usual service hostname resolves to endpoint ENI addresses. The [SNS walkthrough](../services/vpc-interface-endpoints.md#sns-walkthrough-keep-the-hostname-change-the-dns-answer) demonstrates the hidden AWS-managed zone and an explicit customer-managed private zone with an apex A alias. Both require `enableDnsSupport=true` and `enableDnsHostnames=true`; the hostname and TLS service identity remain unchanged.
 
-| Mechanism | Behaviour |
+| Mechanism | Behavior |
 | --- | --- |
 | **EC2 public DNS name** (e.g. `ec2-3-89-7-136.compute-1.amazonaws.com`) | Inside the VPC → resolves to the **private IPv4**; outside → resolves to the **public IPv4**. Built-in; no configuration required. See [EC2 — Network Interfaces (ENIs)](../services/ec2.md#split-horizon-dns-the-public-dns-name-resolves-differently-inside-vs-outside-the-vpc) |
 | **Route 53 split-view hosted zones** | Same domain registered as both a **public hosted zone** *and* a **private hosted zone** associated with a VPC — VPC queries hit the private zone, internet queries hit the public zone. See [Route 53](../services/route53.md) |

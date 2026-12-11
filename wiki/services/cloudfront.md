@@ -63,7 +63,7 @@ Origins are configured in the distribution and **referenced by behaviors**; the 
 | Scope          | What it controls                           | Key settings                                                                                                                                                                                                                                                           |
 | -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Distribution   | Shared configuration across all behaviors  | Price class, viewer TLS security policy and certificate, SNI/dedicated-IP SSL support, alternate domain names, WAF association, supported viewer HTTP versions, logging                                                                                                |
-| Cache behavior | Rules for requests matching a path pattern | Origin/origin-group reference, viewer protocol policy, allowed/cached methods, cache/origin-request policies, [signed viewer access](#private-distribution-behaviours-signed-urls-and-signed-cookies), compression, field-level encryption, edge-function associations |
+| Cache behavior | Rules for requests matching a path pattern | Origin/origin-group reference, viewer protocol policy, allowed/cached methods, cache/origin-request policies, [signed viewer access](#private-distribution-behaviors-signed-urls-and-signed-cookies), compression, field-level encryption, edge-function associations  |
 | Origin         | Connection and access to one backend       | Domain name, origin path, origin access configuration; custom-origin protocol policy, TLS settings, ports, and custom headers                                                                                                                                          |
 
 ### Distribution-Level Settings
@@ -91,7 +91,7 @@ Check which browsers, mobile apps, and devices need access before choosing a pol
 
 ### Behavior-Level Settings
 
-Each behavior defines rules for a matching path: which origin or origin group to use, which HTTP methods to accept or cache, how to cache and forward request data, and whether [signed viewer access](#private-distribution-behaviours-signed-urls-and-signed-cookies) is required. Compression, field-level encryption, and edge-function associations are also configured here.
+Each behavior defines rules for a matching path: which origin or origin group to use, which HTTP methods to accept or cache, how to cache and forward request data, and whether [signed viewer access](#private-distribution-behaviors-signed-urls-and-signed-cookies) is required. Compression, field-level encryption, and edge-function associations are also configured here.
 
 The **viewer protocol policy** is a behavior setting. It chooses whether matching requests may use HTTP/HTTPS, must redirect from HTTP to HTTPS, or must use HTTPS. It does not choose TLS versions or ciphers; those come from the distribution-level **TLS security policy**.
 
@@ -258,7 +258,7 @@ The HTTP Host header arrives after TLS negotiation, so it cannot select the init
 
 Public custom-origin HTTPS needs a trusted certificate and chain matching the configured origin name or applicable forwarded Host name. Self-signed origin certificates are not accepted in this workflow. An ALB origin uses a certificate in the ALB's Region; S3 bucket endpoints manage their own certificates. For HTTPS failure, check the **correct leg**, hostname, chain, protocol policy, and certificate location before changing DNS.
 
-## Private Distribution Behaviours: Signed URLs and Signed Cookies
+## Private Distribution Behaviors: Signed URLs and Signed Cookies
 
 **Viewer authorization** decides who may retrieve private content through CloudFront. Signed URLs and signed cookies let the application grant access that CloudFront can verify. [Origin protection](#origin-protection-prevent-direct-access) separately prevents users from bypassing these checks by contacting the backend directly.
 
@@ -360,7 +360,7 @@ This JSON is the **decoded payload**, not the literal cookie value. Compact it, 
 
 ## Origin Protection: Prevent Direct Access
 
-Origin protection ensures users cannot bypass CloudFront and retrieve content directly from the backend. It complements [signed viewer access](#private-distribution-behaviours-signed-urls-and-signed-cookies): one controls entry through CloudFront, while the other closes the direct-origin path. Choose the mechanism based on the origin type.
+Origin protection ensures users cannot bypass CloudFront and retrieve content directly from the backend. It complements [signed viewer access](#private-distribution-behaviors-signed-urls-and-signed-cookies): one controls entry through CloudFront, while the other closes the direct-origin path. Choose the mechanism based on the origin type.
 
 ### Protect the S3 Origin: OAI and OAC
 
@@ -376,7 +376,7 @@ With the recommended **Sign requests (`always`)** setting, the flow is:
 2. Then, S3 authenticates the fetching request from CloudFront. The bucket policy allows the CloudFront service principal, `cloudfront.amazonaws.com`, with `AWS:SourceArn` matching the intended **distribution ARN**.
 3. S3 returns the object to CloudFront. An anonymous direct request, or a different distribution without permission, cannot use this grant.
 
-![OAC attached to an S3 origin causes CloudFront origin requests to be signed for a distribution; the bucket policy permits that distribution through a SourceArn condition and denies unauthorised direct requests](../assets/cloudfront-oac-origin-protection.png)
+![OAC attached to an S3 origin causes CloudFront origin requests to be signed for a distribution; the bucket policy permits that distribution through a SourceArn condition and denies unauthorized direct requests](../assets/cloudfront-oac-origin-protection.png)
 
 The diagram illustrates **always-sign mode**, with the bucket policy granting access exclusively through the intended distribution. CloudFront uses HTTPS for these signed S3 requests. The viewer protocol policy controls HTTPS on the viewer connection. SigV4 defines how CloudFront signs requests using AWS-managed credentials. [AWS OAC overview](https://aws.amazon.com/blogs/networking-and-content-delivery/amazon-cloudfront-introduces-origin-access-control-oac/)
 
@@ -477,7 +477,7 @@ The origin's firewall allows incoming connections on the required service port, 
 
 For an AWS origin protected by a [security group](../concepts/networking.md), use the AWS-managed prefix list `com.amazonaws.global.cloudfront.origin-facing` for IPv4; use the corresponding `com.amazonaws.global.ipv6.cloudfront.origin-facing` list when allowing IPv6 origin connections. AWS maintains these ranges. For other firewalls, maintain rules from AWS's published origin-facing ranges and keep them updated. Remove broader inbound rules that would permit bypassing the restriction. [AWS CloudFront IP ranges and managed prefix lists](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html)
 
-This identifies **CloudFront as a service**, not your particular distribution: other customers' distributions also use these source ranges. Combining source-IP filtering with a secret unique to your distribution adds a second check. Neither method replaces [signed viewer access](#private-distribution-behaviours-signed-urls-and-signed-cookies), which controls who may retrieve content through CloudFront.
+This identifies **CloudFront as a service**, not your particular distribution: other customers' distributions also use these source ranges. Combining source-IP filtering with a secret unique to your distribution adds a second check. Neither method replaces [signed viewer access](#private-distribution-behaviors-signed-urls-and-signed-cookies), which controls who may retrieve content through CloudFront.
 
 For supported private AWS resources, a **VPC origin** provides another architecture option that avoids a publicly reachable origin. The two methods above describe protection for public custom origins, rather than an exhaustive list of all origin-access options. [AWS VPC origins](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html)
 

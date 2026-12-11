@@ -83,7 +83,7 @@ The course's rule of thumb holds up: if a question says **volumes**, start with 
 
 ## S3 File Gateway
 
-![S3 File Gateway: SMB and NFS clients at AEM Premises use file shares on a gateway, which also integrates with Active Directory. The gateway talks over HTTPS to the public endpoint, and files are mapped 1:1 as S3 objects in Standard, Standard-IA, One Zone-IA, or Intelligent-Tiering. Notes say SMB shares can integrate with Active Directory for file authorisation and lifecycle policies can automatically control storage classes](../assets/storage-gateway-s3-file-gateway.png)
+![S3 File Gateway: SMB and NFS clients at AEM Premises use file shares on a gateway, which also integrates with Active Directory. The gateway talks over HTTPS to the public endpoint, and files are mapped 1:1 as S3 objects in Standard, Standard-IA, One Zone-IA, or Intelligent-Tiering. Notes say SMB shares can integrate with Active Directory for file authorization and lifecycle policies can automatically control storage classes](../assets/storage-gateway-s3-file-gateway.png)
 
 S3 File Gateway presents **file shares** over NFS (v3 and v4.1) or SMB (v2 and v3) and stores each file as an object in an S3 bucket in your account ([AWS: What is S3 File Gateway](https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html)). Unlike Volume and Tape Gateway, the bucket is yours and readable with the S3 API: files written through the share appear as ordinary objects, and objects added to the bucket can appear in the share.
 

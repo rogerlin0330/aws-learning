@@ -38,12 +38,12 @@ Read the diagram in three bands.
 
 The **dotted red boundary** around the Topic marks the SNS service edge: everything inside it is SNS, and arrows crossing it are publish (in) or deliver (out) flows.
 
-**The two arrow colours** are the key to reasoning about the diagram:
+**The two arrow colors** are the key to reasoning about the diagram:
 
 - **Orange arrows are publishers writing to the topic** (inbound). Sources shown include CloudWatch, an external API, EC2, the ASG, and a CloudFormation stack. They originate from all three zones, showing that anything with connectivity plus permissions can publish.
 - **Blue arrows are the topic delivering to subscribers** (outbound). Targets shown include the API, Mobile Push, Email, **SQS queues**, and **Lambda**.
 
-The API appears on *both* an orange and a blue arrow, so it is simultaneously a **publisher and a subscriber** — the same entity in two roles. The two labelled patterns in the diagram, **Filter** (on the delivery line toward Lambda) and **Fanout** (the curved arrow looping into the stack of SQS queues), are covered under [Filtering](#filtering) and [Fanout](#fanout) below.
+The API appears on *both* an orange and a blue arrow, so it is simultaneously a **publisher and a subscriber** — the same entity in two roles. The two labeled patterns in the diagram, **Filter** (on the delivery line toward Lambda) and **Fanout** (the curved arrow looping into the stack of SQS queues), are covered under [Filtering](#filtering) and [Fanout](#fanout) below.
 
 ## Publishers
 
@@ -91,7 +91,7 @@ A **subscription filter policy** lets a subscriber receive only the messages rel
 - **Delivery retries:** SNS retries failed deliveries according to a delivery policy.
 
 > [!note] Retry and DLQ detail (production nuance, deeper than the exam)
-> For **customer-managed HTTP/S endpoints** the default policy is **50 total attempts** before the message is discarded, and HTTP/S is the **only** protocol whose delivery policy you can customise. For **AWS-managed endpoints (SQS, Lambda)**, SNS retries far more aggressively — up to roughly **100,015 attempts over 23 days**. A message discarded after all retries is **lost by default** unless the subscription has a **dead-letter queue (DLQ)** attached — and an SNS DLQ is just a standard **[SQS queue](sqs.md#dead-letter-queues-dlq)**. Sources: [AWS — Message delivery retries](https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html), [AWS — SNS dead-letter queues](https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html).
+> For **customer-managed HTTP/S endpoints** the default policy is **50 total attempts** before the message is discarded, and HTTP/S is the **only** protocol whose delivery policy you can customize. For **AWS-managed endpoints (SQS, Lambda)**, SNS retries far more aggressively — up to roughly **100,015 attempts over 23 days**. A message discarded after all retries is **lost by default** unless the subscription has a **dead-letter queue (DLQ)** attached — and an SNS DLQ is just a standard **[SQS queue](sqs.md#dead-letter-queues-dlq)**. Sources: [AWS — Message delivery retries](https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html), [AWS — SNS dead-letter queues](https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html).
 
 ### Resilience, encryption, cross-account
 
@@ -136,7 +136,7 @@ SNS has **two topic types**. The Cantrill course treats "topic" as one thing, bu
 | Base entity | Topic (holds permissions and config) |
 | Publisher | Sends messages into a topic (CloudWatch, CloudFormation, ASG, EC2, APIs) |
 | Subscriber | Receives from topic (HTTP/S, email, SQS, Lambda, SMS, mobile push) |
-| Default subscriber behaviour | Receives **all** topic messages |
+| Default subscriber behavior | Receives **all** topic messages |
 | Filter | Per-subscription filter policy — receive only the relevant subset |
 | Fanout | One topic to many SQS queues |
 | Message size | 256 KB native; up to 2 GB via the S3-backed Extended Client Library |

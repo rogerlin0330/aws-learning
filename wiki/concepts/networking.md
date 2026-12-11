@@ -16,7 +16,7 @@ An **Elastic Network Interface (ENI)** is the AWS-native equivalent of a virtual
 
 - Almost every VPC-attached resource owns one or more ENIs: [EC2 instances](../services/ec2.md), RDS, ALB / NLB, ECS Fargate tasks, in-VPC Lambdas, MSK brokers
 - Each ENI lives in **exactly one subnet** (and therefore one AZ); a single owner can have ENIs in different subnets *of the same AZ*
-- An ENI's attributes survive being detached and re-attached to a different owner — that's how patterns like "float a service IP between instances" or "preserve a MAC-locked licence across replacement" work
+- An ENI's attributes survive being detached and re-attached to a different owner — that's how patterns like "float a service IP between instances" or "preserve a MAC-locked license across replacement" work
 
 For the per-attribute breakdown (primary vs secondary ENIs, MAC, private/public IPv4 + DNS, EIP, IPv6, SGs, source/dest check, split-horizon DNS), see [EC2 — Network Interfaces (ENIs)](../services/ec2.md#network-interfaces-enis) — EC2 is the canonical consumer and the diagrammed example.
 

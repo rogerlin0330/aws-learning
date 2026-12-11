@@ -34,13 +34,13 @@ The **stream** is the basic entity of Kinesis. **Producers** put data in; **cons
 
 ### Stream architecture
 
-![Kinesis architecture diagram: producers on the right (EC2 instances, on-premises servers, mobile devices, connected cars, medical devices, and retail sensors) feed many purple flow lines into a central Kinesis Stream drawn as three red horizontal shard bars labelled 1, 2 and N, each holding orange Kinesis Data Record blocks capped at 1 MB; consumers on the left (on-premises servers, EC2 instances, and a Lambda function) read back out along the same many-to-one flows; labels call out the 24-hour window extendable up to 365 days at extra cost, 1 MB per second ingestion and 2 MB per second consumption per shard, and a Firehose icon below the stream delivering into an S3 bucket](../assets/kinesis-architecture.png)
+![Kinesis architecture diagram: producers on the right (EC2 instances, on-premises servers, mobile devices, connected cars, medical devices, and retail sensors) feed many purple flow lines into a central Kinesis Stream drawn as three red horizontal shard bars labeled 1, 2 and N, each holding orange Kinesis Data Record blocks capped at 1 MB; consumers on the left (on-premises servers, EC2 instances, and a Lambda function) read back out along the same many-to-one flows; labels call out the 24-hour window extendable up to 365 days at extra cost, 1 MB per second ingestion and 2 MB per second consumption per shard, and a Firehose icon below the stream delivering into an S3 bucket](../assets/kinesis-architecture.png)
 
 Reading the diagram:
 
 - **Producers (right):** [EC2](ec2.md) instances, on-premises servers, mobile apps and devices, IoT sensors (cars, medical devices, retail and e-commerce). Anything designed to *put* data into the stream.
 - **Consumers (left):** on-premises servers, EC2 instances, and **[Lambda](lambda.md)** functions, which can be invoked automatically as data lands on the stream (via an [event source mapping](lambda.md#event-source-mapping-esm) that polls the stream). Each consumer reads at its own cadence — every second, every minute, every hour — which is what makes Kinesis suit analytics and dashboards.
-- **The stream (center):** made of **shards**, the red bars labelled `1`, `2`, `N`. A stream starts with one shard and grows as scale demands. The orange squares inside are **Kinesis Data Records**. Records spread across shards, so throughput scales **linearly** with shard count.
+- **The stream (center):** made of **shards**, the red bars labeled `1`, `2`, `N`. A stream starts with one shard and grows as scale demands. The orange squares inside are **Kinesis Data Records**. Records spread across shards, so throughput scales **linearly** with shard count.
 - **Top labels — the two things that cost money:** the rolling persistence window (24 hours by default, up to 365 days) and the record size.
 - **Bottom labels — per-shard throughput:** 1 MB/s ingestion, 2 MB/s consumption.
 - **Bottom-center:** the Firehose icon feeding an [S3](s3.md) bucket, previewing [Firehose](#kinesis-data-firehose-now-amazon-data-firehose) as the way to move stream data en masse into another service.
@@ -244,7 +244,7 @@ Kinesis Data Analytics provides **real-time processing of streaming data using S
 
 ### Analytics application architecture
 
-![Kinesis Data Analytics diagram in three panels: on the left a blue Source Stream panel holding a Kinesis Stream and a Kinesis Firehose plus a teal Reference Data panel with an S3 bucket feeding CSV or JSON; in the center an orange Kinesis Analytics Application containing a blue-topped in-application input stream table, a teal-topped reference table of static data used to enrich the streaming input, a black SQL box labelled application code processes input and produces output, two green-topped in-application output stream tables, and a red-topped in-application error stream for errors generated during processing; on the right a green Destination Stream panel with a Kinesis Stream feeding consumers and a Kinesis Firehose feeding destinations](../assets/kinesis-data-analytics.png)
+![Kinesis Data Analytics diagram in three panels: on the left a blue Source Stream panel holding a Kinesis Stream and a Kinesis Firehose plus a teal Reference Data panel with an S3 bucket feeding CSV or JSON; in the center an orange Kinesis Analytics Application containing a blue-topped in-application input stream table, a teal-topped reference table of static data used to enrich the streaming input, a black SQL box labeled application code processes input and produces output, two green-topped in-application output stream tables, and a red-topped in-application error stream for errors generated during processing; on the right a green Destination Stream panel with a Kinesis Stream feeding consumers and a Kinesis Firehose feeding destinations](../assets/kinesis-data-analytics.png)
 
 The key idea: sources and destinations live **outside** the application. Inside, the application works on **virtual tables** that mirror those external streams — Analytics never modifies the sources themselves.
 
@@ -282,7 +282,7 @@ Kinesis Video Streams **ingests live streaming media from producers**: security 
 
 ### Architecture — smart-home face detection
 
-![Kinesis Video Streams diagram: on the left a house with a cat and a dog and three cameras, each camera's video feed going into its own Kinesis Video Stream, one per camera; the three video streams feed Rekognition Video at the top right, which compares against a Face Collection of known people labelled Bob, Julie, Friend and Cat Sitters; Rekognition's analysis flows down into a Kinesis Data Stream, then right to left through a Lambda function analysing every record and on to Simple Notification Service, which sends an alert reading HALP, unknown human](../assets/kinesis-video-streams.png)
+![Kinesis Video Streams diagram: on the left a house with a cat and a dog and three cameras, each camera's video feed going into its own Kinesis Video Stream, one per camera; the three video streams feed Rekognition Video at the top right, which compares against a Face Collection of known people labeled Bob, Julie, Friend and Cat Sitters; Rekognition's analysis flows down into a Kinesis Data Stream, then right to left through a Lambda function analyzing every record and on to Simple Notification Service, which sends an alert reading HALP, unknown human](../assets/kinesis-video-streams.png)
 
 Video flows left to right across the top (cameras, Video Streams, Rekognition), then analysis flows right to left across the bottom (Data Stream, Lambda, SNS, alert):
 
@@ -290,7 +290,7 @@ Video flows left to right across the top (cameras, Video Streams, Rekognition), 
 2. The three Video Streams feed **Rekognition Video**.
 3. A **Face Collection** holds the known faces Rekognition compares against — the homeowner, a friend, and the cat sitters.
 4. Rekognition's analysis goes to a **Kinesis Data Stream**, listing **detected** faces and flagging which ones **match** a face in the collection.
-5. A **[Lambda](lambda.md)** function analyses every record and applies the decision logic.
+5. A **[Lambda](lambda.md)** function analyzes every record and applies the decision logic.
 6. If an unknown face is detected, **[SNS](sns.md)** sends the alert.
 
 This is a simple **event-driven video analytics** pattern (see [Architecture Evolution](../patterns/architecture-evolution.md)). The product can do far more, but that is the depth expected at SAA level.
@@ -308,7 +308,7 @@ The course lessons predate several AWS changes. Both framings are kept because e
 > [!warning] Kinesis Data Analytics was renamed, and the SQL variant was discontinued
 >
 > - The **Apache Flink** variant was renamed **Amazon Managed Service for Apache Flink** on 30 August 2023, again with no changes to endpoints, APIs, CLI, IAM policies, or CloudWatch metrics.
-> - The **SQL** variant — the exact product the lesson teaches — was **discontinued**. No new SQL applications could be created from **15 October 2025**, and existing applications began being deleted on **27 January 2026**, after which they cannot be started or operated and support is no longer available ([AWS — Kinesis Data Analytics for SQL Applications discontinuation](https://docs.aws.amazon.com/kinesisanalytics/latest/dev/discontinuation.html)). AWS had labelled it a legacy offering since 2021.
+> - The **SQL** variant — the exact product the lesson teaches — was **discontinued**. No new SQL applications could be created from **15 October 2025**, and existing applications began being deleted on **27 January 2026**, after which they cannot be started or operated and support is no longer available ([AWS — Kinesis Data Analytics for SQL Applications discontinuation](https://docs.aws.amazon.com/kinesisanalytics/latest/dev/discontinuation.html)). AWS had labeled it a legacy offering since 2021.
 > - **What this means:** study the *concept*, because the exam question pattern still tests it. The "SQL-based Kinesis Data Analytics" product framing is historical; modern real-time stream processing on AWS is **Amazon Managed Service for Apache Flink**.
 
 > [!warning] "Elasticsearch" as a destination is now Amazon OpenSearch Service

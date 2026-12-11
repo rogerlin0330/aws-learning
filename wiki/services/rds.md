@@ -94,7 +94,7 @@ Because RDS automation and your manual changes would otherwise fight each other,
 
 ### Shared-responsibility position
 
-![RDS Custom shared-responsibility comparison: four columns from most customer-managed (On-Premises, left) to most AWS-managed (right) — On-Premises, RDS, RDS Custom, EC2. Rows are the stack layers from Hardware at the bottom up to Optimization at the top. Colour legend: blue = customer, orange = AWS, gradient = shared. On-Premises is all-customer; RDS is customer-optimization with everything below it AWS; EC2 is all-customer above AWS-owned hardware; RDS Custom sits in between — AWS owns the hardware, the customer owns application optimization, and every layer between (OS install, OS patches, DB patches, backups, HA, scaling) is shared.](../assets/rds-custom.png)
+![RDS Custom shared-responsibility comparison: four columns from most customer-managed (On-Premises, left) to most AWS-managed (right) — On-Premises, RDS, RDS Custom, EC2. Rows are the stack layers from Hardware at the bottom up to Optimization at the top. Color legend: blue = customer, orange = AWS, gradient = shared. On-Premises is all-customer; RDS is customer-optimization with everything below it AWS; EC2 is all-customer above AWS-owned hardware; RDS Custom sits in between — AWS owns the hardware, the customer owns application optimization, and every layer between (OS install, OS patches, DB patches, backups, HA, scaling) is shared.](../assets/rds-custom.png)
 
 Read the diagram as four columns from most-customer-managed (left) to most-AWS-managed (right), with each row a layer of the stack (the general model is on the [Shared Responsibility Model](../concepts/shared-responsibility-model.md) page). The takeaway: **RDS Custom = AWS owns the hardware, the customer owns application optimization, and everything in between is shared** — RDS automation benefits *plus* the ability to customize.
 
@@ -143,7 +143,7 @@ A **DB subnet group** is a named *list of subnets* RDS is allowed to place insta
 
 ### Storage, Replication & Backups
 
-| Aspect                     | RDS behaviour                                                                                                                                                                                                                                                                              |
+| Aspect                     | RDS behavior                                                                                                                                                                                                                                                                               |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Databases per instance** | Multiple databases can live on one RDS instance                                                                                                                                                                                                                                            |
 | **Storage**                | Each instance has its **own dedicated [EBS](ebs.md) storage**; in a Multi-AZ pair, primary and standby each have separate storage. ⚠️ Differs from Aurora                                                                                                                                  |
@@ -201,7 +201,7 @@ Cluster mode runs **one writer plus two readers**, each in a different AZ.
 A write is viewed as **committed once at least one reader confirms it has written the data**, at which point it is resilient across multiple AZs.
 
 > [!warning] Gotcha — "synchronous" vs semi-synchronous
-> Some materials label cluster replication "synchronous." Official AWS documentation describes Multi-AZ DB cluster replication as **semi-synchronous** (engine-native), using a **two-of-three quorum**: a commit needs acknowledgement from **at least one** of the two standbys, after which data is copied **asynchronously** from local SSD to the attached EBS volumes. For the exam, "commit acknowledged by ≥ 1 reader" is the safe mental model; if a question hinges on the exact term, AWS uses **semi-synchronous / quorum**.
+> Some materials label cluster replication "synchronous." Official AWS documentation describes Multi-AZ DB cluster replication as **semi-synchronous** (engine-native), using a **two-of-three quorum**: a commit needs acknowledgment from **at least one** of the two standbys, after which data is copied **asynchronously** from local SSD to the attached EBS volumes. For the exam, "commit acknowledged by ≥ 1 reader" is the safe mental model; if a question hinges on the exact term, AWS uses **semi-synchronous / quorum**.
 
 > [!tip] Mental model — the readers are read replicas with stronger replication
 > The two readable standbys behave much like [read replicas](#read-replicas): they serve read traffic and each can exhibit its own **replica lag**. The difference is the replication mode. As the AWS deployment-options blog puts it:
@@ -261,7 +261,7 @@ The sharpest contrast with [Multi-AZ instance mode](#multi-az-instance-deploymen
 
 ![RDS read replicas: two stacked regions. In us-east-1 (a4l-vpc1) across three AZs, a Standby in AZ-A replicates synchronously to the Primary in AZ-B (red dotted arrow, the Multi-AZ relationship), while a same-region Read Replica in AZ-C connects to the Primary by a solid orange Asynchronous Replication line. A second orange Asynchronous Replication line runs from the Primary down into ap-southeast-2 (a4l-vpc10, AZ-B) to a cross-region Read Replica. Orange solid = async read-replica replication; red dotted = synchronous Multi-AZ standby. One primary feeds both a same-region and a cross-region replica at once.](../assets/rds-read-replicas.png)
 
-The diagram's colour code is the thing to lock in: **orange solid = asynchronous read-replica replication**; **red dotted = synchronous Multi-AZ standby replication**. A single primary can feed both a same-region and a cross-region read replica simultaneously, and AWS handles the inter-region link transparently and **encrypted in transit**.
+The diagram's color code is the thing to lock in: **orange solid = asynchronous read-replica replication**; **red dotted = synchronous Multi-AZ standby replication**. A single primary can feed both a same-region and a cross-region read replica simultaneously, and AWS handles the inter-region link transparently and **encrypted in transit**.
 
 ### They Are Separate Things
 
@@ -301,7 +301,7 @@ Read replicas are a **recovery-time (RTO)** tool, complementing the **recovery-p
 - **Near-zero RTO** — a replica can be **promoted quickly** to a standalone instance during a disaster, far faster than restoring a large snapshot.
 
 > [!warning] Gotcha — DR only for failure, not corruption
-> Use a read replica for DR **only when recovering from failure**. If you are recovering from **data corruption**, the replica almost certainly holds a **copy of the corrupted data** — it replicated it. Read replicas give a great low RTO for **failure**; they are **not** a defence against bad/deleted/corrupted data (that's what point-in-time [backups](#backups-snapshots-and-restore) are for).
+> Use a read replica for DR **only when recovering from failure**. If you are recovering from **data corruption**, the replica almost certainly holds a **copy of the corrupted data** — it replicated it. Read replicas give a great low RTO for **failure**; they are **not** a defense against bad/deleted/corrupted data (that's what point-in-time [backups](#backups-snapshots-and-restore) are for).
 
 A cross-region read replica can also act as a **failover region** if AWS suffers a major regional issue.
 
@@ -429,7 +429,7 @@ Current options when keys must be held in HSMs you control:
 
 #### Diagram — KMS encryption vs TDE
 
-![Amazon RDS KMS Encryption and TDE: on the left a CloudHSM appliance connects by a blue arrow to an Oracle instance, illustrating that with RDS Oracle the TDE keys can come from CloudHSM and remove AWS from the chain of trust. Two orange HOST boxes in the middle each run RDS instances (left host: Oracle plus a MySQL; right host: another MySQL), with a small key-lock icon showing DEKs resident on each host. Green double arrows between the MySQL engines and the EBS Volumes strip at the bottom are labelled data is encrypted and decrypted by the host — the KMS host-side path. A red double arrow between the two MySQL instances shows replica traffic is also encrypted with the same key. On the right, a KMS key icon sends red arrows loading DEKs onto the hosts as required, and a snapshot icon at the bottom-right shows snapshots of encrypted instances are also encrypted with the same key. Footer text reiterates TDE is native DB-engine encryption, with data encrypted before leaving the instance.](../assets/rds-kms-encryption-vs-tde.png)
+![Amazon RDS KMS Encryption and TDE: on the left a CloudHSM appliance connects by a blue arrow to an Oracle instance, illustrating that with RDS Oracle the TDE keys can come from CloudHSM and remove AWS from the chain of trust. Two orange HOST boxes in the middle each run RDS instances (left host: Oracle plus a MySQL; right host: another MySQL), with a small key-lock icon showing DEKs resident on each host. Green double arrows between the MySQL engines and the EBS Volumes strip at the bottom are labeled data is encrypted and decrypted by the host — the KMS host-side path. A red double arrow between the two MySQL instances shows replica traffic is also encrypted with the same key. On the right, a KMS key icon sends red arrows loading DEKs onto the hosts as required, and a snapshot icon at the bottom-right shows snapshots of encrypted instances are also encrypted with the same key. Footer text reiterates TDE is native DB-engine encryption, with data encrypted before leaving the instance.](../assets/rds-kms-encryption-vs-tde.png)
 
 The visual contrast to lock in: the **TDE path encrypts inside the engine** (Oracle, left); the **KMS path encrypts on the host** (the green arrows under the MySQL engines). Everything KMS-encrypted — storage, the cross-instance replica traffic, and the snapshot — uses the **same key**.
 
@@ -456,7 +456,7 @@ IAM authentication only works **if you explicitly enable it** on the instance.
 
 #### Diagram — IAM authentication
 
-![Amazon RDS IAM Authentication: on the left an RDS instance holds a local DB account configured to use an AWS authentication token. A green double arrow between RDS and a central human figure is labelled DBUser and Token — the successful authenticated login path where the user presents the DB username plus token. The human (an IAM user) and a chip icon (an EC2 role) are the IAM identities; each has a checklist (policy) above it, and a red arrow at top-right shows the policy maps the IAM identity onto the local RDS user. Blue arrows along the bottom show the generate-db-auth-token call flowing to IAM (red icon, right) which issues a token with 15-minute validity (key-and-clock icon) that becomes the credential used in the green login path. Top-left text states authorization is controlled by the DB engine and IAM is not used to authorize, only to authenticate.](../assets/rds-iam-authentication.png)
+![Amazon RDS IAM Authentication: on the left an RDS instance holds a local DB account configured to use an AWS authentication token. A green double arrow between RDS and a central human figure is labeled DBUser and Token — the successful authenticated login path where the user presents the DB username plus token. The human (an IAM user) and a chip icon (an EC2 role) are the IAM identities; each has a checklist (policy) above it, and a red arrow at top-right shows the policy maps the IAM identity onto the local RDS user. Blue arrows along the bottom show the generate-db-auth-token call flowing to IAM (red icon, right) which issues a token with 15-minute validity (key-and-clock icon) that becomes the credential used in the green login path. Top-left text states authorization is controlled by the DB engine and IAM is not used to authorize, only to authenticate.](../assets/rds-iam-authentication.png)
 
 Three arrow colors summarize the flow: **green** = the authenticated DB login (DB user plus token); **blue** = token generation via IAM; **red** = the policy mapping the IAM identity onto the local DB user.
 
@@ -682,7 +682,7 @@ RDS is **resource-allocation billed** (like [EC2](ec2.md)), *not* usage-billed �
 
 > [!warning] Gotchas
 >
-> - **"Database as a service" is a deliberately wrong characterisation of RDS** — you receive a *server*, hence multiple DBs per instance.
+> - **"Database as a service" is a deliberately wrong characterization of RDS** — you receive a *server*, hence multiple DBs per instance.
 > - **RDS instances in public subnets *can* get public IPs** — possible, but a security anti-pattern; know it exists as an option.
 > - **Same-AZ private-IP traffic is free; cross-AZ traffic is charged** — relevant to both EC2-DB and RDS Multi-AZ designs.
 > - **EC2-hosted DB = single AZ** — instance plus EBS volume; an AZ failure can take DB access down.

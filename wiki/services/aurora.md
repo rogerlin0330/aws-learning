@@ -164,7 +164,7 @@ The classic exam-tested architecture is **Serverless v1**:
 
 ## Aurora Global Database
 
-![Aurora Global Database spanning two regions: the primary region (us-east-1) has one read/write instance and up to 15 read replicas on a cluster volume, receiving writes from the application; the secondary region (ap-southeast-2) has up to 16 read-only replicas on its own copy of the cluster volume serving local reads; a horizontal arrow between the two cluster volumes is labelled about 1 second replication](../assets/aurora-global-database.png)
+![Aurora Global Database spanning two regions: the primary region (us-east-1) has one read/write instance and up to 15 read replicas on a cluster volume, receiving writes from the application; the secondary region (ap-southeast-2) has up to 16 read-only replicas on its own copy of the cluster volume serving local reads; a horizontal arrow between the two cluster volumes is labeled about 1 second replication](../assets/aurora-global-database.png)
 
 **Aurora Global Database** replicates one Aurora cluster from a **primary region** to up to **10 secondary regions** (raised from 5 in **May 2025** — older material and the exam may still say 5).
 

@@ -165,7 +165,7 @@ EBS offers multiple volume types across two media families:
 | ---------------------------- | --------------------------- | ------------------------------------------- |
 | **General Purpose SSD**      | GP2, GP3                    | Most workloads; default choice              |
 | **Provisioned IOPS SSD**     | io1, io2, io2 Block Express | High-throughput databases; latency-critical |
-| **Throughput Optimised HDD** | st1                         | Big data, log processing; sequential reads  |
+| **Throughput Optimized HDD** | st1                         | Big data, log processing; sequential reads  |
 | **Cold HDD**                 | sc1                         | Archival; infrequent access                 |
 
 This page covers the **General Purpose SSD** types, the **Provisioned IOPS SSD** types, and the **HDD-based** types in depth.
@@ -184,9 +184,9 @@ The GP2 diagram is built around one central metaphor: an **I/O credit bucket** s
 - **Top-middle — use cases:** "Boot volumes, low-latency interactive apps, dev & test." GP2 was the AWS default until AWS switched to GP3.
 - **Top-right — unit definitions (exam-critical):** "An IO Credit is 16 KB / IOPS assume 16 KB / 1 IOPS is 1 IO in 1 second." A 160 KB transfer in one second = 10 IOPS = 10 credits consumed.
 
-**The bucket (centre):**
+**The bucket (center):**
 
-The bucket is labelled "3,000 IOPS Burst" and has a **red lid** representing the burst ceiling — credits flow out at up to 3,000 IOPS, no faster. Key facts attached to the bucket:
+The bucket is labeled "3,000 IOPS Burst" and has a **red lid** representing the burst ceiling — credits flow out at up to 3,000 IOPS, no faster. Key facts attached to the bucket:
 
 - **Capacity: 5.4 million IO credits**, refilling continuously at the baseline rate.
 - **Starts full on creation** — enough for 30 minutes at 3,000 IOPS, which is why fresh instances boot quickly and handle initial spike workloads well.
@@ -279,8 +279,8 @@ GP3 drops the credit bucket entirely — no such element appears. Instead the di
 
 **Middle — the two-tier model (read bottom-to-top):**
 
-- **Pink band (bottom layer) with rabbit icons — labelled "STANDARD":** every GP3 volume, regardless of size, gets **3,000 IOPS and 125 MB/s** included in the base price. No formula, no bucket, no crossover arithmetic.
-- **Green band (upper layer) with leopard icons and red upward arrows — labelled "Extra cost":** if you need more, you pay separately for up to **16,000 IOPS** and up to **1,000 MB/s** throughput. The leopards signal faster-than-standard speed; the arrows show these are additive upgrades on top of the standard tier, not replacements for it.
+- **Pink band (bottom layer) with rabbit icons — labeled "STANDARD":** every GP3 volume, regardless of size, gets **3,000 IOPS and 125 MB/s** included in the base price. No formula, no bucket, no crossover arithmetic.
+- **Green band (upper layer) with leopard icons and red upward arrows — labeled "Extra cost":** if you need more, you pay separately for up to **16,000 IOPS** and up to **1,000 MB/s** throughput. The leopards signal faster-than-standard speed; the arrows show these are additive upgrades on top of the standard tier, not replacements for it.
 
 The critical design point the diagram illustrates: the IOPS dial and the throughput dial are **completely independent**. You can add extra IOPS without extra throughput, or vice versa. GP2 tied performance to volume size — you couldn't separate them.
 
@@ -358,7 +358,7 @@ Despite this, GP3 typically remains cheaper than the equivalent GP2 configuratio
 
 - **GP2 is credit-based; GP3 is flat-rate.** This is the single most important conceptual difference.
 - **GP2 baseline = 3 IOPS/GB**, minimum 100, max 16,000. Crossover with floor at **33.33 GB**; baseline equals burst at **1 TB**; max IOPS reached at **5.33 TB**.
-- **GP2 burst = 3,000 IOPS**, fuelled by a **5.4 million credit bucket** that starts full.
+- **GP2 burst = 3,000 IOPS**, fueled by a **5.4 million credit bucket** that starts full.
 - **GP3 standard = 3,000 IOPS + 125 MB/s** for every volume, regardless of size.
 - **GP3 max = 16,000 IOPS + 1,000 MB/s** (paid extras, independently provisioned).
 - **GP3 is ~20% cheaper** at base price and has **4× the max throughput** of GP2.
@@ -386,9 +386,9 @@ The infographic lays out the IO1/IO2/Block Express family across three zones rea
 
 **Middle — Per-Instance Performance panel (the most important concept):**
 
-The pink panel in the middle, labelled "Per Instance Performance," calls out a ceiling that exists *separately* from the per-volume ceilings above.
+The pink panel in the middle, labeled "Per Instance Performance," calls out a ceiling that exists *separately* from the per-volume ceilings above.
 
-- **Stacked SSD icons on the left:** four disk icons stacked vertically symbolise that reaching the per-instance ceiling almost always requires *multiple* volumes attached to one instance. A single volume cannot saturate it.
+- **Stacked SSD icons on the left:** four disk icons stacked vertically symbolize that reaching the per-instance ceiling almost always requires *multiple* volumes attached to one instance. A single volume cannot saturate it.
 - **Three per-instance limits listed:**
   - **io1 — 260,000 IOPS & 7,500 MB/s** — to saturate this with IO1 volumes (64,000 IOPS each), you need just over four volumes at maximum.
   - **io2 — 160,000 IOPS & 4,750 MB/s** — lower than IO1, which seems counterintuitive. AWS placed the extra headroom into Block Express rather than standard IO2.
@@ -502,7 +502,7 @@ HDD volumes use physical spinning platters — moving parts mean lower performan
 
 ### Reading the HDD Diagram
 
-The diagram is split down the middle into **ST1 on the left, SC1 on the right** — reading them as a pair makes the trade-off obvious: SC1 is a cheaper, slower version of ST1. Each half has the same layout: header icons (a train indicates ST1's sequential-throughput identity; an iceberg and penguin for SC1's "cold" positioning), a size range, a use-case description, and performance numbers. The most important detail is the **"(1MB)"** label next to the IOPS figures on both sides — it signals that one I/O operation on HDD moves a 1 MB block (vs 16 KB on SSD), which is why the IOPS and MB/s numbers are always equal. The centre bars (red and denser for ST1, blue and sparser for SC1) visually reinforce the relative throughput difference.
+The diagram is split down the middle into **ST1 on the left, SC1 on the right** — reading them as a pair makes the trade-off obvious: SC1 is a cheaper, slower version of ST1. Each half has the same layout: header icons (a train indicates ST1's sequential-throughput identity; an iceberg and penguin for SC1's "cold" positioning), a size range, a use-case description, and performance numbers. The most important detail is the **"(1MB)"** label next to the IOPS figures on both sides — it signals that one I/O operation on HDD moves a 1 MB block (vs 16 KB on SSD), which is why the IOPS and MB/s numbers are always equal. The center bars (red and denser for ST1, blue and sparser for SC1) visually reinforce the relative throughput difference.
 
 ### The 1 MB I/O Block — the Key HDD Mechanic
 
@@ -563,7 +563,7 @@ ST1 and SC1 reuse the same **credit-bucket concept** from [GP2](#gp2-general-pur
 
 ## EBS vs Instance Store: Decision Framework
 
-For instance store architecture details (physical attachment, ephemeral behaviour, naming, performance numbers), see [EC2 — Instance Store](../services/ec2.md#instance-store).
+For instance store architecture details (physical attachment, ephemeral behavior, naming, performance numbers), see [EC2 — Instance Store](../services/ec2.md#instance-store).
 
 ### Default Rule
 
@@ -646,7 +646,7 @@ EBS volumes and snapshots are stored on physical disks. **By default, no encrypt
 
 ### Reading the Diagram
 
-The diagram has three horizontal bars representing the actors, and coloured arrows representing the DEK and data flows.
+The diagram has three horizontal bars representing the actors, and colored arrows representing the DEK and data flows.
 
 - **Top bar — KMS:** the source of authority. A KMS key (either the AWS-managed `aws/ebs` or a [customer-managed key](kms.md#key-ownership-and-management)) lives here and never leaves.
 - **Middle bar — EC2 Host:** the hypervisor doing the actual crypto. Plaintext DEK and plaintext data only exist here, in memory.

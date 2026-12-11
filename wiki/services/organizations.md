@@ -1,7 +1,7 @@
 ---
 title: AWS Organizations
 type: service
-tags: [iam_accounts_and_aws_organisations, organizations, governance]
+tags: [iam_accounts_and_aws_organizations, organizations, governance]
 certs: [aws-saa]
 updated: 2026-12-11
 ---

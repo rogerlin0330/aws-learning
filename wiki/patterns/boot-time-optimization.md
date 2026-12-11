@@ -29,7 +29,7 @@ The whole game is shrinking part 2, because it is the slow, variable tail that d
 
 ### The diagram
 
-![Three stacked rows comparing approaches. Row 1, plain AMI no automation: an AMI tile points to an Instance in "minutes", followed by an open-ended pink "Post Launch Time" arrow with a clock and no endpoint, representing slow variable manual configuration. Row 2, bootstrapping: AMI to Instance in minutes, then a "Bootstrapping" step does post-launch config automatically — faster and repeatable but still after launch. Row 3, AMI baking: time is spent up front at an "AMI Bake" clock to produce a pre-configured AMI, which then launches to an Instance in minutes with little post-launch work. A dotted box around rows 2 and 3 is labelled "Optimal", indicating that combining baking with bootstrapping gives both low boot time to service time and flexibility](../assets/boot-time-to-service-time-ami-baking-vs-ec2-bootstrapping.png)
+![Three stacked rows comparing approaches. Row 1, plain AMI no automation: an AMI tile points to an Instance in "minutes", followed by an open-ended pink "Post Launch Time" arrow with a clock and no endpoint, representing slow variable manual configuration. Row 2, bootstrapping: AMI to Instance in minutes, then a "Bootstrapping" step does post-launch config automatically — faster and repeatable but still after launch. Row 3, AMI baking: time is spent up front at an "AMI Bake" clock to produce a pre-configured AMI, which then launches to an Instance in minutes with little post-launch work. A dotted box around rows 2 and 3 is labeled "Optimal", indicating that combining baking with bootstrapping gives both low boot time to service time and flexibility](../assets/boot-time-to-service-time-ami-baking-vs-ec2-bootstrapping.png)
 
 Reading the rows top to bottom:
 
@@ -52,7 +52,7 @@ This keeps launches fast (most work is pre-baked) while staying flexible (the vo
 > Whenever a question pairs **"minimize boot time to service time"** with **"keep flexibility / still apply per-launch config,"** the answer is **combine AMI baking with bootstrapping** — bake the slow, stable part; bootstrap the fast-changing part. "Bake everything" loses flexibility; "bootstrap everything" stays slow on every launch.
 
 > [!tip] Why this matters for scaling
-> In an Auto Scaling Group, boot time to service time *is* your responsiveness to load. A 20-minute bootstrap means new capacity is 20 minutes late to every traffic spike; a baked AMI that is ready in 2 minutes lets the group track demand far more tightly. This is a frequent reason to favour AMI baking for fleet members — the baked AMI and any residual user data are captured in the group's [launch template](../services/ec2.md#launch-configurations-and-launch-templates). See [Scaling](scaling.md).
+> In an Auto Scaling Group, boot time to service time *is* your responsiveness to load. A 20-minute bootstrap means new capacity is 20 minutes late to every traffic spike; a baked AMI that is ready in 2 minutes lets the group track demand far more tightly. This is a frequent reason to favor AMI baking for fleet members — the baked AMI and any residual user data are captured in the group's [launch template](../services/ec2.md#launch-configurations-and-launch-templates). See [Scaling](scaling.md).
 
 ## References
 

@@ -24,7 +24,7 @@ There are four FSx types. AWS maps them to what a customer already runs ([AWS: C
 The two lectures cover only Windows File Server and Lustre. ONTAP and OpenZFS are listed here so the family is complete. ONTAP is the only FSx type that serves NFS, SMB, and block (iSCSI and NVMe) from one file system ([AWS: What is FSx for ONTAP](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html)). OpenZFS offers Multi-AZ (HA), Single-AZ (HA), and Single-AZ (non-HA); the HA types fail over "typically within 60 seconds" ([AWS: OpenZFS availability and durability](https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/availability-durability.html)).
 
 > [!tip] Exam Tip
-> The lecture's rule of thumb: **Windows, SMB, Active Directory, DFS, or VSS** means **FSx for Windows File Server**. **Lustre, HPC, POSIX, machine learning, big data, financial modelling, or [SageMaker AI](sagemaker.md) with a high-performance file system** means **FSx for Lustre**. A shared file system for **Linux** with no high-performance or Lustre wording means [EFS](efs.md).
+> The lecture's rule of thumb: **Windows, SMB, Active Directory, DFS, or VSS** means **FSx for Windows File Server**. **Lustre, HPC, POSIX, machine learning, big data, financial modeling, or [SageMaker AI](sagemaker.md) with a high-performance file system** means **FSx for Lustre**. A shared file system for **Linux** with no high-performance or Lustre wording means [EFS](efs.md).
 
 ## FSx for Windows File Server
 
@@ -119,7 +119,7 @@ As the lecture says, the file system is in your VPC and can be reached from anyw
 
 [Lustre](https://www.lustre.org/) is an open-source **parallel file system** used in high-performance computing. FSx for Lustre runs it as a managed service, with "sub-millisecond latencies, up to multiple TBps of throughput and up to millions of IOPS" ([AWS: What is FSx for Lustre](https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html), checked 2026-12-02). The lecture said "hundreds of gigabytes per second", which has since been raised.
 
-Lustre is for workloads where many compute instances read and write large amounts of data at once: machine learning training, big data, financial modelling, genomics, video rendering, and simulation. Clients are Linux instances with the Lustre client installed. The file system is POSIX-compliant, which the lecture flags as an exam keyword. AWS lists only Linux clients, using Lustre client 2.10, 2.12, or 2.15 depending on the distribution and kernel ([AWS: Lustre client compatibility](https://docs.aws.amazon.com/fsx/latest/LustreGuide/lustre-client-matrix.html)).
+Lustre is for workloads where many compute instances read and write large amounts of data at once: machine learning training, big data, financial modeling, genomics, video rendering, and simulation. Clients are Linux instances with the Lustre client installed. The file system is POSIX-compliant, which the lecture flags as an exam keyword. AWS lists only Linux clients, using Lustre client 2.10, 2.12, or 2.15 depending on the distribution and kernel ([AWS: Lustre client compatibility](https://docs.aws.amazon.com/fsx/latest/LustreGuide/lustre-client-matrix.html)).
 
 ### Scratch and persistent
 
@@ -140,7 +140,7 @@ The lecture's resilience points still hold:
 
 ### S3 data repositories
 
-![FSx for Lustre and S3 from the lecture: an S3 bucket on the left has an arrow to the FSx file system in the middle, labelled "Data is 'Lazy Loaded' from S3 (S3 Linked Repository) into the file system as it's needed". A second arrow from the file system to an S3 bucket on the right is labelled "Data can be exported back to S3 at any point using hsm_archive". Under the file system, a label says it is "where data lives while processing occurs"](../assets/fsx-lustre-s3-data-repository.png)
+![FSx for Lustre and S3 from the lecture: an S3 bucket on the left has an arrow to the FSx file system in the middle, labeled "Data is 'Lazy Loaded' from S3 (S3 Linked Repository) into the file system as it's needed". A second arrow from the file system to an S3 bucket on the right is labeled "Data can be exported back to S3 at any point using hsm_archive". Under the file system, a label says it is "where data lives while processing occurs"](../assets/fsx-lustre-s3-data-repository.png)
 
 A common pattern keeps the long-term data in [S3](s3.md) and uses Lustre as the fast working copy:
 
@@ -164,7 +164,7 @@ DRAs work on Scratch 2, Persistent 1, and Persistent 2. Scratch 1 and Lustre 2.1
 
 ### Architecture and performance
 
-![FSx for Lustre architecture from the lecture: on the left, a VPC with three EC2 client instances. In the middle, an ENI connects them to an FSx for Lustre file system on the right, which has three Lustre file servers, each with an in-memory cache, and storage volumes that replicate in pairs. An S3 bucket is linked to the file system. A red path shows writes going through the ENI to a file server and on to disk, labelled "Writes... disk throughput and IOPS". A green path shows reads from disk, labelled "Read from disk... disk throughput and IOPS". An orange path shows reads served from a file server's memory, labelled "Read from cache... network throughput and IOPS"](../assets/fsx-lustre-architecture.png)
+![FSx for Lustre architecture from the lecture: on the left, a VPC with three EC2 client instances. In the middle, an ENI connects them to an FSx for Lustre file system on the right, which has three Lustre file servers, each with an in-memory cache, and storage volumes that replicate in pairs. An S3 bucket is linked to the file system. A red path shows writes going through the ENI to a file server and on to disk, labeled "Writes... disk throughput and IOPS". A green path shows reads from disk, labeled "Read from disk... disk throughput and IOPS". An orange path shows reads served from a file server's memory, labeled "Read from cache... network throughput and IOPS"](../assets/fsx-lustre-architecture.png)
 
 Lustre stores two kinds of data on separate servers ([AWS: Performance](https://docs.aws.amazon.com/fsx/latest/LustreGuide/performance.html), checked 2026-12-02):
 

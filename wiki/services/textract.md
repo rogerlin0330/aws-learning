@@ -8,7 +8,7 @@ updated: 2026-12-03
 
 # Amazon Textract
 
-Amazon Textract detects and analyses text in documents. It is one of the pre-trained AI services described in [AWS Machine Learning Services](../concepts/machine-learning-services.md).
+Amazon Textract detects and analyzes text in documents. It is one of the pre-trained AI services described in [AWS Machine Learning Services](../concepts/machine-learning-services.md).
 
 - **Input:** a document as a JPEG, PNG, PDF, or TIFF file.
 - **Output:** the extracted text, the **structure** of that text, and analysis of it.
@@ -37,17 +37,17 @@ On top of that, Textract has analysis for specific document types:
 | -------------------------- | -------------------------------------------------------------------------------- |
 | Document analysis          | Forms and tables in general documents, such as names, addresses, and birth dates |
 | Expense (receipt) analysis | Vendor, prices, line items, and dates on receipts and invoices                   |
-| Identity document analysis | Fields on driver's licences and passports, normalised to common names            |
+| Identity document analysis | Fields on driver's licenses and passports, normalized to common names            |
 
-Analyze Expense on a sample receipt returns summary fields, each with the normalised field name Textract mapped it to:
+Analyze Expense on a sample receipt returns summary fields, each with the normalized field name Textract mapped it to:
 
 ![Textract console, Analyze Expense demo on a sample Whole Foods Market receipt. The receipt image on the left lists items and prices. The Summary fields tab on the right shows VENDOR_NAME WHOLE FOODS MARKET, SUBTOTAL $53.98, Net Sales $53.98, TAX $1.66, TOTAL $55.64, and Sold Items 13; a Line item fields tab sits beside it](../assets/textract-analyze-expense-console.png)
 
-Identity analysis **abstracts fields**. A driver's licence has a licence number and a passport has a passport number, but Textract returns both in the same normalised field, `DOCUMENT_NUMBER` (the lesson's slide calls it "DocumentID"; [AWS: Identity document fields](https://docs.aws.amazon.com/textract/latest/dg/identitydocumentfields.html), checked 2026-12-03). Different ID types can then be stored in one database schema. The lesson's use case is identity verification for know-your-customer (KYC) and anti-money-laundering checks.
+Identity analysis **abstracts fields**. A driver's license has a license number and a passport has a passport number, but Textract returns both in the same normalized field, `DOCUMENT_NUMBER` (the lesson's slide calls it "DocumentID"; [AWS: Identity document fields](https://docs.aws.amazon.com/textract/latest/dg/identitydocumentfields.html), checked 2026-12-03). Different ID types can then be stored in one database schema. The lesson's use case is identity verification for know-your-customer (KYC) and anti-money-laundering checks.
 
-![Textract console, Analyze ID demo on two sample documents. Top: a Massachusetts driver's licence for Maria Garcia; the results list first name, last name, city, zip code, state, Document number 736HDV7874JSB, and expiration date. Bottom: a United States passport for Li Juan; the results list first name, last name, Document number 0002028373, expiration date, date of birth, date of issue, ID type PASSPORT, and place of birth. The licence number and the passport number both appear under the same Document number field](../assets/textract-analyze-id-console.png)
+![Textract console, Analyze ID demo on two sample documents. Top: a Massachusetts driver's license for Maria Garcia; the results list first name, last name, city, zip code, state, Document number 736HDV7874JSB, and expiration date. Bottom: a United States passport for Li Juan; the results list first name, last name, Document number 0002028373, expiration date, date of birth, date of issue, ID type PASSPORT, and place of birth. The license number and the passport number both appear under the same Document number field](../assets/textract-analyze-id-console.png)
 
-The demo also analyses a loan application with long blocks of text.
+The demo also analyzes a loan application with long blocks of text.
 
 ## Synchronous and asynchronous processing
 

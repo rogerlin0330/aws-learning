@@ -8,7 +8,7 @@ updated: 2026-07-31
 
 # Architecture Evolution — Coupling, Queues & Event-Driven
 
-The evolution of a system's architecture, from a single black-box application to a mature event-driven, serverless design. The exam skill is to recognise **which stage a scenario describes** and pick the architecture that fits a set of business requirements.
+The evolution of a system's architecture, from a single black-box application to a mature event-driven, serverless design. The exam skill is to recognize **which stage a scenario describes** and pick the architecture that fits a set of business requirements.
 
 The running example is **CatTube**, a cat-video sharing platform (a thinly-veiled YouTube). Users upload a **4K master video** and the platform transcodes it into lower resolutions (1080p, 720p, 480p). Transcoding is the resource-intensive step, and it drives most of the architectural pressure.
 
@@ -21,9 +21,9 @@ The progression runs through six stages: **Monolithic**, then **Tiered**, then *
 
 All functions live in **one code base on one entity**. For CatTube, that is Upload, Processing, and Store-and-Manage crammed into a single application.
 
-![Architecture diagram: a single bordered box labelled Monolithic containing three stacked bands — Upload, Processing, Store and Manage — with a workflow on the left showing a 4K master video fanning out into 480p, 720p, and 1080p renditions, and three consequences on the right: fails together, scales together, bills together](../assets/architecture-monolithic.png)
+![Architecture diagram: a single bordered box labeled Monolithic containing three stacked bands — Upload, Processing, Store and Manage — with a workflow on the left showing a 4K master video fanning out into 480p, 720p, and 1080p renditions, and three consequences on the right: fails together, scales together, bills together](../assets/architecture-monolithic.png)
 
-The single outer border is the whole point: logically distinct functions are one indivisible unit. This produces the **monolith signature** — three consequences to memorise:
+The single outer border is the whole point: logically distinct functions are one indivisible unit. This produces the **monolith signature** — three consequences to memorize:
 
 - **Fails together** — one component failing takes down the whole application end-to-end.
 - **Scales together** — components are highly coupled, share the same server, and can generally only be **vertically scaled** as a unit (see [Scaling — Horizontal vs Vertical](scaling.md)).
@@ -128,7 +128,7 @@ The billing contrast is the heart of the lesson:
 - An **[EC2](../services/ec2.md) instance** running WordPress is a **consistent allocation of resources**. Whether load is low or high, you are billed for the instance — you are always consuming resources.
 - A **mature event-driven architecture** springs into action *only* when events arrive: it allocates resources, scales components up, handles the events, then **returns to low-or-no resource usage** as its default state.
 
-So an event-driven system **only consumes resources while handling events**. When nothing is happening, nothing is running and nothing is polling. This "consume only while working" property is a **key building block of serverless architecture** — and the compute primitive that embodies it is [AWS Lambda](../services/lambda.md), which runs your function only when invoked and bills only for its execution duration. For the concrete, service-by-service realisation of this end state, see the [Serverless Architecture](serverless-architecture.md) pattern.
+So an event-driven system **only consumes resources while handling events**. When nothing is happening, nothing is running and nothing is polling. This "consume only while working" property is a **key building block of serverless architecture** — and the compute primitive that embodies it is [AWS Lambda](../services/lambda.md), which runs your function only when invoked and bills only for its execution duration. For the concrete, service-by-service realization of this end state, see the [Serverless Architecture](serverless-architecture.md) pattern.
 
 The amazon.com analogy: clicking "order" generates an event and triggers action, but amazon.com is **not** checking your browser every second to see if you clicked. Producers emit on *occurrence*; consumers act on *delivery*.
 

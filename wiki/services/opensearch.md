@@ -96,7 +96,7 @@ None of these receive the data. They all query the index of JSON documents held 
 
 ## Architecture Example
 
-![OpenSearch architecture from the lecture: on the IN side, a CloudWatch Logs log group feeding OpenSearch, and Kinesis Data Streams feeding Firehose into OpenSearch; in the middle, an OpenSearch domain with data nodes in AZ A and AZ B, labelled near real time, storing JSON documents in an index where every field is searchable; on the OUT side, OpenSearch Dashboards, Amazon Quick Sight, and custom applications querying the domain](../assets/opensearch-architecture.png)
+![OpenSearch architecture from the lecture: on the IN side, a CloudWatch Logs log group feeding OpenSearch, and Kinesis Data Streams feeding Firehose into OpenSearch; in the middle, an OpenSearch domain with data nodes in AZ A and AZ B, labeled near real time, storing JSON documents in an index where every field is searchable; on the OUT side, OpenSearch Dashboards, Amazon Quick Sight, and custom applications querying the domain](../assets/opensearch-architecture.png)
 
 The lecture's example company has two teams sending data to one domain spread across two AZs:
 

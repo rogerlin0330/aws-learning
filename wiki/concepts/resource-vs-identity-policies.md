@@ -88,7 +88,7 @@ Full table and exam tip in [IAM — Policy JSON Case Sensitivity](../services/ia
 | Situation | Use |
 | --- | --- |
 | Granting one identity access to many resources across the account | **Identity policy** |
-| Centralised, IAM-native management; identities are all internal | **Identity policy** |
+| Centralized, IAM-native management; identities are all internal | **Identity policy** |
 | Granting many identities the same access to **one** resource | **Resource policy** (one policy on the resource beats N policies on N identities) |
 | Granting access to an **external AWS account** | **Resource policy** (plus an identity policy on the other side) |
 | Granting **anonymous / public** access | **Resource policy** — identity policies cannot express this |

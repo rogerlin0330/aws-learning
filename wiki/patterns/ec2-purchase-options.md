@@ -37,7 +37,7 @@ The mental model: **start with On-Demand Instances as the default, then move to 
 
 The default. Deliberately unremarkable — **On-Demand Instances** have no strong pros or cons, which is exactly why they're the baseline you compare every other option against.
 
-![EC2 On-Demand purchase option diagram: two EC2 hosts (Host A and Host B) each holding a mix of instance sizes (2xl, 4xl) shaded in two different colours representing different AWS customers coexisting on the same physical hosts; one 2xl is highlighted to illustrate the "isolated but shared" guarantee — instances are walled off even though the underlying metal is shared; blank space on each host represents unused/wasted capacity; a stopwatch on the left depicts per-second billing while the instance is running with a reminder that storage and other associated resources bill regardless of instance state](../assets/ec2-purchase-option-on-demand.png)
+![EC2 On-Demand purchase option diagram: two EC2 hosts (Host A and Host B) each holding a mix of instance sizes (2xl, 4xl) shaded in two different colors representing different AWS customers coexisting on the same physical hosts; one 2xl is highlighted to illustrate the "isolated but shared" guarantee — instances are walled off even though the underlying metal is shared; blank space on each host represents unused/wasted capacity; a stopwatch on the left depicts per-second billing while the instance is running with a reminder that storage and other associated resources bill regardless of instance state](../assets/ec2-purchase-option-on-demand.png)
 
 ### How On-Demand Instances work
 
@@ -63,7 +63,7 @@ The default. Deliberately unremarkable — **On-Demand Instances** have no stron
 
 **Spot Instances** are the **cheapest** way to get EC2 capacity — **up to ~90% off** On-Demand — by buying spare host capacity that would otherwise sit idle. The trade-off is the defining one: **Spot capacity is not reliable.**
 
-![EC2 Spot purchase option diagram: two EC2 hosts with a vertical price ladder on the left; the bottom pink tier carries a banknote icon labelled ON-DEMAND representing the normal, reliable, higher price; grey tiers above are spare capacity sold as Spot, marked with coins instead of a banknote because they are cheaper; a red arrow points to the current published spot price at the top; two coin stacks below illustrate two customers' maximum prices (a 2-coin max and a 4-coin max); when capacity is available, both pay the same current Spot price, never their maximum; when AWS needs capacity back or price exceeds a configured maximum, a Spot Instance can be interrupted](../assets/ec2-purchase-option-spot-instances.png)
+![EC2 Spot purchase option diagram: two EC2 hosts with a vertical price ladder on the left; the bottom pink tier carries a banknote icon labeled ON-DEMAND representing the normal, reliable, higher price; gray tiers above are spare capacity sold as Spot, marked with coins instead of a banknote because they are cheaper; a red arrow points to the current published spot price at the top; two coin stacks below illustrate two customers' maximum prices (a 2-coin max and a 4-coin max); when capacity is available, both pay the same current Spot price, never their maximum; when AWS needs capacity back or price exceeds a configured maximum, a Spot Instance can be interrupted](../assets/ec2-purchase-option-spot-instances.png)
 
 ### How the Spot price works
 
@@ -189,7 +189,7 @@ This is *the* reason capacity reservations exist: a discount alone gives you no 
 
 ### The two separate components
 
-A reservation has a **billing** component and a **capacity** component — and they can be used together or independently. Recognising this is the key to the whole section.
+A reservation has a **billing** component and a **capacity** component — and they can be used together or independently. Recognizing this is the key to the whole section.
 
 |                                     | Billed if idle? | Reserves capacity? | Term lock | Discount |
 | ----------------------------------- | --------------- | ------------------ | --------- | -------- |
@@ -286,7 +286,7 @@ Unlike Reserved Instances, Savings Plans **do not have a capacity component** �
 
 **Amazon EC2 Dedicated Instances** are a **middle ground** between Shared tenancy and Dedicated Hosts.
 
-![EC2 Dedicated Instances comparison diagram: three tenancy models side by side — Default/Shared shows your instances (coloured blocks) sitting alongside other customers' on the same host with no host exposure and no capacity to manage; Dedicated Host shows the whole host as yours (one large block) where you pay for the host and manage its capacity; Dedicated Instances shows hardware running only your instances (no other customers) but you don't own or manage the host, accepting extra charges in exchange for dedicated hardware](../assets/ec2-purchase-option-dedicated-instances.png)
+![EC2 Dedicated Instances comparison diagram: three tenancy models side by side — Default/Shared shows your instances (colored blocks) sitting alongside other customers' on the same host with no host exposure and no capacity to manage; Dedicated Host shows the whole host as yours (one large block) where you pay for the host and manage its capacity; Dedicated Instances shows hardware running only your instances (no other customers) but you don't own or manage the host, accepting extra charges in exchange for dedicated hardware](../assets/ec2-purchase-option-dedicated-instances.png)
 
 ### How Dedicated Instances work
 

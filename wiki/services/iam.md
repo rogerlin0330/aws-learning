@@ -1,7 +1,7 @@
 ---
 title: IAM — Identity and Access Management
 type: service
-tags: [iam_accounts_and_aws_organisations, iam, identity, security]
+tags: [iam_accounts_and_aws_organizations, iam, identity, security]
 certs: [aws-saa, aws-aip]
 updated: 2026-12-10
 ---
@@ -363,14 +363,14 @@ If you write `"effect": "allow"` or `"stringequals": …`, IAM rejects the polic
 
 **Case-insensitive at evaluation time, but write in documented casing:**
 
-| Element                                               | Behaviour                                                                                                                    |
+| Element                                               | Behavior                                                                                                                     |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | **Action names** (`s3:GetObject`)                     | Matching is case-insensitive — `s3:getobject` evaluates the same — but always write the documented `service:ActionName` form |
 | **Condition key names** (`aws:SourceIp`, `s3:prefix`) | The *name* of the key matches case-insensitively; stick to the documented casing                                             |
 
 **Depends on the operator / value:**
 
-| Element                             | Behaviour                                                                                                                                                |
+| Element                             | Behavior                                                                                                                                                 |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Condition values**                | `StringEquals` is case-sensitive; `StringEqualsIgnoreCase` is not. Choose the operator that matches your intent.                                         |
 | **ARNs and resource names**         | Mostly case-sensitive — S3 bucket names are lowercase-only anyway, but object keys, IAM user/role names, KMS aliases, etc. are case-sensitive in the ARN |

@@ -33,9 +33,9 @@ The lesson's console demo runs real-time analysis with the built-in models on a 
 
 The screenshots are from the lesson's 2022 recording; the current console may look different. The Entities tab underlines each entity in the text and lists its type and confidence:
 
-![Amazon Comprehend console, real-time analysis with built-in models on a sample email. The Entities tab is selected. The analysed text underlines Zhang Wei, John, AnyCompany Financial Services LLC, a credit card number, $24.53, July 31st, an address, phone numbers, and an email address, with a tooltip reading Entity: OTHER, Confidence: 0.99+. The results table below lists Zhang Wei and John as Person, AnyCompany Financial Services, LLC as Organization, 1111-0000-1111-0008 as Other, $24.53 as Quantity, and July 31st as Date, each with confidence 0.99+](../assets/comprehend-entities-console.png)
+![Amazon Comprehend console, real-time analysis with built-in models on a sample email. The Entities tab is selected. The analyzed text underlines Zhang Wei, John, AnyCompany Financial Services LLC, a credit card number, $24.53, July 31st, an address, phone numbers, and an email address, with a tooltip reading Entity: OTHER, Confidence: 0.99+. The results table below lists Zhang Wei and John as Person, AnyCompany Financial Services, LLC as Organization, 1111-0000-1111-0008 as Other, $24.53 as Quantity, and July 31st as Date, each with confidence 0.99+](../assets/comprehend-entities-console.png)
 
-A second example shows how sentiment responds to content. "My favourite animals are cats... my least favourite are spiders" is **mixed**; removing the spiders sentence leaves neutral and positive.
+A second example shows how sentiment responds to content. "My favorite animals are cats... my least favorite are spiders" is **mixed**; removing the spiders sentence leaves neutral and positive.
 
 ![Amazon Comprehend console, Sentiment tab for the text "my name is Adrian and I'm 1337 years old. My favorite animals are cats i own 500 of them and my least favorite are spiders." Results: Neutral 0.13, Positive 0.11, Negative 0.09, and Mixed 0.65 confidence, so the overall sentiment is mixed](../assets/comprehend-sentiment-console.png)
 
@@ -50,7 +50,7 @@ Topic modeling, event detection, and prompt safety classification closed to new 
 
 - [What is Amazon Comprehend](https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html) — the full list of insights and APIs
 - [Custom classification](https://docs.aws.amazon.com/comprehend/latest/dg/how-document-classification.html) and [custom entity recognition](https://docs.aws.amazon.com/comprehend/latest/dg/custom-entity-recognition.html) — the custom models the lesson mentions
-- [Amazon Macie](macie.md) — discovers PII stored in S3 objects; Comprehend analyses the text you send it
+- [Amazon Macie](macie.md) — discovers PII stored in S3 objects; Comprehend analyzes the text you send it
 
 ## References
 

@@ -31,7 +31,7 @@ For how Direct Connect fits with VPNs, BGP, and VPC routing, see [Hybrid Connect
 
 ## Physical Architecture
 
-![Direct Connect architecture. In the middle, a Direct Connect location, not owned by AWS but a large regional data centre where AWS has space and equipment, contains an AWS Direct Connect cage with the AWS DX routers (DX endpoints) and a DX port, and a customer or comms partner cage with optional infrastructure and a customer or partner DX router. A cross connect links the AWS port to the customer or partner port. On the right, the business premises has a customer premises router or firewall, and a comms provider can extend the DX port there if you have no space or equipment at the DX location; VLAN1 (private) and VLAN2 (public) run over that extension. On the left, the AWS Region ap-southeast-2 holds a VPC with EC2 and RDS behind a virtual private gateway, reached by a private VIF, and the AWS public zone with SQS, an Elastic IP, and S3, reached by a public VIF](../assets/direct-connect-architecture.png)
+![Direct Connect architecture. In the middle, a Direct Connect location, not owned by AWS but a large regional data center where AWS has space and equipment, contains an AWS Direct Connect cage with the AWS DX routers (DX endpoints) and a DX port, and a customer or comms partner cage with optional infrastructure and a customer or partner DX router. A cross connect links the AWS port to the customer or partner port. On the right, the business premises has a customer premises router or firewall, and a comms provider can extend the DX port there if you have no space or equipment at the DX location; VLAN1 (private) and VLAN2 (public) run over that extension. On the left, the AWS Region ap-southeast-2 holds a VPC with EC2 and RDS behind a virtual private gateway, reached by a private VIF, and the AWS public zone with SQS, an Elastic IP, and S3, reached by a public VIF](../assets/direct-connect-architecture.png)
 
 A connection involves three places:
 
@@ -338,7 +338,7 @@ The **Resiliency Toolkit** in the console walks you through ordering connections
 
 **A cheaper backup.** If a second Direct Connect link is too expensive, a [Site-to-Site VPN](site-to-site-vpn.md#vpn-and-direct-connect) over the internet can be the backup path. With BGP on both, a VPC route table prefers the Direct Connect route for the same prefix and falls back to the VPN ([AWS: route priority](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html)).
 
-**Choosing the primary path.** With connections in two locations, AWS's traffic towards you can use either. To make one primary, tag your prefixes with the [local preference communities](#private-and-transit-vifs) on each VIF.
+**Choosing the primary path.** With connections in two locations, AWS's traffic toward you can use either. To make one primary, tag your prefixes with the [local preference communities](#private-and-transit-vifs) on each VIF.
 
 ## Encryption: MACsec and VPNs over Direct Connect
 

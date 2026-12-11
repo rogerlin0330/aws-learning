@@ -24,9 +24,9 @@ Kendra handles three kinds of question:
 
 ## Key concepts
 
-- **Index:** the searchable data, organised so it can be searched efficiently. Kendra searches the index, not the source.
+- **Index:** the searchable data, organized so it can be searched efficiently. Kendra searches the index, not the source.
 - **Data source:** where the original data lives. Kendra connects to it and indexes from it. Examples include S3, Confluence, Google Workspace, RDS, OneDrive, Salesforce, the Kendra web crawler, WorkDocs, and FSx.
-- **Synchronisation:** a schedule keeps the index current with its data source.
+- **Synchronization:** a schedule keeps the index current with its data source.
 - **Documents:** what gets indexed, either structured (such as FAQs) or unstructured (such as HTML, PDFs, and text).
 - **AWS integration:** [IAM](iam.md) for security and IAM Identity Center (formerly AWS SSO) for single sign-on.
 

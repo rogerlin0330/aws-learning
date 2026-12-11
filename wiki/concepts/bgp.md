@@ -39,9 +39,9 @@ By default, BGP pays no attention to link speed, latency, or load. It compares p
 
 ## Walking Through the Example
 
-![Map of Australia with three BGP autonomous systems: Brisbane (ASN 200, 10.16.0.0/16), Adelaide (ASN 201, 10.17.0.0/16), and Alice Springs (ASN 202, 10.18.0.0/16). Brisbane to Adelaide and Adelaide to Alice Springs are 1 Gbps fibre links; Brisbane to Alice Springs is a 5 Mbps satellite link. Each site's route table lists destination, next hop, and AS path, with direct routes in pink and longer indirect routes in blue. A red entry in Brisbane's table shows the satellite route to 10.18.0.0/16 with AS path 202,202,202,i after AS path prepending, which makes the fibre path through Adelaide (201,202,i) shorter. Notes say BGP exchanges the shortest AS path, so Brisbane would use the satellite link by default even though the longer fibre would perform better, and that AS path prepending can make the satellite path look longer](../assets/bgp-as-path-architecture.png)
+![Map of Australia with three BGP autonomous systems: Brisbane (ASN 200, 10.16.0.0/16), Adelaide (ASN 201, 10.17.0.0/16), and Alice Springs (ASN 202, 10.18.0.0/16). Brisbane to Adelaide and Adelaide to Alice Springs are 1 Gbps fiber links; Brisbane to Alice Springs is a 5 Mbps satellite link. Each site's route table lists destination, next hop, and AS path, with direct routes in pink and longer indirect routes in blue. A red entry in Brisbane's table shows the satellite route to 10.18.0.0/16 with AS path 202,202,202,i after AS path prepending, which makes the fiber path through Adelaide (201,202,i) shorter. Notes say BGP exchanges the shortest AS path, so Brisbane would use the satellite link by default even though the longer fiber would perform better, and that AS path prepending can make the satellite path look longer](../assets/bgp-as-path-architecture.png)
 
-Three sites form a ring. Brisbane to Adelaide and Adelaide to Alice Springs are 1 Gbps fibre. Brisbane to Alice Springs is a 5 Mbps satellite link.
+Three sites form a ring. Brisbane to Adelaide and Adelaide to Alice Springs are 1 Gbps fiber. Brisbane to Alice Springs is a 5 Mbps satellite link.
 
 | Site          | ASN | Network      | Router    |
 | ------------- | --- | ------------ | --------- |
@@ -55,7 +55,7 @@ Each route table entry has three parts: the **destination**, the **next hop** (t
 2. **Peerings are configured** between all three pairs of sites.
 3. **Direct routes arrive.** When an AS advertises a route, it **prepends its own ASN** to the AS_PATH. Adelaide advertises `10.17.0.0/16` to Brisbane as `201, i` with next hop `10.17.0.1`. Alice Springs advertises `10.18.0.0/16` to Brisbane over the satellite link as `202, i`. The other sites learn the same way, and now every site can reach the other two.
 4. **Indirect routes arrive.** Because it is a ring, there is a second way to each network. Adelaide passes its route to Alice Springs on to Brisbane as `201, 202, i`, with next hop `10.17.0.1`. This route goes through two autonomous systems.
-5. **The shortest AS_PATH wins.** Brisbane now has two routes to Alice Springs: `202, i` over the satellite and `201, 202, i` over the fibre. It prefers the shorter one, the satellite. The longer route stays as a backup. If a site or link fails, BGP withdraws the routes through it and traffic moves to the remaining path.
+5. **The shortest AS_PATH wins.** Brisbane now has two routes to Alice Springs: `202, i` over the satellite and `201, 202, i` over the fiber. It prefers the shorter one, the satellite. The longer route stays as a backup. If a site or link fails, BGP withdraws the routes through it and traffic moves to the remaining path.
 
 BGP also prevents loops: a router rejects a route whose AS_PATH already contains its own ASN, so routes do not circle the ring forever.
 
@@ -63,10 +63,10 @@ BGP also prevents loops: a router rejects a route whose AS_PATH already contains
 
 The satellite is slower and has much higher latency, but BGP chooses it because the path is shorter. To make it a backup only, the Alice Springs administrator can use **AS path prepending**: add its own ASN extra times to the routes it advertises over the satellite link.
 
-Alice Springs advertises `10.18.0.0/16` to Brisbane as `202, 202, 202, i`. Brisbane now compares a path of three ASNs over the satellite with `201, 202, i` over the fibre. The fibre path is shorter, so Brisbane sends traffic for Alice Springs through Adelaide. The satellite route is still there if the fibre fails.
+Alice Springs advertises `10.18.0.0/16` to Brisbane as `202, 202, 202, i`. Brisbane now compares a path of three ASNs over the satellite with `201, 202, i` over the fiber. The fiber path is shorter, so Brisbane sends traffic for Alice Springs through Adelaide. The satellite route is still there if the fiber fails.
 
 > [!warning] Gotcha: prepending steers traffic coming in, not traffic going out
-> Prepending changes how **other** networks reach you, because it changes the routes you advertise. In the example, Brisbane-to-Alice Springs traffic moves to the fibre. Traffic from Alice Springs to Brisbane still follows Alice Springs' own best route, which is still the direct satellite path (`200, i`). The two directions now take different paths. This is called **asymmetric routing**. To move both directions, Alice Springs must also prefer the fibre for its outbound traffic, usually with **local preference**, or Brisbane must prepend too.
+> Prepending changes how **other** networks reach you, because it changes the routes you advertise. In the example, Brisbane-to-Alice Springs traffic moves to the fiber. Traffic from Alice Springs to Brisbane still follows Alice Springs' own best route, which is still the direct satellite path (`200, i`). The two directions now take different paths. This is called **asymmetric routing**. To move both directions, Alice Springs must also prefer the fiber for its outbound traffic, usually with **local preference**, or Brisbane must prepend too.
 
 ### AS_PATH length is not the first tie-breaker
 

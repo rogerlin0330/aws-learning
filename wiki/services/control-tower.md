@@ -1,7 +1,7 @@
 ---
 title: AWS Control Tower
 type: service
-tags: [iam_accounts_and_aws_organisations, control-tower, governance]
+tags: [iam_accounts_and_aws_organizations, control-tower, governance]
 certs: [aws-saa]
 updated: 2026-12-11
 ---

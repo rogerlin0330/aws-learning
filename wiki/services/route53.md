@@ -53,7 +53,7 @@ A **hosted zone** is a DNS database for a specific domain — the container for 
 ![Route 53 hosted zones summary: a hosted zone is a zone file hosted in AWS on four managed name servers (shown stacked on the right inside a RECORDS box); it can be public (reachable on the internet) or private (linked to one or more VPCs), and it stores DNS records, also called record sets](../assets/R53-function-hosted-zones.png)
 
 > [!note] Records vs record sets
-> Inside the Route 53 console, DNS records are labelled **record sets**. There is a tiny technical distinction (a record set groups records of the same name and type), but for study purposes treat **records ≈ record sets** — they refer to the same thing.
+> Inside the Route 53 console, DNS records are labeled **record sets**. There is a tiny technical distinction (a record set groups records of the same name and type), but for study purposes treat **records ≈ record sets** — they refer to the same thing.
 
 ### Zone vs hosting — two separable things
 
@@ -147,7 +147,7 @@ Registering a domain *looks* like one action, but Route 53 is really doing **two
 Three more terms keep the roles straight:
 
 - **Registry** — the entity that owns a specific TLD's zone (for `.org` it is **PIR**, Public Interest Registry). It is *not* the registrar.
-- **Registrar** — a company authorised to register domains *with* a registry on customers' behalf.
+- **Registrar** — a company authorized to register domains *with* a registry on customers' behalf.
 - **NS delegation records** — the entry the registry adds to the TLD zone, pointing the domain at its 4 name servers. This is the **handshake** that links registrar to host, and it is present in **every** configuration below.
 
 > [!warning] Gotcha
@@ -159,9 +159,9 @@ Three more terms keep the roles straight:
 
 The traditional setup: you pay R53 to register, and R53 also hosts the zone. The R53 registrar liaises with the R53 hosting side to create a public hosted zone with 4 name servers, then hands the **registration fee + domain name + 4 NS** to the registry (PIR for `.org`), which adds the NS delegation records to the TLD. You pay **once** to register plus a **monthly** hosting fee.
 
-![Route 53 acting as both registrar and DNS host: a left purple "Registered Domains" panel where a person registers and pays the per-year fee, a right purple "Public Hosted Zone" panel holding the 4 name servers and zone file for animals4life.org with a monthly fee, internal orange arrows creating the hosted zone and returning the 4 NS to the registrar, and red arrows where the PIR registry adds NS delegation records into the TLD — both panels the same colour to signal both roles belong to R53](../assets/R53-interoperability-both.png)
+![Route 53 acting as both registrar and DNS host: a left purple "Registered Domains" panel where a person registers and pays the per-year fee, a right purple "Public Hosted Zone" panel holding the 4 name servers and zone file for animals4life.org with a monthly fee, internal orange arrows creating the hosted zone and returning the 4 NS to the registrar, and red arrows where the PIR registry adds NS delegation records into the TLD — both panels the same color to signal both roles belong to R53](../assets/R53-interoperability-both.png)
 
-The visual "tell" across all three diagrams: **panel colour = ownership**. Purple = Route 53; green/teal (with Hover branding) = third party. Whichever side is green is the part R53 is *not* doing.
+The visual "tell" across all three diagrams: **panel color = ownership**. Purple = Route 53; green/teal (with Hover branding) = third party. Whichever side is green is the part R53 is *not* doing.
 
 ### Route 53 as registrar only
 
@@ -219,7 +219,7 @@ The CNAME restriction at the zone apex (naked domain) is a DNS standard limitati
 
 Route 53 can make routing decisions based on health, geography, and load — going well beyond basic DNS.
 
-| Policy | Behaviour | Health checks |
+| Policy | Behavior | Health checks |
 | --- | --- | --- |
 | Simple | Single record | **Not supported** — a simple record can't be associated with a health check |
 | Weighted | Split traffic by percentage (A/B testing, gradual migration) | **Optional** — an unhealthy record is skipped and the draw repeats (the total weight is unchanged) |
@@ -239,7 +239,7 @@ Weighted routing controls **how often each of several same-name records is retur
 
 You assign each same-name record a **weight**. Route 53 sums all the weights for that name into a **total weight**, then returns each record with probability `record weight ÷ total weight`. Weights do **not** have to add up to 100: three `www` records weighted 40, 40, and 20 total 100 and so happen to read directly as 40 %, 40 %, and 20 %, but the same formula applies for any values.
 
-![Route 53 weighted routing: three same-name www A records weighted 40/40/20 summing to a total weight of 100, returned 40%/40%/20% of the time, with callouts for zero-weight behaviour and health-check interaction](../assets/R53-weighted-routing.png)
+![Route 53 weighted routing: three same-name www A records weighted 40/40/20 summing to a total weight of 100, returned 40%/40%/20% of the time, with callouts for zero-weight behavior and health-check interaction](../assets/R53-weighted-routing.png)
 
 ### Zero weight and health checks
 
@@ -256,7 +256,7 @@ Latency-based routing returns the record expected to give the user the **lowest 
 Each same-name record is tagged with the **AWS region** where its infrastructure lives — you get **one record per name per region**. AWS maintains a **latency database** of the latency between user locations and AWS regions. At resolution time Route 53:
 
 1. Determines the user's approximate location with an **IP-geolocation lookup** (see note below).
-2. Looks up the modelled latency from that location to each tagged region.
+2. Looks up the modeled latency from that location to each tagged region.
 3. Returns the record for the region with the **lowest estimated latency that is also healthy**. If the lowest-latency record is unhealthy, the **next-lowest** healthy record is returned instead.
 
 ![Route 53 latency-based routing: three same-name records tagged us-east-1/us-west-1/ap-southeast-2, a user in Australia matched against AWS's latency database where ap-southeast-2 (42 ms) beats us-west-1 (280) and us-east-1 (400), returning the ap-southeast-2 record](../assets/R53-latency-based-routing.png)
@@ -325,7 +325,7 @@ You define **rules**, each specifying where a resource lives:
 
 Each rule also takes a **bias** that changes how the distance calculation is performed rather than using raw distance:
 
-- A **positive (`+`) bias grows** a resource's effective service area, pulling in more surrounding traffic — and correspondingly **shrinks neighbouring** regions.
+- A **positive (`+`) bias grows** a resource's effective service area, pulling in more surrounding traffic — and correspondingly **shrinks neighboring** regions.
 - A **negative (`-`) bias shrinks** it.
 
 ![Route 53 geoproximity routing: three resources in America, the UK, and Australia each with a tinted service area, where a large plus bias on the Australian resource expands its area across the Middle East so Saudi Arabian users route to Australia instead of the geographically closer UK](../assets/R53-geoproximity-routing.png)
@@ -387,7 +387,7 @@ Each checker probes the endpoint independently. Route 53 aggregates the results:
 - Otherwise → **unhealthy**, and the record is normally excluded from DNS responses
 
 > [!tip] Exam Tip
-> The 18 % aggregation makes Route 53 health checks resilient to localised network failures — a checker in one region failing to reach your endpoint will not, on its own, mark you down.
+> The 18 % aggregation makes Route 53 health checks resilient to localized network failures — a checker in one region failing to reach your endpoint will not, on its own, mark you down.
 
 ### Endpoint check types
 

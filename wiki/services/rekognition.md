@@ -15,15 +15,15 @@ Amazon Rekognition (with a K) is a deep learning image and video analysis servic
 The lesson lists what Rekognition can find in images and video:
 
 - **Objects and animals**, such as cats, dogs, or a hot dog
-- **People**, including recognising celebrities
-- **Text**, such as licence plates or the words in a meme
+- **People**, including recognizing celebrities
+- **Text**, such as license plates or the words in a meme
 - **Activities**, what people are doing
 - **Content moderation**, whether an image or video is safe
 - **Faces**: face **detection** (there is a face), face **analysis** (attributes such as emotion, eyes open, apparent gender), and face **comparison** (is this the same person as a known face)
 
 The lesson also lists **pathing**, tracking how people move through a video, with post-game sports analysis as the example. That feature no longer exists: see [Changes since the lecture](#changes-since-the-lecture).
 
-Pricing is per image analysed, or per minute of video.
+Pricing is per image analyzed, or per minute of video.
 
 ## Event-driven architecture
 
@@ -33,14 +33,14 @@ Rekognition is called through an API, so it fits naturally into event-driven des
 
 1. An image of two pets is uploaded to an [S3](s3.md) bucket.
 2. An [S3 event notification](s3.md#event-notifications) invokes a [Lambda](lambda.md) function.
-3. The function calls Rekognition to analyse the image, and Rekognition returns the results.
+3. The function calls Rekognition to analyze the image, and Rekognition returns the results.
 4. The function stores the metadata, with a link to the image, in [DynamoDB](dynamodb.md) for further business processing.
 
 The [AWS Machine Learning Services](../concepts/machine-learning-services.md#event-driven-image-analysis) page shows how the same pattern applies to other AI services.
 
 ## Live video
 
-Rekognition can also analyse **live video** by reading from [Kinesis Video Streams](kinesis.md#kinesis-video-streams). The lesson's example is face recognition on security camera footage, telling a property's owner apart from an intruder. The Kinesis page has a worked diagram of this design, with a face collection of known people and alerts through Lambda and SNS.
+Rekognition can also analyze **live video** by reading from [Kinesis Video Streams](kinesis.md#kinesis-video-streams). The lesson's example is face recognition on security camera footage, telling a property's owner apart from an intruder. The Kinesis page has a worked diagram of this design, with a face collection of known people and alerts through Lambda and SNS.
 
 As of 2026-04-30, **streaming video analysis** is closed to new customers; accounts that used it in the previous 12 months keep access ([Rekognition video features](https://aws.amazon.com/rekognition/video-features/), checked 2026-12-03).
 
@@ -50,7 +50,7 @@ As of 2026-04-30, **streaming video analysis** is closed to new customers; accou
 - **Streaming video analysis and batch image content moderation** closed to new customers on 2026-04-30. AWS says other Rekognition features are not affected ([Rekognition document history](https://docs.aws.amazon.com/rekognition/latest/dg/document-history.html), checked 2026-12-03).
 
 > [!tip] Exam Tip
-> The lesson's rule: if a question needs **general analysis of images or video** (content, emotion, text, activities, faces), default to Rekognition. "Analyse an image when it is uploaded to S3" is the S3 event, Lambda, Rekognition pipeline above.
+> The lesson's rule: if a question needs **general analysis of images or video** (content, emotion, text, activities, faces), default to Rekognition. "Analyze an image when it is uploaded to S3" is the S3 event, Lambda, Rekognition pipeline above.
 
 > [!warning] Gotcha
 > Rekognition can read text in a photo, but extracting **forms, tables, receipts, or ID fields from documents** is [Textract](textract.md).

@@ -8,14 +8,14 @@ updated: 2026-11-04
 
 # Serverless Architecture
 
-**Serverless** is a *software* architecture (not a hardware one) whose goal is to manage **few, if any, servers** — because servers carry overhead in the form of **cost, administration, and risk**. There *are* still servers running behind the scenes; the point is that *you* don't manage them. This is the concrete, service-by-service realisation of the abstract "event-driven, consume-only-when-working" end state from [Architecture Evolution](architecture-evolution.md#stage-6-event-driven).
+**Serverless** is a *software* architecture (not a hardware one) whose goal is to manage **few, if any, servers** — because servers carry overhead in the form of **cost, administration, and risk**. There *are* still servers running behind the scenes; the point is that *you* don't manage them. This is the concrete, service-by-service realization of the abstract "event-driven, consume-only-when-working" end state from [Architecture Evolution](architecture-evolution.md#stage-6-event-driven).
 
 Serverless blends the best parts of two other patterns:
 
 - **Microservices** — break the application into small, independent pieces.
 - **Event-driven architecture** — nothing runs until an event requires it.
 
-It pushes decomposition even further than [microservices](architecture-evolution.md#stage-5-microservices): an application becomes a collection of small, specialised **functions** that start up, do one thing well, and stop. In AWS this is **[Lambda](../services/lambda.md)** (a Function-as-a-Service / FaaS product); other clouds have equivalents (e.g. Azure Functions), and the specific technology matters less than the *pattern*.
+It pushes decomposition even further than [microservices](architecture-evolution.md#stage-5-microservices): an application becomes a collection of small, specialized **functions** that start up, do one thing well, and stop. In AWS this is **[Lambda](../services/lambda.md)** (a Function-as-a-Service / FaaS product); other clouds have equivalents (e.g. Azure Functions), and the specific technology matters less than the *pattern*.
 
 Core properties of these function environments:
 
@@ -87,7 +87,7 @@ A user pool can be added when the app needs managed registration or a consistent
 ## Course-vs-Reality Discrepancies
 
 > [!warning] Elastic Transcoder has been discontinued
-> The course transcript repeatedly names **AWS Elastic Transcoder** as the media service. **AWS discontinued Amazon Elastic Transcoder on November 13, 2025** — after that date the console and its resources are no longer accessible, and it was already unavailable to new accounts before then. The replacement is **AWS Elemental MediaConvert** (which is what the diagram now shows). For the SAA-C03 exam, questions may still reference Elastic Transcoder *or* MediaConvert. Learn the **role** — a managed, file-based video transcoding service that takes a master file and outputs multiple renditions — and treat the two names as interchangeable for that role. Don't memorise Elastic Transcoder as a "live" service. Sources: [AWS Elastic Transcoder details page](https://aws.amazon.com/elastictranscoder/details/); [AWS migration blog](https://aws.amazon.com/blogs/media/migrating-workflows-from-amazon-elastic-transcoder-to-aws-elemental-mediaconvert/).
+> The course transcript repeatedly names **AWS Elastic Transcoder** as the media service. **AWS discontinued Amazon Elastic Transcoder on November 13, 2025** — after that date the console and its resources are no longer accessible, and it was already unavailable to new accounts before then. The replacement is **AWS Elemental MediaConvert** (which is what the diagram now shows). For the SAA-C03 exam, questions may still reference Elastic Transcoder *or* MediaConvert. Learn the **role** — a managed, file-based video transcoding service that takes a master file and outputs multiple renditions — and treat the two names as interchangeable for that role. Don't memorize Elastic Transcoder as a "live" service. Sources: [AWS Elastic Transcoder details page](https://aws.amazon.com/elastictranscoder/details/); [AWS migration blog](https://aws.amazon.com/blogs/media/migrating-workflows-from-amazon-elastic-transcoder-to-aws-elemental-mediaconvert/).
 
 > [!note] Diagram vs. transcript naming
 > The narration calls the service **AWS Elastic Transcoder** throughout, but the diagram labels it **AWS Elemental MediaConvert** — Cantrill updating the *diagram* to reflect current AWS while the *audio* still says the old name. For the exam, understand the role ("managed transcoding service"), not the brand.
@@ -97,10 +97,10 @@ A user pool can be added when the app needs managed registration or a consistent
 - **"Serverless" is not "no servers."** Servers exist; you just don't manage them. A question framing serverless as literally serverless is testing this.
 - **Third-party token to AWS access = Cognito.** If a scenario logs users in via Google/Facebook and then needs AWS access, the exchange service is **Cognito** (returning **temporary** credentials). Don't pick IAM users.
 - **5,000 IAM users per account** is the trigger figure that pushes you toward federated/third-party identity for consumer-facing apps. Large or unknown user counts mean **not** IAM users.
-- **S3 static website + client-side JavaScript** is a fully serverless front end — no compute. Recognise "download HTML/JS from S3, JS runs in browser" as the front-end pattern.
+- **S3 static website + client-side JavaScript** is a fully serverless front end — no compute. Recognize "download HTML/JS from S3, JS runs in browser" as the front-end pattern.
 - **S3 event, then Lambda** is the canonical event-driven trigger. "Object uploaded, then process it" means an S3 event notification invoking Lambda.
 - **Idle serverless is approximately zero cost** (consumption-based billing). Any answer implying persistent/always-on compute cost for a serverless design is wrong.
-- **Don't select Elastic Transcoder** as a current service in a "which service today" question — but recognise it if the exam still references it. The transcoding *role* answer is **MediaConvert**.
+- **Don't select Elastic Transcoder** as a current service in a "which service today" question — but recognize it if the exam still references it. The transcoding *role* answer is **MediaConvert**.
 
 ## Quick-Reference Table
 
@@ -120,7 +120,7 @@ A user pool can be added when the app needs managed registration or a consistent
 
 ## References
 
-- [Architecture Evolution — Coupling, Queues & Event-Driven](architecture-evolution.md) — the abstract progression this pattern concretises
+- [Architecture Evolution — Coupling, Queues & Event-Driven](architecture-evolution.md) — the abstract progression this pattern concretizes
 - [AWS Lambda](../services/lambda.md) — the FaaS compute primitive
 - [Step Functions](../services/step-functions.md) — the state-machine orchestration layer for multi-step serverless workflows
 - [S3](../services/s3.md) — static hosting, object storage, and event notifications

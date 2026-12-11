@@ -130,7 +130,7 @@ That is a 2:1 consolidation for two apps, and the savings compound dramatically 
 
 ## ALB Deep Dive: a True Layer 7 Load Balancer
 
-An ALB listens on **HTTP or HTTPS only**, and because it understands those protocols it can inspect and make decisions on **content type, cookies, custom headers, user location, and application behaviour** — none of which an NLB can see.
+An ALB listens on **HTTP or HTTPS only**, and because it understands those protocols it can inspect and make decisions on **content type, cookies, custom headers, user location, and application behavior** — none of which an NLB can see.
 
 > [!warning] Gotcha — HTTP/HTTPS only
 > The flip side of being a true L7 device: an ALB understands *only* HTTP/HTTPS. It **cannot** handle other Layer 7 protocols (SMTP, SSH, custom gaming protocols), and it **cannot** listen directly on TCP, UDP, or TLS. A non-web protocol in the scenario rules the ALB out.
@@ -188,7 +188,7 @@ Because an NLB does not understand HTTP/HTTPS, a **TCP listener** forwards TCP *
 > **Unbroken, end-to-end encryption from client to instance means an NLB with a TCP listener** — never an ALB. If a question requires forwarding encrypted connections to instances *without terminating them on the load balancer*, the answer is NLB.
 
 > [!warning] Gotcha — TCP listener vs TLS listener
-> An NLB *also* supports a **TLS listener**, which **does terminate** TLS on the NLB (and therefore needs a certificate) — useful for TLS offload. The unbroken end-to-end behaviour is specific to the **TCP listener**, where the NLB never decrypts. Don't conflate the two ([NLB listeners](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html)).
+> An NLB *also* supports a **TLS listener**, which **does terminate** TLS on the NLB (and therefore needs a certificate) — useful for TLS offload. The unbroken end-to-end behavior is specific to the **TCP listener**, where the NLB never decrypts. Don't conflate the two ([NLB listeners](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html)).
 
 ### PrivateLink
 
@@ -218,7 +218,7 @@ Bridging is the ALB default because terminating the connection strips the SSL wr
 
 ### Pass-through (NLB, TCP listener)
 
-- **NLB with a TCP listener**: the NLB **never decrypts anything** — one encrypted tunnel from client to backend instance, end to end (the same behaviour described under [unbroken end-to-end encryption](#unbroken-end-to-end-encryption-tcp-pass-through) above).
+- **NLB with a TCP listener**: the NLB **never decrypts anything** — one encrypted tunnel from client to backend instance, end to end (the same behavior described under [unbroken end-to-end encryption](#unbroken-end-to-end-encryption-tcp-pass-through) above).
 - Certificate lives on the **instances only** — never on the load balancer, **never exposed to AWS**. For stronger key control, the instances can keep the private key in **[CloudHSM](cloudhsm.md#ssltls-offload-for-web-servers)**, which performs the handshake's private-key operation so the key never sits on the instance disk.
 - The NLB balances on what it *can* see: source/destination IP and port.
 
@@ -285,7 +285,7 @@ By default there is **no stickiness**: every request is routed independently acr
 > [!warning] Gotcha — stickiness causes uneven backend load
 > A single heavy user is pinned to one server for the duration. Stickiness undermines the fair balancing you deployed a load balancer to get — on the exam, "uneven load across backend instances" with stickiness in the scenario points at stickiness as the **cause**.
 
-**The architect's answer:** design **stateless instances** and externalise session state — DynamoDB (the course's canonical example) or [ElastiCache](elasticache.md#session-state-for-stateless-servers). Then there are no cookies, no pinning, fully fair balancing, and instances become disposable, which is what [Auto Scaling](ec2-auto-scaling.md) needs anyway. This is the same conclusion as the [scaling pattern page](../patterns/scaling.md): sticky sessions are a migration aid, not the proper fix.
+**The architect's answer:** design **stateless instances** and externalize session state — DynamoDB (the course's canonical example) or [ElastiCache](elasticache.md#session-state-for-stateless-servers). Then there are no cookies, no pinning, fully fair balancing, and instances become disposable, which is what [Auto Scaling](ec2-auto-scaling.md) needs anyway. This is the same conclusion as the [scaling pattern page](../patterns/scaling.md): sticky sessions are a migration aid, not the proper fix.
 
 ### Two stickiness types, not one
 
@@ -305,11 +305,11 @@ Other current-reality footnotes ([sticky sessions docs](https://docs.aws.amazon.
 - **WebSocket connections are inherently sticky.**
 
 > [!tip] Exam Tip — lost carts have two answers
-> A question describing **lost shopping carts or repeated logins** has two possible answers: **stickiness** is the *quick fix*; **externalising state** (DynamoDB / ElastiCache) is the *well-architected* answer. Read for which one the question wants — "best practice", "scalable", or "even load distribution" wording points to stateless.
+> A question describing **lost shopping carts or repeated logins** has two possible answers: **stickiness** is the *quick fix*; **externalizing state** (DynamoDB / ElastiCache) is the *well-architected* answer. Read for which one the question wants — "best practice", "scalable", or "even load distribution" wording points to stateless.
 
-## The Decision Framework (Memorise This)
+## The Decision Framework (Memorize This)
 
-Memorise the short list of **reasons to choose an NLB**. If the scenario matches none of them, **default to ALB**.
+Memorize the short list of **reasons to choose an NLB**. If the scenario matches none of them, **default to ALB**.
 
 Choose an **NLB** when you need:
 
@@ -332,7 +332,7 @@ Otherwise choose an **ALB**: its Layer 7 features (rules, host/path routing, hea
 | Listener protocols                               | **HTTP, HTTPS** only                            | **TCP, UDP, TCP_UDP, TLS**                                                |
 | Understands HTTP / headers / cookies             | Yes                                             | No                                                                        |
 | Host / path / header / query / source-IP routing | Yes (rules)                                     | No                                                                        |
-| SSL/TLS behaviour                                | **Always terminated** on the LB (cert required) | **TCP listener = pass-through** (unbroken); **TLS listener = terminates** |
+| SSL/TLS behavior                                 | **Always terminated** on the LB (cert required) | **TCP listener = pass-through** (unbroken); **TLS listener = terminates** |
 | Unbroken end-to-end encryption to instances      | No                                              | Yes (TCP listener)                                                        |
 | Performance / latency                            | Higher latency                                  | Much lower latency; millions of requests/sec                              |
 | Static IP addresses                              | No (DNS name only)                              | Yes (Elastic IP; whitelisting)                                            |
@@ -372,11 +372,11 @@ Per AWS, GWLB operates at layer 3 of the OSI model, listens for all IP packets a
 
 **How to read this diagram.** The layout is not a left-to-right flow — it is two VPC containers side by side with a numbered packet trace (1 through 16) weaving between them. Read it in three passes.
 
-**Context bar (top).** Outside both VPCs sits the client laptop and the internet gateway, joined by arrows `1` (inbound, pink) and `16` (outbound, blue). **Pink arrows are the inbound/request direction; blue arrows are the return/response direction** — this colour coding holds throughout the diagram and is the fastest way to orient yourself in the middle of the trace. To the right of the IGW is the **ingress (gateway) route table** — three rows, with `10.16.0.0/16 → LOCAL`, `10.16.32.0/20 → GWLBE1`, and `10.16.96.0/20 → GWLBE2`. The callout beside it states the rule this table implements: traffic destined for the ALB subnets is directed to the Gateway Endpoint **in the same AZ**. This table is attached to the IGW, not to a subnet — that is what makes it a *gateway* route table.
+**Context bar (top).** Outside both VPCs sits the client laptop and the internet gateway, joined by arrows `1` (inbound, pink) and `16` (outbound, blue). **Pink arrows are the inbound/request direction; blue arrows are the return/response direction** — this color coding holds throughout the diagram and is the fastest way to orient yourself in the middle of the trace. To the right of the IGW is the **ingress (gateway) route table** — three rows, with `10.16.0.0/16 → LOCAL`, `10.16.32.0/20 → GWLBE1`, and `10.16.96.0/20 → GWLBE2`. The callout beside it states the rule this table implements: traffic destined for the ALB subnets is directed to the Gateway Endpoint **in the same AZ**. This table is attached to the IGW, not to a subnet — that is what makes it a *gateway* route table.
 
 **Main objects (middle band).** Two VPC boxes:
 
-- **catagramVPC** (left, larger) contains two AZ columns. Each column is a vertical stack of three subnets, colour-coded: **green = public, blue = private**. Top to bottom in each column: the GWLBE subnet, the ALB subnet, the application instance subnet. The left column is AZ-A (GWLBE1 `10.16.48.0/20`, ALB `10.16.32.0/20`, app `10.16.80.0/20`); the right column is AZ-B (GWLBE2 `10.16.112.0/20`, ALB `10.16.96.0/20`, app `10.16.144.0/20`). Note the diagram draws the ALB icon in *both* columns — that is one ALB spanning two AZs, not two load balancers.
+- **catagramVPC** (left, larger) contains two AZ columns. Each column is a vertical stack of three subnets, color-coded: **green = public, blue = private**. Top to bottom in each column: the GWLBE subnet, the ALB subnet, the application instance subnet. The left column is AZ-A (GWLBE1 `10.16.48.0/20`, ALB `10.16.32.0/20`, app `10.16.80.0/20`); the right column is AZ-B (GWLBE2 `10.16.112.0/20`, ALB `10.16.96.0/20`, app `10.16.144.0/20`). Note the diagram draws the ALB icon in *both* columns — that is one ALB spanning two AZs, not two load balancers.
 - **securityVPC** (right) contains the GWLB icon at top and, below it, a pair of subnets holding the appliance instances. The **pink/salmon triangle** fanning down from the GWLB to the appliances represents the GENEVE tunnels — the callout beside it reads "Packets are encapsulated through to the appliances," and "Original SRC and DST are maintained."
 
 Three route tables float in the middle of the catagramVPC box, each a two-row table. Match each to its subnet by position, not by proximity alone:
@@ -418,7 +418,7 @@ Before starting, fix three addresses in mind: the **client's public IP** (source
 > [!tip] This is the loop-prevention step
 > That table contains **no route pointing at GWLBE2** — the route that sent traffic *to* the endpoint lives in the IGW's ingress table, a different table entirely. The packet cannot be re-captured.
 
-**Step 8 — ALB to application instance.** Standard ALB behaviour: it terminates the connection, picks a target from its target group, and forwards to the app instance in `10.16.144.0/20`. Everything from here down is ordinary application architecture — GWLB is finished with the inbound leg.
+**Step 8 — ALB to application instance.** Standard ALB behavior: it terminates the connection, picks a target from its target group, and forwards to the app instance in `10.16.144.0/20`. Everything from here down is ordinary application architecture — GWLB is finished with the inbound leg.
 
 **Outbound: response (blue).**
 
@@ -509,7 +509,7 @@ Unlike traditional network firewalls that operate at the network layer, WAF oper
 Concretely: a bank running an online portal plus an SFTP batch flow to a clearing house needs **both**. WAF on the ALB catches a `' OR '1'='1` SQL-injection login POST before it reaches the targets — GWLB could never do that cleanly, since at layer 3 the request is just opaque (often encrypted) TCP segments. But WAF structurally *cannot* help with the three things GWLB is for: (1) the **SFTP flow is not HTTP**, so WAF has nothing to attach to; (2) **compliance mandates a specific vendor** (regulator-approved Palo Alto rule set, audit evidence, runbooks) that "we used AWS WAF instead" does not satisfy; and (3) **egress inspection** — catching a compromised instance beaconing out to a command-and-control server on an arbitrary port, which WAF is not in the path for at all.
 
 > [!tip] Exam Tip — WAF vs GWLB
-> They are complementary layers of defence in depth. A question about **SQL injection or XSS** wants **WAF**. A question about a **third-party firewall vendor, IDS/IPS, non-HTTP protocols, or egress inspection** wants **GWLB**.
+> They are complementary layers of defense in depth. A question about **SQL injection or XSS** wants **WAF**. A question about a **third-party firewall vendor, IDS/IPS, non-HTTP protocols, or egress inspection** wants **GWLB**.
 
 **Why not just run the appliance on an inline EC2 instance?** You can, and it degrades predictably: **scaling mismatch** (ten app instances become a hundred; appliance capacity must be wired in manually), **tight coupling** (appliance dies and the application behind it is unreachable), **route table churn** (steering means pointing routes at specific ENIs, edited every time the fleet changes), and **impractical multi-tenancy** (sharing one appliance fleet across many application VPCs needs a stable, VPC-crossing insertion point — precisely what GWLBE plus PrivateLink provides). GWLB replaces per-instance wiring with a stable endpoint that never changes, while the fleet behind it scales freely in an [Auto Scaling group](ec2-auto-scaling.md).
 
@@ -519,7 +519,7 @@ The [16-step trace](#the-numbered-trace-steps-116) above is a **north-south ingr
 
 - **North-south ingress** — inbound internet traffic, captured by the IGW ingress route table (the diagram).
 - **Egress** — outbound traffic to the internet, captured by a `0.0.0.0/0 → GWLBE` default route in the workload subnet.
-- **East-west** — traffic between VPCs (or between subnets/tiers), captured by routing the inter-VPC path through a GWLBE. Centralising this across many VPCs is the classic **appliance/inspection-VPC behind a Transit Gateway** pattern.
+- **East-west** — traffic between VPCs (or between subnets/tiers), captured by routing the inter-VPC path through a GWLBE. Centralizing this across many VPCs is the classic **appliance/inspection-VPC behind a Transit Gateway** pattern.
 
 Two worked examples show why an appliance behind GWLB catches what port/IP firewalls and WAF cannot:
 
@@ -528,7 +528,7 @@ Two worked examples show why an appliance behind GWLB catches what port/IP firew
 > [!tip] Why GWLB and not just a security group
 > Security groups and NACLs filter on **IP and port only**. The moment the requirement is "inspect the *content* of otherwise-allowed traffic" — malware signatures, exploit payloads, App-ID — you need an appliance in the path, and GWLB is how you insert one transparently and at scale.
 
-**Egress — patch-download antivirus (supply-chain defence).** A fleet of 100 Linux servers runs `yum update` / `apt-get upgrade` weekly against public repos, where a poisoned upstream package is a real supply-chain risk. A `0.0.0.0/0 → GWLBE` route sends all outbound traffic to a Fortinet FortiGate appliance whose AV and IPS engines scan the download; a payload matching a known malicious signature has its TCP connection reset (the server sees "connection reset", the download fails) before anything reaches the workload. This is the same **non-HTTP, arbitrary-port egress** case that WAF cannot touch at all.
+**Egress — patch-download antivirus (supply-chain defense).** A fleet of 100 Linux servers runs `yum update` / `apt-get upgrade` weekly against public repos, where a poisoned upstream package is a real supply-chain risk. A `0.0.0.0/0 → GWLBE` route sends all outbound traffic to a Fortinet FortiGate appliance whose AV and IPS engines scan the download; a payload matching a known malicious signature has its TCP connection reset (the server sees "connection reset", the download fails) before anything reaches the workload. This is the same **non-HTTP, arbitrary-port egress** case that WAF cannot touch at all.
 
 > [!tip] High availability is a headline GWLB reason, not a footnote
 > GWLB **health-checks the appliance fleet** and reroutes flows away from an unhealthy appliance automatically. The alternative — hardcoding one appliance's ENI as a route-table next hop — means that single appliance's failure takes out inspection (or connectivity) for everything behind it. GWLB turns a fragile single box into an [Auto Scaling](ec2-auto-scaling.md) fleet reachable through one stable endpoint.
@@ -626,7 +626,7 @@ At step 7 the destination is the ALB's private IP (inside the VPC CIDR) so **LOC
 | Mode selector     | The **listener protocol** decides: TCP listener = pass-through; HTTPS/TLS listener = terminated                                                                                                                                         |
 | Stickiness        | **Target-group** setting; `AWSALB` cookie; duration **1 second to 7 days**; breaks on instance failure or cookie expiry; causes uneven load — stateless + external state is the proper fix                                              |
 | PrivateLink       | **NLB only**                                                                                                                                                                                                                            |
-| Decision rule     | Memorise the 5 NLB reasons (E2E encryption, static IPs, performance, non-HTTP, PrivateLink); otherwise **ALB**                                                                                                                          |
+| Decision rule     | Memorize the 5 NLB reasons (E2E encryption, static IPs, performance, non-HTTP, PrivateLink); otherwise **ALB**                                                                                                                          |
 
 ## References
 

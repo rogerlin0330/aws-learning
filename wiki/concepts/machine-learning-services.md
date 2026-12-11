@@ -69,7 +69,7 @@ Rekognition can also read a live stream from [Kinesis Video Streams](../services
 
 ### Conversational bot
 
-A [Lex](../services/lex.md) bot works out what the user wants (the **intent**) and collects the details it needs (the **slots**). It then hands the request to a [Lambda](../services/lambda.md) function to carry it out, such as placing a pizza order. The lesson calls Lambda a natural fit because both are event-driven. Lex also integrates with Amazon Connect for contact centres.
+A [Lex](../services/lex.md) bot works out what the user wants (the **intent**) and collects the details it needs (the **slots**). It then hands the request to a [Lambda](../services/lambda.md) function to carry it out, such as placing a pizza order. The lesson calls Lambda a natural fit because both are event-driven. Lex also integrates with Amazon Connect for contact centers.
 
 ### Language pipelines
 
@@ -111,12 +111,12 @@ The current SAA-C03 exam guide lists eight of these services as in scope under M
 > | Translate text between languages                                    | [Translate](../services/translate.md)     |
 > | Sentiment, entities, key phrases, or PII in text                    | [Comprehend](../services/comprehend.md)   |
 > | Extract text, forms, tables, receipts, or ID fields from scans      | [Textract](../services/textract.md)       |
-> | Analyse images or video for objects, faces, text, or moderation     | [Rekognition](../services/rekognition.md) |
+> | Analyze images or video for objects, faces, text, or moderation     | [Rekognition](../services/rekognition.md) |
 > | Chatbot or voice assistant; "like Alexa"                            | [Lex](../services/lex.md)                 |
 > | Build, train, and host your own ML model                            | [SageMaker AI](../services/sagemaker.md)  |
 
 > [!warning] Gotcha
-> Pairs that sound alike: **Transcribe** is speech to text and **Polly** is text to speech. **Textract** reads documents and **Rekognition** reads images and video (it can find text in a photo, such as a licence plate, but form and table extraction is Textract). **Polly** never translates; put **Translate** in front of it.
+> Pairs that sound alike: **Transcribe** is speech to text and **Polly** is text to speech. **Textract** reads documents and **Rekognition** reads images and video (it can find text in a photo, such as a license plate, but form and table extraction is Textract). **Polly** never translates; put **Translate** in front of it.
 
 ## Further reading
 

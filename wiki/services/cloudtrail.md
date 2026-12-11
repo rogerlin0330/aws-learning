@@ -1,7 +1,7 @@
 ---
 title: AWS CloudTrail
 type: service
-tags: [iam_accounts_and_aws_organisations, cloudtrail, governance, monitoring]
+tags: [iam_accounts_and_aws_organizations, cloudtrail, governance, monitoring]
 certs: [aws-saa]
 updated: 2026-12-11
 ---
@@ -47,7 +47,7 @@ CloudTrail **Insights** is a separate opt-in analysis layer: it establishes a ba
 
 ## Trails: the unit of configuration
 
-A **trail** is how you configure CloudTrail's behaviour: it tells CloudTrail **what** to log and **where** to deliver it. Without a trail you only have the 90-day Event History.
+A **trail** is how you configure CloudTrail's behavior: it tells CloudTrail **what** to log and **where** to deliver it. Without a trail you only have the 90-day Event History.
 
 ### Region scope of a trail
 
@@ -150,7 +150,7 @@ These CloudTrail-sourced events carry `detail-type: "AWS API Call via CloudTrail
 Read it left to right:
 
 - **Left (inputs):** Management Events and Data Events flow as blue dotted arrows *into* the central CloudTrail icon — management by default, data only when enabled.
-- **Centre (the trail):** the red double-headed arrow shows the two scope modes — **One Region** vs **All Regions**.
+- **Center (the trail):** the red double-headed arrow shows the two scope modes — **One Region** vs **All Regions**.
 - **Top / right (outputs):** captured events are delivered out to **CloudWatch Logs** and an **S3 bucket**.
 - **Bottom-right (sources):** the Region (US flag) and Global Services (globe) icons feed back into the trail — a trail ingests both normal regional events and global service events (IAM/STS/CloudFront, delivered to `us-east-1`).
 
@@ -175,7 +175,7 @@ CloudTrail also underpins finer-grained audit stories on other pages: it is the 
 
 | Concept                     | Key fact                                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
-| **Default behaviour**       | 90-day **Event History**, free, **management events only**, no S3 storage                 |
+| **Default behavior**        | 90-day **Event History**, free, **management events only**, no S3 storage                 |
 | **Trail needed for**        | Long-term retention, S3/CloudWatch delivery, data events, customization                   |
 | **Default event type**      | Management events (includes console logins)                                               |
 | **Data events**             | Opt-in, extra cost, high volume (S3 objects, Lambda invokes)                              |

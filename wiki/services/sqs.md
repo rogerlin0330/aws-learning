@@ -89,13 +89,13 @@ Delay queues exist to **build a delay into your processing** — give a downstre
 
 ### In-flight message quotas
 
-*In flight* means received but not yet deleted. Both queue types cap at **120,000 in-flight messages** — adjustable via Service Quotas for standard queues and by contacting AWS Support for FIFO ([SQS service quotas](https://docs.aws.amazon.com/general/latest/gr/sqs-service.html)). Behaviour at the cap depends on the polling mode: **short polling** returns an `OverLimit` error, while **long polling** simply returns nothing until the in-flight count drops.
+*In flight* means received but not yet deleted. Both queue types cap at **120,000 in-flight messages** — adjustable via Service Quotas for standard queues and by contacting AWS Support for FIFO ([SQS service quotas](https://docs.aws.amazon.com/general/latest/gr/sqs-service.html)). Behavior at the cap depends on the polling mode: **short polling** returns an `OverLimit` error, while **long polling** simply returns nothing until the in-flight count drops.
 
 ## Standard vs FIFO Queues
 
 The mental model the course builds the whole comparison on: **standard is a multi-lane highway, FIFO is a single-lane road with no overtaking.** What you trade is performance for preserved order.
 
-![Two-band road diagram comparing SQS queue types: the top pink band, Multi Lane Highway (standard), shows two lanes of message boxes numbered out of sequence (5 and 3 in one lane, 4, 2 and 1 in the other) with a tall vertical capacity arrow labelled scalable and near-unlimited TPS, flask icons for best-effort ordering and at-least-once delivery, and use cases of decoupling, worker pools and batching; the bottom orange band, Single Lane Highway (FIFO), shows one lane in strict order 5, 4, 3, 2, 1 with a much shorter capacity arrow labelled 300 TPS without batching and 3,000 with, flask icons for exactly-once processing and strictly preserved order, the .fifo suffix requirement, and use cases of workflow ordering, command ordering and price adjustments](../assets/sqs-standard-vs-fifo.png)
+![Two-band road diagram comparing SQS queue types: the top pink band, Multi Lane Highway (standard), shows two lanes of message boxes numbered out of sequence (5 and 3 in one lane, 4, 2 and 1 in the other) with a tall vertical capacity arrow labeled scalable and near-unlimited TPS, flask icons for best-effort ordering and at-least-once delivery, and use cases of decoupling, worker pools and batching; the bottom orange band, Single Lane Highway (FIFO), shows one lane in strict order 5, 4, 3, 2, 1 with a much shorter capacity arrow labeled 300 TPS without batching and 3,000 with, flask icons for exactly-once processing and strictly preserved order, the .fifo suffix requirement, and use cases of workflow ordering, command ordering and price adjustments](../assets/sqs-standard-vs-fifo.png)
 
 The relative lengths of the two vertical capacity arrows are doing real work in the diagram — the standard arrow spans the full band, the FIFO one is compressed. That is the trade-off rendered spatially.
 
@@ -134,7 +134,7 @@ Under the hood, FIFO stores data in **partitions**, and the **message group ID i
 
 FIFO's exactly-once and strict-ordering claims come from two distinct mechanisms at two different points.
 
-**Ingest side — `MessageDeduplicationId` protects exactly-once *into* the queue.** A producer that hits a network error or timeout retries, which is the normal way a duplicate is born. Dedup IDs are tracked in a **5-minute window**; a repeat send is **accepted and acknowledged as successful, but the payload is discarded** rather than written to the queue. The success acknowledgement matters — the producer stops retrying, so the duplicate dies quietly. Supply the ID explicitly, or enable **content-based deduplication** (SHA-256 of the message *body*, not its attributes). Provide neither and the send **fails** ([exactly-once processing](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html), [SendMessage API](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html)).
+**Ingest side — `MessageDeduplicationId` protects exactly-once *into* the queue.** A producer that hits a network error or timeout retries, which is the normal way a duplicate is born. Dedup IDs are tracked in a **5-minute window**; a repeat send is **accepted and acknowledged as successful, but the payload is discarded** rather than written to the queue. The success acknowledgment matters — the producer stops retrying, so the duplicate dies quietly. Supply the ID explicitly, or enable **content-based deduplication** (SHA-256 of the message *body*, not its attributes). Provide neither and the send **fails** ([exactly-once processing](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html), [SendMessage API](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html)).
 
 **Consuming side — `MessageGroupId` protects ordering.** Dedup prevents a second *copy* existing; it does not decide which later messages may be delivered while one is in flight. The message group is the ordering unit: messages in the same group are processed one at a time, in strict order, and the group does not advance until the in-flight messages are **deleted or become visible again** ([using the message group ID](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html)). Receive-side detail worth knowing ([FIFO queue delivery logic](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html)):
 
@@ -145,14 +145,14 @@ FIFO's exactly-once and strict-ordering claims come from two distinct mechanisms
 - **Parallelism comes from group count.** One group ID for the whole queue means strictly sequential processing.
 - There is **no quota on the number of message groups** in a FIFO queue ([FIFO queue quotas](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-fifo.html)).
 
-**Standard queues have neither mechanism**, which is exactly why at-least-once is what remains: a producer retry lands as a genuinely separate message, and nothing serialises consumption so nothing preserves order. On top of that, SQS stores messages **redundantly across multiple servers**; if one of those servers is unavailable when the delete request arrives, the surviving copy may be returned on a later receive ([at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html)).
+**Standard queues have neither mechanism**, which is exactly why at-least-once is what remains: a producer retry lands as a genuinely separate message, and nothing serializes consumption so nothing preserves order. On top of that, SQS stores messages **redundantly across multiple servers**; if one of those servers is unavailable when the delete request arrives, the surviving copy may be returned on a later receive ([at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html)).
 
 > [!warning] Gotcha — "exactly-once" does not mean your code runs once
 > The guarantee is about **what reaches the queue**, not what your application executes. A consumer that overruns its visibility timeout, or commits a database write and then crashes before calling `DeleteMessage`, gets the message **delivered a second time — on FIFO exactly as on standard**. No duplicate was introduced into the queue, so the guarantee is intact. **Consumers must be idempotent regardless of queue type**; the usual pattern is tracking processed message IDs in a low-latency store such as DynamoDB.
 
 | Cause of duplicate | Standard | FIFO |
 | --- | --- | --- |
-| Producer resends after no acknowledgement | Duplicate persists | **Prevented** by dedup ID, 5-minute window |
+| Producer resends after no acknowledgment | Duplicate persists | **Prevented** by dedup ID, 5-minute window |
 | Consumer crash or visibility-timeout overrun | Redelivered | **Redelivered too** |
 
 ### Two layers of exclusivity — only one is FIFO-specific
@@ -167,7 +167,7 @@ It is easy to credit FIFO with something both queue types do:
 Receiving a batch of 10 from a **standard** queue already gives you exclusive possession of those 10; that is the visibility timeout, not a FIFO feature. What FIFO adds is the second layer, and its absence is precisely **why standard cannot preserve order** — with no group hold, the next messages flow to whichever consumer polls next, in parallel with your in-flight batch.
 
 > [!warning] Course-vs-current-AWS — `MessageGroupId` now works on standard queues too
-> The course presents `MessageGroupId` as purely a FIFO concept. It is now accepted on **standard** queues, where it does something entirely different: it enables **fair queues**, using the value as a **tenant identifier** to mitigate noisy neighbours. SQS watches how in-flight messages are distributed across tenants and prioritises returning *other* tenants' messages, keeping their dwell time low while the noisy tenant's backlog drains — with virtually unlimited throughput and no limit on tenant count, precisely because nothing is being locked ([fair queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html)). **It does not enforce ordering.** If strict ordering is required, you need a FIFO queue.
+> The course presents `MessageGroupId` as purely a FIFO concept. It is now accepted on **standard** queues, where it does something entirely different: it enables **fair queues**, using the value as a **tenant identifier** to mitigate noisy neighbors. SQS watches how in-flight messages are distributed across tenants and prioritizes returning *other* tenants' messages, keeping their dwell time low while the noisy tenant's backlog drains — with virtually unlimited throughput and no limit on tenant count, precisely because nothing is being locked ([fair queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html)). **It does not enforce ordering.** If strict ordering is required, you need a FIFO queue.
 
 ## Dead-Letter Queues (DLQ)
 
@@ -175,7 +175,7 @@ A **dead-letter queue** handles *reoccurring* failures. Without one, a single "p
 
 A DLQ is **not a special queue type**. It is an ordinary SQS queue that another queue has been configured to dump failed messages into.
 
-![SQS dead-letter queue diagram: a redrive policy note at top-left defines the source queue, the dead-letter queue and the condition, with the trigger stated at top-right as ReceiveCount greater than maxReceiveCount and the message not deleted; the middle dashed box is the source queue, drawn as a left-to-right timeline alternating between a visible message icon and a grey Visibility Timeout block, with blue arrows underneath labelled ReceiveMessage where processing fails and a ReceiveCount incrementing 1, 2, 3, 4, 5; a pink arrow on the right curls down into the bottom dashed dead-letter queue box marked with a tombstone, which notes that the enqueue timestamp of the message is unchanged and that DLQ retention is generally longer than the source queue's](../assets/sqs-dead-letter-queues.png)
+![SQS dead-letter queue diagram: a redrive policy note at top-left defines the source queue, the dead-letter queue and the condition, with the trigger stated at top-right as ReceiveCount greater than maxReceiveCount and the message not deleted; the middle dashed box is the source queue, drawn as a left-to-right timeline alternating between a visible message icon and a gray Visibility Timeout block, with blue arrows underneath labeled ReceiveMessage where processing fails and a ReceiveCount incrementing 1, 2, 3, 4, 5; a pink arrow on the right curls down into the bottom dashed dead-letter queue box marked with a tombstone, which notes that the enqueue timestamp of the message is unchanged and that DLQ retention is generally longer than the source queue's](../assets/sqs-dead-letter-queues.png)
 
 Read the diagram top to bottom. The **redrive policy** governs the flow, the **source queue** is the timeline in the middle showing one message's repeated failure, and the **dead-letter queue** is the box at the bottom.
 
@@ -206,7 +206,7 @@ Two features the course predates:
 
 | | **Short polling** | **Long polling** |
 | --- | --- | --- |
-| Behaviour | Returns **immediately**, even with 0 messages | **Waits** up to `WaitTimeSeconds` for messages to arrive |
+| Behavior | Returns **immediately**, even with 0 messages | **Waits** up to `WaitTimeSeconds` for messages to arrive |
 | Wait time | 0 | Up to **20 seconds** |
 | Cost efficiency | Poor — empty receives still consume billable requests | Better — far fewer requests |
 | Return | 0 or more messages | Up to 10 messages, counted as one request |
@@ -242,12 +242,12 @@ Queues **decouple** application components: one component adds to the queue, ano
 
 ### SNS fanout to multiple SQS queues
 
-![SNS and SQS fanout architecture: on the right a user interacts with an EC2 web server instance inside a dashed Auto Scaling Group, which stores the uploaded master video in an S3 Master File Bucket and publishes a Message containing the video's S3 location to an SNS topic in the centre; three SQS queues are subscribed to that topic, and on the left each queue feeds its own dashed Auto Scaling Group and EC2 encoding instance for the 480p, 720p and 1080p outputs; blue arrows show each encoding instance pulling the master video and writing its transcoded result to the S3 Transcoded File Bucket at the bottom, from which the web tier serves the different sizes back to the user](../assets/sns-and-sqs-fanout-architecture.png)
+![SNS and SQS fanout architecture: on the right a user interacts with an EC2 web server instance inside a dashed Auto Scaling Group, which stores the uploaded master video in an S3 Master File Bucket and publishes a Message containing the video's S3 location to an SNS topic in the center; three SQS queues are subscribed to that topic, and on the left each queue feeds its own dashed Auto Scaling Group and EC2 encoding instance for the 480p, 720p and 1080p outputs; blue arrows show each encoding instance pulling the master video and writing its transcoded result to the S3 Transcoded File Bucket at the bottom, from which the web tier serves the different sizes back to the user](../assets/sns-and-sqs-fanout-architecture.png)
 
 Reading the diagram, pink arrows are the ingest and message path while blue arrows are the encoding worker paths:
 
 - **Right, the producer tier.** The user interacts with an EC2 web server in its own ASG scaling on **CPU load**. The web server stores the uploaded master video in the S3 master bucket and drops a **message onto the SNS topic** containing a **link to the master video's S3 location**, never the video itself.
-- **Centre, the fanout point.** One [SNS](sns.md) topic has **three SQS queues subscribed**. One published message is delivered into **every** subscribed queue, so one upload becomes three independent jobs.
+- **Center, the fanout point.** One [SNS](sns.md) topic has **three SQS queues subscribed**. One published message is delivered into **every** subscribed queue, so one upload becomes three independent jobs.
 - **Left, the consumer tiers.** Three independent pipelines, one per output size (480p, 720p, 1080p), each with its own queue, its own ASG, and its own encoding instance. **Each ASG scales on the length of its own queue**, so each size scales independently on its own backlog.
 - **Bottom, the output path.** Each encoder pulls the master from S3, transcodes, and writes to the transcoded bucket, from which the web tier serves the sizes back to the user.
 
@@ -256,7 +256,7 @@ Reading the diagram, pink arrows are the ingest and message path while blue arro
 > [!note] The modern alternative
 > Routing the S3 event through **[EventBridge](eventbridge.md)** instead gets you multiple rules and multiple targets from one event without an SNS topic in the middle — see the [native events vs EventBridge comparison](s3.md#event-notifications). SNS fanout to SQS remains the pattern the course teaches and the one most exam questions are written against.
 
-> [!tip] Exam Tip — heavily emphasised
+> [!tip] Exam Tip — heavily emphasized
 > If a question describes **one upload or event that must trigger several independent parallel processing pipelines**, the answer is **SNS fanout to multiple SQS queues**. The course flags this as one of the most reliably tested patterns in the messaging domain.
 
 ## Encryption

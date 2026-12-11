@@ -41,7 +41,7 @@ EC2 sits on the **IaaS** side of the [shared responsibility model](../concepts/s
 | Runtime, applications, dependencies                                 | Physical hardware                                |
 | Data on the volumes                                                 | Physical networking                              |
 | OS-level configuration (users, services, firewall inside the guest) | Storage infrastructure (EBS service, durability) |
-| In-guest security                                                   | Facilities (data centres, power, cooling)        |
+| In-guest security                                                   | Facilities (data centers, power, cooling)        |
 
 > [!warning] Gotcha
 > "AWS patches my EC2 instance" is **false**. AWS patches the hypervisor; the guest OS, security updates, and middleware are entirely on you. Managed compute (Lambda, Fargate) is what shifts that line upward — EC2 does not.
@@ -70,7 +70,7 @@ EC2 separates the **physical layer** (hosts) from the **virtual layer** (instanc
 | Co-tenants      | Typically many instances from many customers (Shared), or many of your own instances (Dedicated)                                             | Multiple instances coexist; same instance family/generation usually co-locates on hardware built for that profile                             |
 
 > [!tip] Mental model
-> A **host** is an apartment building AWS owns; an **instance** is a tenant's apartment unit. **Restart** = the tenant sleeping and waking up in the same apartment. **Stop/Start** = moving out and being re-housed — usually in a different unit, always in the same neighbourhood (AZ).
+> A **host** is an apartment building AWS owns; an **instance** is a tenant's apartment unit. **Restart** = the tenant sleeping and waking up in the same apartment. **Stop/Start** = moving out and being re-housed — usually in a different unit, always in the same neighborhood (AZ).
 
 ### Tenancy: Shared vs Dedicated
 
@@ -116,7 +116,7 @@ The only path to relocate a workload across AZs is to **snapshot the EBS volume(
 
 Every EC2 instance reaches the network through one or more **Elastic Network Interfaces (ENIs)**. The ENI — *not the instance* — is what holds the IP addresses, DNS names, MAC address, [Security Groups](vpc.md#security-groups-sg), and the source/destination check flag. When the console shows IPs and SGs "on the instance," they're really attached to its **primary ENI**. See [Networking Concepts — ENI](../concepts/networking.md#elastic-network-interfaces-enis) for the cross-service framing.
 
-![EC2 network architecture diagram: AZ-A boundary containing an instance (chip icon) connected to a Primary ENI and a Secondary ENI; a red arrow leads from the Primary ENI to a vertical attribute list — MAC address 00:0d:83:b1:c0:8e, Primary IPv4 Private IP 10.16.0.10 mapped to private DNS ip-10-16-0-10.ec2.internal, 0 or more secondary IPs, 0 or 1 Public IPv4 Address 3.89.7.136 mapped to public DNS ec2-3-89-7-136.compute-1.amazonaws.com with the split-horizon callout "VPC = Private IP / Elsewhere = Public IP", 1 Elastic IP per private IPv4 with "Removes the Public IPv4 / Replaces with the Elastic IP" callout, 0 or more IPv6 addresses, Security Groups, Source/Destination Check; the Secondary ENI is labelled "As Above" meaning it carries the same attribute set](../assets/ec2-network-interface-and-dns-architecture.png)
+![EC2 network architecture diagram: AZ-A boundary containing an instance (chip icon) connected to a Primary ENI and a Secondary ENI; a red arrow leads from the Primary ENI to a vertical attribute list — MAC address 00:0d:83:b1:c0:8e, Primary IPv4 Private IP 10.16.0.10 mapped to private DNS ip-10-16-0-10.ec2.internal, 0 or more secondary IPs, 0 or 1 Public IPv4 Address 3.89.7.136 mapped to public DNS ec2-3-89-7-136.compute-1.amazonaws.com with the split-horizon callout "VPC = Private IP / Elsewhere = Public IP", 1 Elastic IP per private IPv4 with "Removes the Public IPv4 / Replaces with the Elastic IP" callout, 0 or more IPv6 addresses, Security Groups, Source/Destination Check; the Secondary ENI is labeled "As Above" meaning it carries the same attribute set](../assets/ec2-network-interface-and-dns-architecture.png)
 
 ### Primary vs Secondary ENIs
 
@@ -139,7 +139,7 @@ Every attribute below is per-ENI. **Per-instance** is a console abstraction — 
 
 #### MAC address
 
-A fixed hardware-style address visible inside the guest OS. Because it doesn't change for the life of the ENI, **MAC-locked software licensing** is a recognised use case for ENIs — bind the licence to a secondary ENI's MAC, then re-attach the ENI to a replacement instance to preserve the licence.
+A fixed hardware-style address visible inside the guest OS. Because it doesn't change for the life of the ENI, **MAC-locked software licensing** is a recognized use case for ENIs — bind the license to a secondary ENI's MAC, then re-attach the ENI to a replacement instance to preserve the license.
 
 #### Primary private IPv4 + internal DNS
 
@@ -431,7 +431,7 @@ The interesting case is creating **your own** AMI from an already-configured ins
 
 Think of the lifecycle as **four phases** — and note the two separate Launch phases are intentional.
 
-![AMI lifecycle diagram with four labelled bands: 1. Launch shows an AMI tile, an arrow into an Instance icon, and the resulting Boot volume /dev/xvda and Data volume /dev/xvdf attached to that instance; 2. Configure shows the same instance with its two volumes plus a cloud-shaped "Customizations" badge applied on top; 3. Create Image shows the customized instance + its volumes feeding into a new AMI tile, with two snapshot icons branching off labelled Block Device Mapping; 4. Launch repeats step 1's layout — the new AMI is used to stamp out a fresh Instance with the same two volumes /dev/xvda and /dev/xvdf, demonstrating that the AMI is both produced from an instance and used to produce more instances](../assets/ec2-ami-lifecycle.png)
+![AMI lifecycle diagram with four labeled bands: 1. Launch shows an AMI tile, an arrow into an Instance icon, and the resulting Boot volume /dev/xvda and Data volume /dev/xvdf attached to that instance; 2. Configure shows the same instance with its two volumes plus a cloud-shaped "Customizations" badge applied on top; 3. Create Image shows the customized instance + its volumes feeding into a new AMI tile, with two snapshot icons branching off labeled Block Device Mapping; 4. Launch repeats step 1's layout — the new AMI is used to stamp out a fresh Instance with the same two volumes /dev/xvda and /dev/xvdf, demonstrating that the AMI is both produced from an instance and used to produce more instances](../assets/ec2-ami-lifecycle.png)
 
 1. **Launch** — Use an AMI to launch an EC2 instance. Most people only ever experience this phase, and that's fine — custom AMIs are one of several provisioning patterns, not a requirement.
 2. **Configure** — Take the launched instance (the instance plus its attached [EBS](ebs.md) volumes) and customize it: install applications, tune the OS, attach additional volumes, install and configure an application suite.
@@ -606,7 +606,7 @@ A role **cannot be attached to an instance directly**. The thing you attach is a
 | **CLI / CloudFormation / API** | You create the **role and the instance profile as separate objects** and wire them together yourself — and they can have **different names**                                                               |
 
 > [!warning] Gotcha — it is always the profile that attaches, never the role
-> An EC2 instance is associated with an **instance profile**, not an IAM role. The console's same-name auto-creation disguises this so thoroughly that it's a favourite exam trap. In CloudFormation you'll see it plainly: `AWS::IAM::Role` and `AWS::IAM::InstanceProfile` are **two separate resources**, and the profile lists the role in its `Roles` property.
+> An EC2 instance is associated with an **instance profile**, not an IAM role. The console's same-name auto-creation disguises this so thoroughly that it's a favorite exam trap. In CloudFormation you'll see it plainly: `AWS::IAM::Role` and `AWS::IAM::InstanceProfile` are **two separate resources**, and the profile lists the role in its `Roles` property.
 
 Attaching a profile, at launch or later, passes its role to EC2, so the person or pipeline doing it needs [`iam:PassRole`](iam.md#passing-a-role-with-iampassrole) on that role. Scoping `iam:PassRole` to specific role ARNs stops users from launching instances with roles more powerful than their own permissions ([IAM: pass a role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)).
 
@@ -720,7 +720,7 @@ User data runs through cloud-init, which logs to `/var/log/`:
 sudo cat /var/log/cloud-init-output.log    # diagnose a user-data bootstrap
 ```
 
-![EC2 user-data bootstrapping architecture. Top row shows the normal launch path: an AMI on the left launches an Instance in the centre, which gets an attached EBS volume hanging below it. Top-right: the EC2 service delivers User Data into the instance via a blue arrow, and a process inside the OS picks it up. Following a pink path down and around, the instance reaches an "Execute User Data" step marked with a clock icon (this happens at launch). From there the path forks into two outcomes: "Bad Config" with a sad-face instance in the upper right, where the user data errored but the instance is still running and just misconfigured; and "Running / Ready for Service" in green at the bottom left, where the user data succeeded and the instance is properly configured. The footer takeaway is that the same launch can end in either state and EC2 itself cannot tell the difference — both are "running" with passing status checks](../assets/ec2-bootstrapping.png)
+![EC2 user-data bootstrapping architecture. Top row shows the normal launch path: an AMI on the left launches an Instance in the center, which gets an attached EBS volume hanging below it. Top-right: the EC2 service delivers User Data into the instance via a blue arrow, and a process inside the OS picks it up. Following a pink path down and around, the instance reaches an "Execute User Data" step marked with a clock icon (this happens at launch). From there the path forks into two outcomes: "Bad Config" with a sad-face instance in the upper right, where the user data errored but the instance is still running and just misconfigured; and "Running / Ready for Service" in green at the bottom left, where the user data succeeded and the instance is properly configured. The footer takeaway is that the same launch can end in either state and EC2 itself cannot tell the difference — both are "running" with passing status checks](../assets/ec2-bootstrapping.png)
 
 The fork in the diagram is the whole point: the same launch ends in either **Ready for Service** or silent **Bad Config**, and EC2 reports both as a healthy running instance.
 
@@ -737,24 +737,24 @@ Raw user data is **procedural** (a script run line by line) and one-shot. CloudF
 
 ## When to Use EC2
 
-EC2 is the **default compute service** in AWS. Reach for it first; deviate only when a specific requirement clearly favours a managed alternative.
+EC2 is the **default compute service** in AWS. Reach for it first; deviate only when a specific requirement clearly favors a managed alternative.
 
 | Pattern                                                                    | Why EC2 fits                                                                                                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Traditional OS + application stack**                                     | You need a specific OS, vendor-supported runtime, or per-host licensing — Lambda / Fargate can't host these                          |
 | **Long-running compute (24/7/365)**                                        | EC2 has no runtime cap, unlike Lambda's 15-minute limit                                                                              |
 | **Server-style applications** waiting for inbound connections inside an OS | Web servers, databases, application servers, queue workers                                                                           |
-| **Burst or steady-state CPU/memory workloads**                             | Burstable (`t` family), compute-optimised (`c`), memory-optimised (`r` / `x`), and many specialised instance types cover both shapes |
+| **Burst or steady-state CPU/memory workloads**                             | Burstable (`t` family), compute-optimized (`c`), memory-optimized (`r` / `x`), and many specialized instance types cover both shapes |
 | **Monolithic application stacks** (app + DB + middleware on one host)      | A single OS hosts everything; no need to decompose first                                                                             |
-| **Workload migrations from on-prem VMs**                                   | Lift-and-shift maps naturally — same OS, same boot artefacts (via [AMI](#ami-amazon-machine-image))                                  |
+| **Workload migrations from on-prem VMs**                                   | Lift-and-shift maps naturally — same OS, same boot artifacts (via [AMI](#ami-amazon-machine-image))                                  |
 | **Disaster-recovery environments** for traditional server-based systems    | Cold/warm DR instances + EBS snapshots + cross-region AMI copy give a familiar restoration shape                                     |
 
-Move *away from* EC2 when a niche requirement clearly favours another service:
+Move *away from* EC2 when a niche requirement clearly favors another service:
 
 - **Event-driven, short-lived, sporadic** → Lambda
-- **Containerised microservices without OS management** → [ECS](ecs.md) / EKS (with Fargate for the no-host case). See [Containers](../concepts/containers.md) for the container vs VM model, image layers, registries, and port-exposure basics
+- **Containerized microservices without OS management** → [ECS](ecs.md) / EKS (with Fargate for the no-host case). See [Containers](../concepts/containers.md) for the container vs VM model, image layers, registries, and port-exposure basics
 - **Fully managed runtime / PaaS** → Elastic Beanstalk, App Runner
-- **Specialised workload primitives** (queues, streams, data warehouses) → use the managed primitive, not a VM hosting it
+- **Specialized workload primitives** (queues, streams, data warehouses) → use the managed primitive, not a VM hosting it
 
 > [!tip] Exam framing
 > When a question lists a generic "VM / OS / runtime / per-socket license / long-running server" requirement, the answer is almost always **EC2**. The question shifts to a managed compute service only when it explicitly names an event-driven, container, or no-OS-management constraint. Justify deviations; don't volunteer them.
@@ -764,14 +764,14 @@ Move *away from* EC2 when a niche requirement clearly favours another service:
 
 ## Instance Types
 
-Every EC2 instance has an **instance type** — a code like `R5dn.8xlarge` — that determines its vCPU count, memory, local storage presence, network bandwidth, and any specialised hardware (GPUs, FPGAs). Picking the right type is the difference between a well-tuned workload and a performance problem.
+Every EC2 instance has an **instance type** — a code like `R5dn.8xlarge` — that determines its vCPU count, memory, local storage presence, network bandwidth, and any specialized hardware (GPUs, FPGAs). Picking the right type is the difference between a well-tuned workload and a performance problem.
 
 ### The Five Categories
 
 | Category                  | Family examples                             | Best for                                                                                                 |
 | ------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | **General Purpose**       | T3, T3a, M5, M5a, M5n, A1, M6g              | Default starting point — even CPU-to-memory ratio                                                        |
-| **Compute Optimized**     | C5, C5n                                     | More CPU than memory per dollar — media encoding, HPC, scientific modelling, ML training, gaming servers |
+| **Compute Optimized**     | C5, C5n                                     | More CPU than memory per dollar — media encoding, HPC, scientific modeling, ML training, gaming servers  |
 | **Memory Optimized**      | R5, R5a, X1, X1e, High Memory (u-Xtb1), z1d | Large memory per dollar — in-memory databases, caches, real-time analytics                               |
 | **Accelerated Computing** | P3, G4, F1, Inf1                            | GPUs (ML training/inference, graphics) or FPGAs (genomics, financial analysis)                           |
 | **Storage Optimized**     | I3/I3en, D2, H1                             | Fast local storage — NoSQL, data warehousing, Elasticsearch, Hadoop                                      |
@@ -788,7 +788,7 @@ Instance type names follow a strict pattern. The **full string** is the instance
 | --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Family**                  | `R`            | Letter identifying the family — `R` = RAM / memory                                                                                                                        |
 | **Generation**              | `5`            | Higher = newer. Pick the newest generation available                                                                                                                      |
-| **Additional capabilities** | `dn`           | Optional letters between generation and size: `a` = AMD CPUs, `d` = NVMe local storage, `n` = network optimised, `e` = extra capacity (RAM/storage), `g` = Graviton (ARM) |
+| **Additional capabilities** | `dn`           | Optional letters between generation and size: `a` = AMD CPUs, `d` = NVMe local storage, `n` = network optimized, `e` = extra capacity (RAM/storage), `g` = Graviton (ARM) |
 | **Size**                    | `8xlarge`      | Scales CPU and memory: nano → micro → small → medium → large → xlarge → 2xlarge → 4xlarge → 8xlarge → …                                                                   |
 | **Full type string**        | `R5dn.8xlarge` | The precise, unambiguous identifier                                                                                                                                       |
 
@@ -984,7 +984,7 @@ The trade-off: physical co-location means a single hardware failure can take dow
 
 ### Spread Placement Groups
 
-![Spread placement group: instances across two AZs, each instance alone inside its own dotted box labelled distinct racks, with a callout noting the limit of 7 instances per AZ](../assets/ec2-placement-groups-spread.png)
+![Spread placement group: instances across two AZs, each instance alone inside its own dotted box labeled distinct racks, with a callout noting the limit of 7 instances per AZ](../assets/ec2-placement-groups-spread.png)
 
 The inverse of cluster — designed for **maximum availability and resilience**:
 
@@ -1001,7 +1001,7 @@ The cost of that guarantee is a **hard limit of 7 running instances per AZ *per 
 
 ### Partition Placement Groups
 
-![Partition placement group: two AZs each divided into dotted boxes labelled partition 1 through 6, with multiple instances inside each partition; callouts note a max of 7 partitions per AZ and that each partition has its own racks with no sharing between partitions](../assets/ec2-placement-groups-partition.png)
+![Partition placement group: two AZs each divided into dotted boxes labeled partition 1 through 6, with multiple instances inside each partition; callouts note a max of 7 partitions per AZ and that each partition has its own racks with no sharing between partitions](../assets/ec2-placement-groups-partition.png)
 
 Designed for when you need **more than 7 instances per AZ** but still need them divided into distinct fault domains — large-scale distributed and replicated applications:
 
@@ -1023,7 +1023,7 @@ The real point is **topology awareness**: the group exposes **which instances ar
 | Resilience guarantee  | Every instance fully separated | Every *partition* separated; instances **within** a partition share a fault domain |
 
 > [!tip] Exam Tip
-> Choose by what the question emphasises: *highest performance, lowest latency, HPC, scientific* — **Cluster**. *Small number of critical instances, maximum availability, separate blast radius* — **Spread**. *Large-scale distributed or replicated app, more than 7 instances, HDFS / HBase / Cassandra, topology-aware* — **Partition**. The most common trap is spread vs partition: *"need separation **and** lots of instances"* points at **Partition**.
+> Choose by what the question emphasizes: *highest performance, lowest latency, HPC, scientific* — **Cluster**. *Small number of critical instances, maximum availability, separate blast radius* — **Spread**. *Large-scale distributed or replicated app, more than 7 instances, HDFS / HBase / Cassandra, topology-aware* — **Partition**. The most common trap is spread vs partition: *"need separation **and** lots of instances"* points at **Partition**.
 
 ## Launch Configurations and Launch Templates
 
@@ -1041,7 +1041,7 @@ The two do fundamentally the same job, but **launch templates are the newer, sup
 
 ![Two-lane comparison of Launch Configurations and Launch Templates: the top lane shows a Launch Configuration document with a "Not Editable / No Versioning" callout looping back onto it and a single arrow feeding only Auto Scaling Groups; the bottom lane shows a Launch Template document with one arrow feeding Auto Scaling Groups and a second arrow launching EC2 instances directly, with a callout noting templates save time when provisioning instances from the console UI or CLI](../assets/ec2-launch-configuration-and-template-architecture.png)
 
-### Neither is editable — the single most important behavioural fact
+### Neither is editable — the single most important behavioral fact
 
 Once defined, the configuration is **locked**. To change anything, you create a *new* document and point whatever consumes it (for example an Auto Scaling Group) at the new one:
 

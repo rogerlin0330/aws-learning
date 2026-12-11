@@ -24,7 +24,7 @@ Many lecture slides shorten templates with `... (stuff here)` or leave out requi
 
 CloudFormation separates **what** you want from **how** it gets built. The template says what; CloudFormation works out the API calls, their order, and the cleanup.
 
-![CloudFormation physical and logical resources architecture. At the top left, a YAML template snippet declares Resources, then a logical resource named Instance with Type AWS::EC2::Instance and Properties ImageId !Ref LatestAmiId, InstanceType t3.micro, and KeyName AEM; arrows label Instance as the logical resource NAME and AWS::EC2::Instance as its TYPE, and a note says resource Properties are used by CloudFormation when creating the matching physical resources. An orange arrow leads down to the CloudFormation Template icon, and a long arrow labelled CreateStack uses a template, parameters and options to create a stack points right to the CloudFormation Stack icon. A note beside the stack says a stack creates, updates and deletes physical resources based on logical resources in the template. A pink arrow rises from the stack to an EC2 instance, labelled with physical ID i-1234567890abcdef0, built from an AMI and the AEM SSH key. A magnifier icon notes that once a logical resource moves to create_complete, meaning the physical resource is active, it can be queried for attributes of the physical resource within the template](../assets/cfn-logical-physical-architecture.png)
+![CloudFormation physical and logical resources architecture. At the top left, a YAML template snippet declares Resources, then a logical resource named Instance with Type AWS::EC2::Instance and Properties ImageId !Ref LatestAmiId, InstanceType t3.micro, and KeyName AEM; arrows label Instance as the logical resource NAME and AWS::EC2::Instance as its TYPE, and a note says resource Properties are used by CloudFormation when creating the matching physical resources. An orange arrow leads down to the CloudFormation Template icon, and a long arrow labeled CreateStack uses a template, parameters and options to create a stack points right to the CloudFormation Stack icon. A note beside the stack says a stack creates, updates and deletes physical resources based on logical resources in the template. A pink arrow rises from the stack to an EC2 instance, labeled with physical ID i-1234567890abcdef0, built from an AMI and the AEM SSH key. A magnifier icon notes that once a logical resource moves to create_complete, meaning the physical resource is active, it can be queried for attributes of the physical resource within the template](../assets/cfn-logical-physical-architecture.png)
 
 | Term                  | What it is                                                                                                                                                                 |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -168,7 +168,7 @@ Two details are easy to miss:
 
 Parameters let the person or pipeline creating the stack supply values at deploy time, so the same template can create differently configured stacks ([Parameters section](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html)).
 
-![CloudFormation template parameters. A YAML Parameters block declares InstanceType of Type String with Default t3.micro, AllowedValues t3.micro, t3.medium and t3.large, and Description Pick a supported InstanceType, plus InstanceAmiId of Type String with Description AMI ID For Instances. An arrow labelled parameters loaded from template points to a user at a laptop, and below it a console Parameters form shows an empty InstanceAmiId text box and an InstanceType drop-down listing t3.micro, t3.medium and t3.large. An arrow labelled default, or explicit values chosen leads to the template, captioned parameter values referenced within template logical resources. A final arrow to the stack is labelled parameter references are used by CloudFormation to provision physical resources, influencing in this example InstanceType and AMI, with three EC2 instances of different sizes and an AMI ID icon](../assets/cfn-template-parameters.png)
+![CloudFormation template parameters. A YAML Parameters block declares InstanceType of Type String with Default t3.micro, AllowedValues t3.micro, t3.medium and t3.large, and Description Pick a supported InstanceType, plus InstanceAmiId of Type String with Description AMI ID For Instances. An arrow labeled parameters loaded from template points to a user at a laptop, and below it a console Parameters form shows an empty InstanceAmiId text box and an InstanceType drop-down listing t3.micro, t3.medium and t3.large. An arrow labeled default, or explicit values chosen leads to the template, captioned parameter values referenced within template logical resources. A final arrow to the stack is labeled parameter references are used by CloudFormation to provision physical resources, influencing in this example InstanceType and AMI, with three EC2 instances of different sizes and an AMI ID icon](../assets/cfn-template-parameters.png)
 
 The console reads the `Parameters` section and builds a form from it: a drop-down for `AllowedValues`, a text box otherwise. The values chosen are referenced in resources with `!Ref`.
 
@@ -193,7 +193,7 @@ The console reads the `Parameters` section and builds a form from it: a drop-dow
 
 Pseudo parameters are values **AWS** supplies; you never declare them. They are used exactly like parameters, with `!Ref` or inside `!Sub` ([pseudo parameters reference](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/pseudo-parameter-reference.html)).
 
-![CloudFormation pseudo parameters. A CloudFormation Template arrow points to a CloudFormation Stack. Above the stack, an AWS logo feeds values down into it: a dotted line from a us-east-1 flag is labelled AWS::Region, and a dotted line on the right is labelled AWS::StackId, AWS::StackName and AWS::AccountId. A note reads: AWS::Region will always reflect the region the stack is being created in; AWS::StackName and AWS::StackId will match the specific stack being created; and AWS::AccountId will be set by AWS to the actual account ID the stack is being created within](../assets/cfn-pseudo-parameters.png)
+![CloudFormation pseudo parameters. A CloudFormation Template arrow points to a CloudFormation Stack. Above the stack, an AWS logo feeds values down into it: a dotted line from a us-east-1 flag is labeled AWS::Region, and a dotted line on the right is labeled AWS::StackId, AWS::StackName and AWS::AccountId. A note reads: AWS::Region will always reflect the region the stack is being created in; AWS::StackName and AWS::StackId will match the specific stack being created; and AWS::AccountId will be set by AWS to the actual account ID the stack is being created within](../assets/cfn-pseudo-parameters.png)
 
 | Pseudo parameter        | Value                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------ |
@@ -290,7 +290,7 @@ Using `!Ref` or `!GetAtt` also tells CloudFormation that one resource **depends 
 
 ### Fn::GetAZs and Fn::Select
 
-![Fn::GetAZs and Fn::Select. !GetAZs "us-east-1" or "" for the current region returns a list of AZs in the explicit region or the current region: us-east-1a, us-east-1b, us-east-1c, us-east-1d, us-east-1e and us-east-1f, matching six coloured AZ columns on the right inside a us-east-1 box. The note says the Fn::Select or !Select function returns an object from a list of objects, and lists start at index 0, meaning the first object. A code block shows an Instance with ImageId !Ref LatestAmiId, InstanceType t3.micro, KeyName AEM and AvailabilityZone !Select [ 0, !GetAZs '' ], and a dotted arrow places a T3 instance in us-east-1a. A caption says using !GetAZs and !Select makes a template portable: rather than explicitly specifying AZs, resources can be launched in AZ1, AZ2, AZ3, which are dynamically assigned from the available AZs at run time](../assets/cfn-getazs-select.png)
+![Fn::GetAZs and Fn::Select. !GetAZs "us-east-1" or "" for the current region returns a list of AZs in the explicit region or the current region: us-east-1a, us-east-1b, us-east-1c, us-east-1d, us-east-1e and us-east-1f, matching six colored AZ columns on the right inside a us-east-1 box. The note says the Fn::Select or !Select function returns an object from a list of objects, and lists start at index 0, meaning the first object. A code block shows an Instance with ImageId !Ref LatestAmiId, InstanceType t3.micro, KeyName AEM and AvailabilityZone !Select [ 0, !GetAZs '' ], and a dotted arrow places a T3 instance in us-east-1a. A caption says using !GetAZs and !Select makes a template portable: rather than explicitly specifying AZs, resources can be launched in AZ1, AZ2, AZ3, which are dynamically assigned from the available AZs at run time](../assets/cfn-getazs-select.png)
 
 `!GetAZs ""` returns the AZs of the stack's own Region; `!Select [0, list]` picks the first. Together they avoid hard-coding AZ names such as `us-east-1a`, which do not exist in other Regions.
 
@@ -330,7 +330,7 @@ The lecture's `Fn::Sub` slide puts `${Instance.InstanceId}` **inside that same i
 
 ```yaml
 Parameters:
-  BackgroundColour:
+  BackgroundColor:
     Type: String
     Default: lightblue
   LatestAmiId:
@@ -354,7 +354,7 @@ Resources:
           INSTANCE_ID=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
             http://169.254.169.254/latest/meta-data/instance-id)
           cat > /var/www/html/index.html <<EOF
-          <html><body style="background-color:${BackgroundColour}">
+          <html><body style="background-color:${BackgroundColor}">
           <h1>Instance ${!INSTANCE_ID} in stack ${AWS::StackName}</h1>
           </body></html>
           EOF
@@ -362,7 +362,7 @@ Resources:
 
 Here is what each variable becomes:
 
-- `${BackgroundColour}` and `${AWS::StackName}` are replaced by CloudFormation before the script reaches the instance.
+- `${BackgroundColor}` and `${AWS::StackName}` are replaced by CloudFormation before the script reaches the instance.
 - `${!INSTANCE_ID}` reaches the instance as `${INSTANCE_ID}`, and bash fills it in at boot.
 - `$TOKEN` and `$(...)` have no braces, so `Fn::Sub` ignores them.
 
@@ -404,7 +404,7 @@ Unlike the slide, this version adds the AZ. Without `AvailabilityZone`, EC2 pick
 
 A mapping is a static lookup table inside the template. `!FindInMap` always takes exactly **three** arguments: the map name, a top-level key, and a second-level key ([Fn::FindInMap](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/intrinsic-function-reference-findinmap.html)). The classic uses are per-Region values, such as AMI IDs before SSM public parameters existed, and per-environment settings.
 
-![CloudFormation mappings example. A Mappings block declares AEMInstanceSizes with three top-level keys: Dev with Web t4g.nano and App t4g.small, Staging with Web t4g.small and App m6g.large, and Prod with Web m6g.large and App m6g.xlarge. The syntax !FindInMap [ MapName, TopLevelKey, SecondLevelKey ] is shown at the top right. Below, !FindInMap [ "AEMInstanceSizes", !Ref Environment, !Ref WorkloadTier ] is colour-coded: the map name links to AEMInstanceSizes as the logical resource (mapping) to reference, !Ref Environment links to the Dev key as the top level key, in this case referencing an Environment parameter, and !Ref WorkloadTier links to the Web key](../assets/cfn-mappings-findinmap.png)
+![CloudFormation mappings example. A Mappings block declares AEMInstanceSizes with three top-level keys: Dev with Web t4g.nano and App t4g.small, Staging with Web t4g.small and App m6g.large, and Prod with Web m6g.large and App m6g.xlarge. The syntax !FindInMap [ MapName, TopLevelKey, SecondLevelKey ] is shown at the top right. Below, !FindInMap [ "AEMInstanceSizes", !Ref Environment, !Ref WorkloadTier ] is color-coded: the map name links to AEMInstanceSizes as the logical resource (mapping) to reference, !Ref Environment links to the Dev key as the top level key, in this case referencing an Environment parameter, and !Ref WorkloadTier links to the Web key](../assets/cfn-mappings-findinmap.png)
 
 The slide shows the lookup but not the parameters that feed it. A complete version follows. The parameters' `AllowedValues` must match the map keys **exactly, including case**; otherwise the lookup fails when the stack is created. Every instance type in the map is a Graviton type, so the AMI must be `arm64`.
 
@@ -726,7 +726,7 @@ The top row is the default: CloudFormation marks the instance complete on EC2's 
 
 ### Example: an Auto Scaling group that must report in
 
-![CloudFormation creation policy on an Auto Scaling group. A code block declares AutoScalingGroup of Type AWS::AutoScaling::AutoScalingGroup with "... (stuff here)", DesiredCapacity 3, MinSize 1, MaxSize 4, and a highlighted CreationPolicy with ResourceSignal Count 3 and Timeout PT15M. A second block declares LaunchTemplate with "... (stuff here)" and UserData using Fn::Base64 and !Sub with #!/bin/bash -xe, yum update -y aws-cfn-bootstrap, some bootstrapping, and a highlighted line /opt/aws/bin/cfn-signal -e $? --stack ${AWS::StackName} --resource AutoScalingGroup --region ${AWS::Region}. The diagram says the CreationPolicy applies a signal requirement (3) and a timeout (15M) to the stack, shown with an hourglass and a 15. The ASG provisions 3 EC2 instances, each signalling once via cfn-signal with a green tick. If all three succeed the stack reaches CREATE_COMPLETE; if one instance has a bug, shown as a red bug among two ticks, the stack goes to CREATE_FAILED](../assets/cfn-creation-policy-asg.png)
+![CloudFormation creation policy on an Auto Scaling group. A code block declares AutoScalingGroup of Type AWS::AutoScaling::AutoScalingGroup with "... (stuff here)", DesiredCapacity 3, MinSize 1, MaxSize 4, and a highlighted CreationPolicy with ResourceSignal Count 3 and Timeout PT15M. A second block declares LaunchTemplate with "... (stuff here)" and UserData using Fn::Base64 and !Sub with #!/bin/bash -xe, yum update -y aws-cfn-bootstrap, some bootstrapping, and a highlighted line /opt/aws/bin/cfn-signal -e $? --stack ${AWS::StackName} --resource AutoScalingGroup --region ${AWS::Region}. The diagram says the CreationPolicy applies a signal requirement (3) and a timeout (15M) to the stack, shown with an hourglass and a 15. The ASG provisions 3 EC2 instances, each signaling once via cfn-signal with a green tick. If all three succeed the stack reaches CREATE_COMPLETE; if one instance has a bug, shown as a red bug among two ticks, the stack goes to CREATE_FAILED](../assets/cfn-creation-policy-asg.png)
 
 The Auto Scaling group creates three instances from a launch template. Each instance signals once, and the group needs three success signals within 15 minutes. The slide elides most of both resources, and its script has a subtle problem. `#!/bin/bash -xe` stops the script at the **first failing command**, which means the `cfn-signal` line at the bottom never runs. The stack then waits the full 15 minutes and fails on the timeout instead of failing at once with a useful signal.
 
@@ -792,7 +792,7 @@ Auto Scaling groups and launch templates are covered on [EC2 Auto Scaling](ec2-a
 
 ### Wait conditions
 
-A wait condition is the same signalling idea as a **separate resource** instead of an attribute on a resource. Because it is its own logical resource, it can depend on other resources, and other resources can depend on it. That makes it a general **gate** in the middle of a template that nothing can pass until signals arrive. Signals can also carry **data** back into the stack ([AWS::CloudFormation::WaitCondition](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudformation-waitcondition.html)).
+A wait condition is the same signaling idea as a **separate resource** instead of an attribute on a resource. Because it is its own logical resource, it can depend on other resources, and other resources can depend on it. That makes it a general **gate** in the middle of a template that nothing can pass until signals arrive. Signals can also carry **data** back into the stack ([AWS::CloudFormation::WaitCondition](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudformation-waitcondition.html)).
 
 ![CloudFormation wait conditions. A WaitHandle of Type AWS::CloudFormation::WaitConditionHandle generates a presigned URL for resource signals. A WaitCondition of Type AWS::CloudFormation::WaitCondition has DependsOn "someresource" and Properties Handle !Ref "WaitHandle", Timeout "300" and Count '1'; a note says the WaitCondition can depend on other resources, and other resources can depend on the WaitCondition. On the right, an EC2 instance or an external system sends a JSON document back in the signal response: Status SUCCESS, Reason Something Important, UniqueId ID1337, Data Some amazing thing has happened. At the bottom, !GetAtt WaitCondition.Data, accessible via GetAtt on the WaitCondition, returns {"Signal1":"Some amazing thing has happened."}](../assets/cfn-wait-condition.png)
 
@@ -800,7 +800,7 @@ The two resources work together:
 
 1. A `WaitConditionHandle` does one job: `!Ref WaitHandle` returns a **presigned URL**. Whoever sends the signal needs no AWS credentials, only that URL.
 2. A `WaitCondition` waits for `Count` success signals sent to that URL, within `Timeout` **seconds** (maximum 43,200, which is 12 hours).
-3. The signaller, whether an EC2 instance or an external system such as a licensing server, sends an HTTP `PUT` with a JSON body containing `Status`, `Reason`, `UniqueId`, and `Data`.
+3. The signaler, whether an EC2 instance or an external system such as a licensing server, sends an HTTP `PUT` with a JSON body containing `Status`, `Reason`, `UniqueId`, and `Data`.
 4. `!GetAtt WaitCondition.Data` returns the signals' data as a JSON object keyed by each signal's `UniqueId`.
 
 The slide labels the result `"Signal1"`, but the key is the signal's `UniqueId`. With the JSON shown on the slide, the actual value would be `{"ID1337":"Some amazing thing has happened."}`. The complete template, with the slide's `"someresource"` filled in as an instance:
@@ -826,7 +826,7 @@ Resources:
       UserData:
         Fn::Base64: !Sub |
           #!/bin/bash -x
-          # ... the work the stack is waiting for, such as applying a licence ...
+          # ... the work the stack is waiting for, such as applying a license ...
           curl -s -X PUT -H "Content-Type:" \
             --data-binary '{"Status":"SUCCESS","Reason":"Something Important","UniqueId":"ID1337","Data":"Some amazing thing has happened."}' \
             "${WaitHandle}"
@@ -1110,7 +1110,7 @@ The next four sections cover operating stacks safely: what CloudFormation may de
 
 By default, when a logical resource is removed, CloudFormation **deletes** the physical resource. A resource is removed when you delete it from the template and update the stack, or when you delete the whole stack. For a database or a volume, that means the data is gone. A **`DeletionPolicy`** on the resource changes what happens ([DeletionPolicy attribute](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html)).
 
-![CloudFormation DeletionPolicy example in three columns, each starting from an EC2 instance, an EBS volume and an RDS database created by a stack and then deleted. Delete column: all three become cobwebs, captioned the default process is that when logical resources are removed, individually or via stack delete, the physical resources are also deleted. Retain column: all three remain, captioned physical resources remain untouched when the stack's logical resources are removed. Snapshot column: noted as not supported for EC2; the EC2 instance is deleted, while the EBS volume and the RDS database each leave a snapshot bucket labelled EBS Snapshot and RDS Snapshot](../assets/cfn-deletion-policy.png)
+![CloudFormation DeletionPolicy example in three columns, each starting from an EC2 instance, an EBS volume and an RDS database created by a stack and then deleted. Delete column: all three become cobwebs, captioned the default process is that when logical resources are removed, individually or via stack delete, the physical resources are also deleted. Retain column: all three remain, captioned physical resources remain untouched when the stack's logical resources are removed. Snapshot column: noted as not supported for EC2; the EC2 instance is deleted, while the EBS volume and the RDS database each leave a snapshot bucket labeled EBS Snapshot and RDS Snapshot](../assets/cfn-deletion-policy.png)
 
 | Policy                 | What happens to the physical resource when its logical resource is removed                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

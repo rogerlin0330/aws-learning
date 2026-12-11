@@ -40,7 +40,7 @@ Independent consumer groups are why one topic can feed several applications with
 
 ## Architecture
 
-![Amazon MSK architecture from the lecture: on the left, a Producers box holds a Storefront service and a Warehouse service, both connected over the Kafka protocol to an MSK cluster in the centre, labelled "Hosted on brokers within your VPC". The cluster contains two topics, "Topic: Orders" with six records and "Topic: Shipping" with three records, and a label notes that records are key plus value. On the right, a Consumers box holds a Fraud service and a Recommend service, each reading the Orders topic at a different position, labelled "Individual Offsets". At the bottom right, "MSK Connect or Data Delivery" sends data towards Athena in the Consumers box.](../assets/msk-architecture.png)
+![Amazon MSK architecture from the lecture: on the left, a Producers box holds a Storefront service and a Warehouse service, both connected over the Kafka protocol to an MSK cluster in the center, labeled "Hosted on brokers within your VPC". The cluster contains two topics, "Topic: Orders" with six records and "Topic: Shipping" with three records, and a label notes that records are key plus value. On the right, a Consumers box holds a Fraud service and a Recommend service, each reading the Orders topic at a different position, labeled "Individual Offsets". At the bottom right, "MSK Connect or Data Delivery" sends data toward Athena in the Consumers box.](../assets/msk-architecture.png)
 
 The lecture's example is an online store whose services already use Kafka:
 
