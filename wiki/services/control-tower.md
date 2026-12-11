@@ -37,7 +37,7 @@ The [CloudFormation](cloudformation.md) work is largely done with [StackSets](..
 
 These four terms are the backbone of the topic:
 
-1. **Landing Zone** — the multi-account environment itself. This is what most people *mean* when they say "Control Tower." Everything else surrounds it.
+1. **Landing Zone** — the ==🟡multi-account environment itself==. This is what most people *mean* when they say "Control Tower." Everything else surrounds it.
 2. **Guardrails (Controls)** — rules that detect or mandate standards across accounts.
 3. **Account Factory** — automation that creates, modifies, and deletes accounts in a standardized way.
 4. **Dashboard** — single-page oversight of the entire organization.

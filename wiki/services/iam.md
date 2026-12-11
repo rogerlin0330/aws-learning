@@ -256,7 +256,7 @@ If you write `"effect": "allow"` or `"stringequals": …`, IAM rejects the polic
 | **Tag keys / values in conditions** | Tags are case-sensitive in AWS; pair them with `StringEquals` vs `StringEqualsIgnoreCase` deliberately                                                   |
 
 > [!tip] Exam Tip
-> If you see a policy snippet in a question with lowercase `effect`, `allow`, or `stringequals`, the policy is invalid — IAM will not accept it. Element keys and condition operators are PascalCase. Action names and condition-key names *match* case-insensitively, but follow the documented casing in real policies.
+> If you see a policy snippet in a question with lowercase `effect`, `allow`, or `stringequals`, the policy is invalid — IAM will not accept it. Element keys and condition operators are PascalCase. ==🟡Action names and condition-key names *match* case-insensitively, but follow the documented casing in real policies==.
 
 ## Policy Evaluation and Priority
 
