@@ -82,7 +82,21 @@ The course calls these the **Log Archive** and **Audit** accounts, and AWS calle
 
 The lecture calls the log archive a "secure, read-only archive" that you must explicitly grant access to. AWS's wording is that access should be restricted and the logs cannot be changed. Read "read-only" as "logs are protected from change", not as a particular IAM setup.
 
-The audit account's cross-account access is programmatic. Control Tower creates `aws-controltower-AuditAdministratorRole` and `aws-controltower-AuditReadOnlyRole` in it. Only AWS Lambda can assume them, and they in turn can assume administrator and read-only execution roles in every enrolled account. AWS notes that the audit account does not let you sign in to other accounts manually. [AWS: Roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html).
+==🟡The audit account reaches other accounts only through code.== The `StackSet-AWSControlTowerSecurityResources` stack creates two roles in it, and the access works as a chain of role assumptions ([AWS: Roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html)):
+
+1. You deploy a [Lambda](lambda.md) function in the audit account and set `aws-controltower-AuditReadOnlyRole` or `aws-controltower-AuditAdministratorRole` as its execution role. The trust policy of both roles allows only the Lambda service to assume them, so a function is the only way to use them.
+2. Each of these two roles has an inline policy that allows `sts:AssumeRole` on its matching execution role in any Control-Tower-enrolled account (`arn:aws:iam::*:role/aws-controltower-ReadOnlyExecutionRole` or `.../aws-controltower-AdministratorExecutionRole`). Both roles also have the AWS managed policy `AWSLambdaExecute` and can read and write [S3](s3.md) objects whose names start with `log`.
+3. In each enrolled account, the execution role accepts only its matching audit role and cannot be assumed from the console. Through it, the function reads resources (read-only) or makes changes with administrator permissions (administrator) in that account.
+
+AWS notes that the audit account does not let you sign in to other accounts manually. The read-only execution role can read the contents of S3 objects across the organization, while the `SecurityAudit` managed policy gives metadata access only.
+
+The AWS page documents the role chain but not the functions: it does not say who writes them or give examples. Two common uses follow; they are inference, not AWS examples:
+
+- **Cross-account audit.** A scheduled function uses the read-only role to visit each account and check configuration, such as public S3 buckets, unencrypted [EBS](ebs.md) volumes, or overly open security groups, then reports what it finds.
+- **Automated remediation.** A Security Hub or [AWS Config](config.md) finding matches an [EventBridge](eventbridge.md) rule, which invokes a function that uses the administrator role in the affected account to fix the resource, for example by turning on S3 Block Public Access.
+
+> [!warning] Gotcha
+> "Only Lambda can assume these roles" does not keep people out. Anyone in the audit account who has `lambda:CreateFunction` and `iam:PassRole` on `aws-controltower-AuditAdministratorRole` can deploy code that runs with administrator permissions in every enrolled account. Changing the code of a function that already uses the role needs only `lambda:UpdateFunctionCode`, with no pass at all. Restrict these permissions in the audit account; see [Passing a Role with `iam:PassRole`](iam.md#passing-a-role-with-iampassrole).
 
 > [!tip] Exam Tip
 > "Isolated store of CloudTrail/Config logs from every account, protected from change" → **Log Archive account**. "Notifications of governance/security policy changes" or "home for third-party audit tooling" → **Audit account**. Newer material may use the 4.0 names, **CloudTrail administrator** and **Config aggregator**, for the same two accounts.

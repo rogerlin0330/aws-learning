@@ -1902,3 +1902,7 @@ The [IAM](services/iam.md) page nested `iam:PassRole` under a "Service-Linked Ro
 ## [2026-12-10] update | Delete unused service-linked roles infographic
 
 At the user's request, deleted `raw/aws-cert-study-notes/aws-solution-architect/assets/iam-service-linked-roles-and-passrole-infographic.png`. Its embed had already been removed from the raw note, and no page or note references it.
+
+## [2026-12-10] update | Control Tower audit account roles
+
+Expanded the audit account's programmatic access in [AWS Control Tower](services/control-tower.md#the-two-foundational-accounts). A numbered list now replaces the one-paragraph summary and walks through the role chain: a Lambda function in the audit account uses `aws-controltower-AuditReadOnlyRole` or `aws-controltower-AuditAdministratorRole`, which can assume the matching execution role in each enrolled account. Added two common uses, cross-account audit and automated remediation, labeled as inference because the AWS page gives no examples. Added a gotcha: `iam:PassRole` plus `lambda:CreateFunction`, or `lambda:UpdateFunctionCode` on a function that already uses the administrator role, gives administrator access in every enrolled account. Checked against the AWS Control Tower roles page on 2026-12-10. The landing zone 4.0 names (Config aggregator and CloudTrail administrator) were already covered on the page and are unchanged.
