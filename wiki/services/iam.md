@@ -72,8 +72,6 @@ All of these go through the same [evaluation order](#policy-evaluation-and-prior
 
 An **IAM Role** is an AWS identity designed to be **assumed temporarily** by one or more **unknown or numerous principals** — humans, applications, AWS services, or external identities. Roles do not represent a specific person; they represent a *level of access* that a principal can borrow for a limited time.
 
-![Overview of IAM Roles: Users vs Roles, how roles work via STS, the two core policies, when to use roles](../assets/iam-roles-infographic.png)
-
 ### Roles vs Users
 
 |                    | IAM User                                  | IAM Role                                                              |
@@ -125,8 +123,6 @@ In short, the secret key proves you hold the credentials, and the session token 
 Because roles are identities, they can also be referenced in **resource policies** (e.g. an S3 bucket policy that grants access to a specific role ARN). Both the role's permissions policy and the resource's policy are evaluated together.
 
 ### When to Use Roles
-
-![Five canonical IAM Role use cases: AWS service access, break-glass, identity federation, mobile/cross-account](../assets/iam-roles-infographic-cont.png)
 
 #### AWS service access (e.g. Lambda execution role)
 
