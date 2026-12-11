@@ -3,7 +3,7 @@ title: AWS Control Tower
 type: service
 tags: [iam_accounts_and_aws_organisations, control-tower, governance]
 certs: [aws-saa]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # AWS Control Tower
@@ -82,21 +82,79 @@ The course calls these the **Log Archive** and **Audit** accounts, and AWS calle
 
 The lecture calls the log archive a "secure, read-only archive" that you must explicitly grant access to. AWS's wording is that access should be restricted and the logs cannot be changed. Read "read-only" as "logs are protected from change", not as a particular IAM setup.
 
-==🟡The audit account reaches other accounts only through code.== The `StackSet-AWSControlTowerSecurityResources` stack creates two roles in it, and the access works as a chain of role assumptions ([AWS: Roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html)):
+==🟡The audit account reaches other accounts only through code.== The `StackSet-AWSControlTowerSecurityResources` stack creates two roles in it, and the access works as a chain of role assumptions ([AWS: Roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html)). The policies below are copied from that page for the administrator chain. The read-only chain is the same, with `ReadOnly` in place of `Administrator` in each role name.
 
-1. You deploy a [Lambda](lambda.md) function in the audit account and set `aws-controltower-AuditReadOnlyRole` or `aws-controltower-AuditAdministratorRole` as its execution role. The trust policy of both roles allows only the Lambda service to assume them, so a function is the only way to use them.
-2. Each of these two roles has an inline policy that allows `sts:AssumeRole` on its matching execution role in any Control-Tower-enrolled account (`arn:aws:iam::*:role/aws-controltower-ReadOnlyExecutionRole` or `.../aws-controltower-AdministratorExecutionRole`). Both roles also have the AWS managed policy `AWSLambdaExecute` and can read and write [S3](s3.md) objects whose names start with `log`.
-3. In each enrolled account, the execution role accepts only its matching audit role and cannot be assumed from the console. Through it, the function reads resources (read-only) or makes changes with administrator permissions (administrator) in that account.
+1. You deploy a [Lambda](lambda.md) function in the audit account and set `aws-controltower-AuditReadOnlyRole` or `aws-controltower-AuditAdministratorRole` as its execution role. The trust policy of both roles allows only the Lambda service to assume them, so a function is the only way to use them. Trust policy of `aws-controltower-AuditAdministratorRole`:
 
-AWS notes that the audit account does not let you sign in to other accounts manually. The read-only execution role can read the contents of S3 objects across the organization, while the `SecurityAudit` managed policy gives metadata access only.
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Principal": { "Service": "lambda.amazonaws.com" },
+         "Action": "sts:AssumeRole"
+       }
+     ]
+   }
+   ```
 
-The AWS page documents the role chain but not the functions: it does not say who writes them or give examples. Two common uses follow; they are inference, not AWS examples:
+2. Each of these two roles has an inline policy that allows `sts:AssumeRole` on its matching execution role in any Control-Tower-enrolled account (`arn:aws:iam::*:role/aws-controltower-ReadOnlyExecutionRole` or `.../aws-controltower-AdministratorExecutionRole`). Both roles also have the AWS managed policy `AWSLambdaExecute`. Inline policy `AssumeRole-aws-controltower-AuditAdministratorRole`:
 
-- **Cross-account audit.** A scheduled function uses the read-only role to visit each account and check configuration, such as public S3 buckets, unencrypted [EBS](ebs.md) volumes, or overly open security groups, then reports what it finds.
-- **Automated remediation.** A Security Hub or [AWS Config](config.md) finding matches an [EventBridge](eventbridge.md) rule, which invokes a function that uses the administrator role in the affected account to fix the resource, for example by turning on S3 Block Public Access.
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["sts:AssumeRole"],
+         "Resource": ["arn:aws:iam::*:role/aws-controltower-AdministratorExecutionRole"]
+       }
+     ]
+   }
+   ```
+
+3. In each enrolled account, the execution role accepts (trusts) only its matching audit role and cannot be assumed from the console. Through it, the function reads resources (read-only) or makes changes with administrator permissions (administrator) in that account. Trust policy of `aws-controltower-AdministratorExecutionRole`, where `<audit-account-id>` is the audit account's ID:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Principal": {
+           "AWS": "arn:aws:iam::<audit-account-id>:role/aws-controltower-AuditAdministratorRole"
+         },
+         "Action": "sts:AssumeRole"
+       }
+     ]
+   }
+   ```
+
+The four roles side by side:
+
+| Role                                          | Where it exists                                                                                                                                                                           | Trusted principal                                              | Permissions                                                                                                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aws-controltower-AuditAdministratorRole`     | Audit account; created by `StackSet-AWSControlTowerSecurityResources`                                                                                                                     | Lambda service                                                 | `AWSLambdaExecute`; inline `sts:AssumeRole` on `aws-controltower-AdministratorExecutionRole` in any account                                                            |
+| `aws-controltower-AuditReadOnlyRole`          | Audit account; same stack                                                                                                                                                                 | Lambda service                                                 | `AWSLambdaExecute`; inline `sts:AssumeRole` on `aws-controltower-ReadOnlyExecutionRole` in any account                                                                 |
+| `aws-controltower-AdministratorExecutionRole` | Each account enrolled with Control Tower, including the audit account but not the management account (per the 2023 AWS blog post); created by `StackSet-AWSControlTowerBP-BASELINE-ROLES` | `aws-controltower-AuditAdministratorRole` in the audit account | `AdministratorAccess` (blog; the AWS page says only "administrator permissions")                                                                                       |
+| `aws-controltower-ReadOnlyExecutionRole`      | Same as above                                                                                                                                                                             | `aws-controltower-AuditReadOnlyRole` in the audit account      | `ReadOnlyAccess` (blog). AWS notes it can read the contents of S3 objects across the organization, while the `SecurityAudit` managed policy gives metadata access only |
+
+AWS notes that the audit account does not let you sign in to other accounts manually. The "blog" entries in the table come from a 2023 AWS blog post, which also explains why the management account is left out: security teams do not usually need the account that holds governance and billing ([AWS blog: Use AWS Lambda with AWS Control Tower Audit account to inspect your multi-account setup](https://aws.amazon.com/blogs/mt/use-aws-lambda-with-aws-control-tower-audit-account-to-inspect-your-multi-account-setup/)).
+
+The documentation page describes the role chain but gives no example functions. The same blog post walks through one: a function that finds **dangling DNS records**, meaning public [Route 53](route53.md) A records that still point to Elastic IP addresses the organization no longer owns. Someone else who later gets that IP address receives the subdomain's traffic. The function works like this:
+
+1. It lists the organization's accounts. The Organizations API is available only in the management account by default, so the post registers the audit account as a delegated administrator and adds `organizations:ListAccounts` to `aws-controltower-AuditReadOnlyRole`. Control Tower guardrails block changes to the audit roles, so the post makes that change through the `AWSControlTowerExecution` role in the management account.
+2. It assumes `aws-controltower-ReadOnlyExecutionRole` in each account, skipping the management account.
+3. It lists the public hosted zones and their non-alias A records, then calls the EC2 `DescribeAddresses` API for each IP address. An error means the account no longer owns that address.
+4. It writes a report to S3. The post notes that the function could instead delete the record with `ChangeResourceRecordSets` by using the administrator role.
+
+The post was published in January 2023 and uses the older audit and log archive names. Its step 1 says to assume `aws-controltower-AuditAdministratorRole` for changes; in the role chain above, that role is the function's execution role, and the role it assumes in each account is `aws-controltower-AdministratorExecutionRole`. The delegated-administrator and role-policy steps in step 1 were not checked against current Control Tower drift behavior.
+
+The post lists other uses: finding which account owns a public IP address, counting the accounts where Security Hub or GuardDuty is turned on, enabling VPC Flow Logs in every account, and listing gp2 [EBS](ebs.md) volumes that could move to gp3. Event-driven remediation is another fit, though the post does not cover it (inference): a Security Hub or [AWS Config](config.md) finding matches an [EventBridge](eventbridge.md) rule, which invokes a function that uses the administrator role in the affected account to fix the resource.
 
 > [!warning] Gotcha
-> "Only Lambda can assume these roles" does not keep people out. Anyone in the audit account who has `lambda:CreateFunction` and `iam:PassRole` on `aws-controltower-AuditAdministratorRole` can deploy code that runs with administrator permissions in every enrolled account. Changing the code of a function that already uses the role needs only `lambda:UpdateFunctionCode`, with no pass at all. Restrict these permissions in the audit account; see [Passing a Role with `iam:PassRole`](iam.md#passing-a-role-with-iampassrole).
+> "Only Lambda can assume these roles" does not keep people out. Anyone in the audit account who has `lambda:CreateFunction` and `iam:PassRole` on `aws-controltower-AuditAdministratorRole` can deploy code that runs with administrator permissions in every enrolled account except the management account. Changing the code of a function that already uses the role needs only `lambda:UpdateFunctionCode`, with no pass at all. Restrict these permissions in the audit account; see [Passing a Role with `iam:PassRole`](iam.md#passing-a-role-with-iampassrole).
 
 > [!tip] Exam Tip
 > "Isolated store of CloudTrail/Config logs from every account, protected from change" → **Log Archive account**. "Notifications of governance/security policy changes" or "home for third-party audit tooling" → **Audit account**. Newer material may use the 4.0 names, **CloudTrail administrator** and **Config aggregator**, for the same two accounts.
@@ -223,7 +281,7 @@ Control Tower is governed from the **management account** and operates across th
 - [AWS Control Tower Documentation](https://docs.aws.amazon.com/controltower/)
 - AWS docs checked 2026-12-10:
   - [Special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html) (4.0 names and log buckets)
-  - [Programmatic roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html)
+  - [Programmatic roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html) (role policies and trust relationships)
   - [Configure Account Factory VPC settings](https://docs.aws.amazon.com/controltower/latest/userguide/configuring-account-factory-with-VPC-settings.html)
   - [Overview of AWS Control Tower and VPCs](https://docs.aws.amazon.com/controltower/latest/userguide/vpc-concepts.html)
   - [Region deny control](https://docs.aws.amazon.com/controltower/latest/userguide/region-deny.html)
@@ -239,6 +297,7 @@ Control Tower is governed from the **management account** and operates across th
   - [Mandatory controls](https://docs.aws.amazon.com/controltower/latest/controlreference/mandatory-controls.html)
   - [Control Tower release notes, January 2025 to present](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html) (landing zone 4.0)
   - [Control Tower managed controls using declarative policies (What's New, December 2024)](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-control-tower-managed-controls-declarative-policies/)
+- Sushanth Mangalore and Ganesh Prabhu, [Use AWS Lambda with AWS Control Tower Audit account to inspect your multi-account setup](https://aws.amazon.com/blogs/mt/use-aws-lambda-with-aws-control-tower-audit-account-to-inspect-your-multi-account-setup/), AWS Cloud Operations Blog, 16 January 2023; read 2026-12-10
 - Adrian Cantrill, AWS Certified Solutions Architect – Associate (SAA-C03): "AWS Control Tower 101" lesson ([Learn Cantrill](https://learn.cantrill.io/)); transcribed and slides reviewed 2026-12-10
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/control_tower_101.md`
 - Source: user-supplied chat summary comparing Control Tower and Organizations (2026-12-09), checked against the AWS docs above
