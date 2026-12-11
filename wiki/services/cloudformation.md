@@ -1409,7 +1409,7 @@ aws cloudformation create-stack \
   --role-arn arn:aws:iam::111111111111:role/AEMStackRole
 ```
 
-The `cloudformation:RoleArn` condition stops Scott from creating a stack **without** the role, which would make CloudFormation fall back to his own, smaller permissions. `iam:PassRole` and `iam:PassedToService` are explained on the [IAM page](iam.md) and in [Identity and Access](../concepts/identity-and-access.md).
+The `cloudformation:RoleArn` condition stops Scott from creating a stack **without** the role, which would make CloudFormation fall back to his own, smaller permissions. `iam:PassRole` and `iam:PassedToService` are explained on the [IAM page](iam.md#passing-a-role-with-iampassrole) and in [Identity and Access](../concepts/identity-and-access.md).
 
 > [!warning] Gotcha
 > The role, not the template, is the real permission boundary. Anyone who can pass the role can deploy **any** template that the role's permissions allow, not only Nat's. Scope the role to what the stacks genuinely need. If the role is later deleted or loses permissions, operations on stacks that use it fail, including deletion.

@@ -3,7 +3,7 @@ title: Identity and Access Concepts
 type: concept
 tags: [identity, security]
 certs: [aws-saa, aws-aip]
-updated: 2026-12-01
+updated: 2026-12-10
 ---
 
 # Identity and Access Concepts
@@ -42,6 +42,8 @@ A role has **two policies** that answer different questions:
 | Permissions policy | *What* can the role do once assumed? |
 
 External identities (corporate AD, Google/Facebook, users in other AWS accounts) **cannot call AWS APIs directly** — they must assume a role first. This is how AWS handles authentication for any principal that isn't already an IAM user. See [IAM Roles](../services/iam.md#iam-roles) for the full role model.
+
+AWS services act through roles too, in one of two ways. A **service role** is a role you create and pass to the service when you configure a resource, such as a Lambda execution role; passing it needs the `iam:PassRole` permission on that role. A **service-linked role** is defined by the service, which creates and assumes it itself; you can view its permissions but not edit them, and SCPs do not restrict it. Because `iam:PassRole` is separate from permission to create or edit roles, one team can own the roles while another only uses them. See [Service-Linked Roles and PassRole](../services/iam.md#service-linked-roles-and-passrole).
 
 ## Identity Federation
 

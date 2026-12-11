@@ -154,6 +154,8 @@ See [IAM Roles](../services/iam.md#iam-roles) for full details.
 - Permissions changes apply to **in-flight sessions immediately** — STS does not re-issue credentials, AWS re-checks the permissions policy on every API call
 - Roles can be referenced in **resource policies** (e.g. S3 bucket policy granting a role ARN) — both the role policy and the resource policy are evaluated together
 - **External identities cannot directly access AWS** — Active Directory users, Google/Facebook users, and users in other AWS accounts must all assume a role first
+- **Service role vs [service-linked role](../services/iam.md#service-linked-roles-and-passrole)**: a service role is one you create and pass to a service. A service-linked role is defined by the service, which creates and assumes it itself. You can view its permissions but not edit them (only the description), and you can delete it only after the service's resources that use it are gone. SCPs and RCPs do not restrict service-linked roles
+- **[`iam:PassRole`](../services/iam.md#passing-a-role-with-iampassrole)** is the permission to attach an existing role to a service (Lambda execution role, EC2 instance profile, CloudFormation stack role). It is not an API call and has no CloudTrail event of its own. Scope it to specific role ARNs, optionally with `iam:PassedToService`. It enables **role separation**: one team creates roles, another can only use them. A service-linked role needs it only when a request names a specific one, such as a custom-suffix Auto Scaling role
 
 #### When the answer is "use a role"
 
@@ -164,12 +166,16 @@ See [IAM Roles](../services/iam.md#iam-roles) for full details.
 | Existing corporate IdP (Active Directory, Okta)               | **SAML federation** — `sts:AssumeRoleWithSAML`                                             |
 | Mobile/web app with millions of users (Google/Facebook login) | **Web identity federation** — `sts:AssumeRoleWithWebIdentity`                              |
 | Access to another AWS account / AWS Organizations             | **Cross-account role** — `sts:AssumeRole`                                                  |
+| Users must deploy with a role they cannot create or edit      | **Pre-created service role** plus `iam:PassRole` on that role ARN                          |
 
 > [!tip] Exam Tip
 > Pattern-match: "company has existing AD" or "millions of mobile users" → IAM **role + federation**, not IAM users. "Lambda needs to write to S3" → **execution role**, never embedded access keys. "Two AWS accounts" → cross-account **role assumption**, not a duplicate IAM user.
 
 > [!warning] Gotcha
 > Never bake long-term IAM user access keys into Lambda code, EC2 user-data, or container images. Use a role — exam questions describing "access keys in code" are usually pointing at this anti-pattern.
+
+> [!tip] Exam Tip
+> "A user can create Lambda functions or EC2 instances but gets AccessDenied when choosing a role" points to a missing **`iam:PassRole`** on that role. "Stop users from attaching an admin role to their workloads" points to scoping `iam:PassRole` to specific role ARNs. "A role predefined by an AWS service that you can't edit, and can't delete while the service uses it" is a **service-linked role**.
 
 ## Resource Policies vs Identity Policies
 

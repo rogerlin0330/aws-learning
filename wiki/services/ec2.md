@@ -3,7 +3,7 @@ title: EC2 — Elastic Compute Cloud
 type: service
 tags: [elastic_compute_cloud_basics, ec2, compute]
 certs: [aws-saa]
-updated: 2026-07-21
+updated: 2026-12-10
 ---
 
 # EC2 — Elastic Compute Cloud
@@ -607,6 +607,8 @@ A role **cannot be attached to an instance directly**. The thing you attach is a
 
 > [!warning] Gotcha — it is always the profile that attaches, never the role
 > An EC2 instance is associated with an **instance profile**, not an IAM role. The console's same-name auto-creation disguises this so thoroughly that it's a favourite exam trap. In CloudFormation you'll see it plainly: `AWS::IAM::Role` and `AWS::IAM::InstanceProfile` are **two separate resources**, and the profile lists the role in its `Roles` property.
+
+Attaching a profile, at launch or later, passes its role to EC2, so the person or pipeline doing it needs [`iam:PassRole`](iam.md#passing-a-role-with-iampassrole) on that role. Scoping `iam:PassRole` to specific role ARNs stops users from launching instances with roles more powerful than their own permissions ([IAM: pass a role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)).
 
 The CLI makes the three steps explicit — create the role (with the EC2 trust policy + a permissions policy), create the profile, add the role *into* the profile, then attach the **profile** to the instance:
 
