@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -2865,17 +2865,17 @@ See [Control Tower](../services/control-tower.md) for full details.
 
 - **Control Tower = "Organizations with superpowers"** — it **orchestrates** other services (Organizations, IAM Identity Center, CloudFormation, Config, CloudWatch, CloudTrail, SNS, Service Catalog) to stand up a well-architected multi-account environment. It does not reinvent them
 - **Four parts:** **Landing Zone** (the environment), **Guardrails/Controls** (governance rules), **Account Factory** (automated account provisioning), **Dashboard** (oversight)
-- **Landing Zone** has a **home region** that is **always available and cannot be denied**; other regions can be allowed/denied. Default OUs: **Foundational (Security)** holding the **Audit** + **Log Archive** accounts, and **Custom (Sandbox)**
-- **Log Archive account** = isolated, **read-only**, explicitly-granted store of Config + CloudTrail logs from **all enrolled accounts**. **Audit account** = SNS governance/security notifications + CloudWatch monitoring + home for third-party audit tools
+- **Landing Zone** has a **home region** that is **always available and cannot be denied**; other regions can be allowed/denied (Region deny is itself an elective preventive control; global services such as IAM and Organizations are exempt). Default OUs: **Foundational (Security)** holding the **Audit** + **Log Archive** accounts, and **Custom (Sandbox)**
+- **Log Archive account** = isolated, access-restricted store of CloudTrail (and, before landing zone 4.0, Config) logs from **all accounts**; the logs can't be changed. **Audit account** = SNS governance/security notifications + CloudWatch monitoring + home for third-party audit tools + programmatic read-only and admin cross-account roles. Landing zone 4.0 renames them **CloudTrail administrator** and **Config aggregator** and stores Config logs in the Config aggregator account. See [The Two Foundational Accounts](../services/control-tower.md#the-two-foundational-accounts)
 - **Guardrails, two independent axes:** enforcement level (**mandatory / strongly recommended / elective**) and functional type (**preventative = SCP, stops the action**; **detective = Config rule, only flags it**). Optional modern third type: **proactive = CloudFormation hooks**, block at deploy time
-- **Account Factory** = self-service automated account creation with guardrails auto-applied and cookie-cutter **account + network baselines** (non-overlapping VPC IPs), via console / Service Catalog / API
+- **Account Factory** = self-service automated account creation with guardrails auto-applied and cookie-cutter **account + network baselines**, via console / Service Catalog / API. The baseline does **not** guarantee unique VPC ranges: by default every Account Factory VPC uses `172.31.0.0/16`, so plan ranges yourself if accounts will be connected. See [The Network Baseline and VPC Overlap](../services/control-tower.md#the-network-baseline-and-vpc-overlap)
 - **IAM Identity Center** = formerly **AWS SSO**; both federated and internal identities funnel through it for SSO
 - **Dependency is one way:** Organizations works alone; Control Tower always runs on an organization, which it creates during setup or adopts. Existing OUs are brought under governance by **registering** them, which enrolls their accounts. See [Control Tower vs Organizations](../services/control-tower.md#control-tower-vs-organizations)
 - **Preventive controls are Organizations policies:** mainly SCPs, but current Control Tower also uses **RCPs** and **declarative policies**
 - **Drift:** changing Control Tower's SCPs, OUs, or enrolled accounts directly in Organizations is reported as drift; repair with **Reset** (landing zone settings) or **Re-register OU**. Add your own rules as separate SCPs instead of editing Control Tower's
 
 > [!tip] Exam Tip
-> "Quickly set up a **secure, well-architected, multi-account** environment with governance baked in" → **Control Tower** (not raw Organizations). "Self-service standardized account provisioning with guardrails pre-applied" → **Account Factory**. "Isolated read-only log store from every account" → **Log Archive**. "Governance-change notifications / third-party audit tooling" → **Audit account**.
+> "Quickly set up a **secure, well-architected, multi-account** environment with governance baked in" → **Control Tower** (not raw Organizations). "Self-service standardized account provisioning with guardrails pre-applied" → **Account Factory**. "Isolated, tamper-protected log store from every account" → **Log Archive** (4.0: CloudTrail administrator). "Governance-change notifications / third-party audit tooling" → **Audit account** (4.0: Config aggregator).
 
 > [!warning] Gotcha
 > **Preventative ≠ detective.** Preventative guardrails *stop* actions (SCP); detective guardrails only *identify* non-compliance after the fact ([Config rules](../services/config.md#config-rules)). Detective does not block. Also: **IAM Identity Center and AWS SSO are the same service**; **guardrails and controls are the same thing** (console rename).

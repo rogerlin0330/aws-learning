@@ -3,7 +3,7 @@ title: AWS Config
 type: service
 tags: [security_deployments_and_operations, config, governance]
 certs: [aws-saa]
-updated: 2026-11-13
+updated: 2026-12-10
 ---
 
 # AWS Config
@@ -144,7 +144,7 @@ The lecture's example is an Automation document that installs missing critical s
 
 Config is a **regional** service: a recorder covers one account in one Region. To see everything in one place, create an **aggregator**. An aggregator collects configuration and compliance data from multiple accounts and Regions, or from every account in an Organization, into one aggregator account ([AWS: multi-account multi-Region aggregation](https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html)).
 
-An aggregator is a **read-only view**. It does not deploy rules or remediate. To deploy rules across an Organization, use organization Config rules or conformance packs. [Control Tower](control-tower.md) does this for you: it enables Config in enrolled accounts, deploys detective controls as Config rules, and stores Config data in the Log Archive account.
+An aggregator is a **read-only view**. It does not deploy rules or remediate. To deploy rules across an Organization, use organization Config rules or conformance packs. [Control Tower](control-tower.md) does this for you: it enables Config in enrolled accounts, deploys detective controls as Config rules, and stores Config data centrally. Before landing zone 4.0 the Config logs went to the Log Archive account's bucket; in 4.0 they go to a dedicated bucket in the Config aggregator (formerly audit) account. [AWS: Control Tower special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html).
 
 Other AWS services build on Config. AWS Security Hub CSPM runs many of its controls as Config rules, and since June 2026 AWS services can deploy **internal service-linked rules** whose results go to that service at no charge to you ([AWS: internal service-linked rules](https://aws.amazon.com/about-aws/whats-new/2026/06/aws-config-supports-internal-service-linked-rules)).
 
@@ -198,6 +198,7 @@ An evaluation is one rule checking one resource. A 10-rule conformance pack chec
 - [AWS: periodic recording launch](https://aws.amazon.com/about-aws/whats-new/2023/11/aws-config-periodic-recording)
 - [AWS: recording global resources](https://docs.aws.amazon.com/config/latest/developerguide/select-resources.html)
 - [AWS: service-linked recorder](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-config-service-linked-recorder)
+- [AWS: Control Tower special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html) (where Control Tower stores Config logs; checked 2026-12-10)
 - [AWS: Config rule components](https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config-rules.html)
 - [AWS: proactive compliance](https://aws.amazon.com/blogs/aws/new-aws-config-rules-now-support-proactive-compliance/)
 - [AWS: required-tags](https://docs.aws.amazon.com/config/latest/developerguide/required-tags.html)

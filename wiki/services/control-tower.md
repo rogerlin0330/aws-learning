@@ -3,7 +3,7 @@ title: AWS Control Tower
 type: service
 tags: [iam_accounts_and_aws_organisations, control-tower, governance]
 certs: [aws-saa]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # AWS Control Tower
@@ -28,7 +28,7 @@ Control Tower is a thin orchestration layer over services covered elsewhere in t
 | **[CloudWatch](cloudwatch.md), [CloudTrail](cloudtrail.md), SNS**                                        | Centralized monitoring, auditing, and notifications                                                                     |
 | **Service Catalog**                                                                                      | Front-end for self-service account provisioning (Account Factory)                                                       |
 
-The [CloudFormation](cloudformation.md) work is largely done with [StackSets](../patterns/cloudformation-multi-stack.md#stacksets), which deploy the same baseline template as a stack in every enrolled account and Region.
+The [CloudFormation](cloudformation.md) work is largely done with [StackSets](../patterns/cloudformation-multi-stack.md#stacksets), which deploy the same baseline template as a stack in every enrolled account and Region. The lecture's practical advice: expect to see stacks and StackSets created by Control Tower in your accounts, and leave them alone. They are how Control Tower keeps accounts on the baseline.
 
 > [!warning] Gotcha
 > **IAM Identity Center is the product formerly known as AWS SSO.** The exam may use either name — treat them as the same service. Likewise, AWS has rebranded **"guardrails" as "controls"** in the console; older material (and many exam questions) still says guardrails. Same thing.
@@ -52,14 +52,16 @@ Read the diagram in three passes — context bar (top), main objects (center), f
 - **Identities feed in from the left.** Two arrows — **Federated ID** (your existing corporate identity store) and **Internal ID** (identities living in Identity Center) — both point at the **SSO** icon. All identity types funnel through IAM Identity Center for single sign-on.
 - **Center — Management Account internals.** Control Tower sits at the top and orchestrates everything, fanning out **CloudFormation** and **Config** (drawn as robots) to do the automation work. **AWS Organizations** provides the structure underneath, with arrows up to the two default OUs: **Custom OU** (default name *Sandbox*) and **Foundational OU** (default name *Security*).
 - **The guardrails barrier.** The yellow-and-black hazard strip across the provisioned-accounts region **is** the guardrails. The **SCP** label next to it is a reminder that **preventative guardrails are implemented via Service Control Policies**.
-- **Provisioned accounts (top-right)** inherit an **Account Baseline** and a **Network Baseline** — the cookie-cutter configs every new account gets, including non-overlapping VPC IP addressing.
-- **Footer — the two foundational accounts**, both living inside the Foundational/Security OU: the **Audit Account** (SNS + CloudWatch) and the **Log Archive Account** (Config + CloudTrail).
+- **Provisioned accounts (top-right)** inherit an **Account Baseline** and a **Network Baseline**, the cookie-cutter configuration every new account gets. The baseline makes accounts consistent; it does not by itself give each account a unique VPC range (see [Account Factory](#account-factory)).
+- **Footer — the two foundational accounts**, both living inside the Foundational/Security OU: the **Audit Account** (SNS + CloudWatch) and the **Log Archive Account** (Config + CloudTrail). Landing zone 4.0 renamed them and moved Config logs; see [The Two Foundational Accounts](#the-two-foundational-accounts).
+
+The diagram is the course's 2022-era slide. It shows the full landing zone with every integration enabled and uses the account names from before landing zone 4.0.
 
 ## Landing Zone
 
 The landing zone is the feature that lets *anyone* stand up a well-architected multi-account environment. It is **built from** Organizations, AWS Config, CloudFormation, IAM Identity Center, CloudWatch, and SNS — orchestration, not reinvention.
 
-- **Home region:** the region you initially deploy Control Tower into. You can explicitly **allow or deny** other regions, but the **home region is always available and cannot be denied**.
+- **Home region:** the region you initially deploy Control Tower into (the lecture's example is `us-east-1`). You can explicitly **allow or deny** other regions, but the **home region is always available and cannot be denied**. Denying Regions is itself a control: the Region deny control is an elective control with preventive guidance. Some global services, such as IAM and Organizations, are exempt from it. [AWS: Region deny control](https://docs.aws.amazon.com/controltower/latest/userguide/region-deny.html).
 - **Default OU structure:**
   - **Foundational OU** (default name *Security*) — holds the **Audit** and **Log Archive** accounts.
   - **Custom OU** (default name *Sandbox*) — testing and less-rigid workloads.
@@ -71,13 +73,19 @@ Landing zone version 4.0, released on November 17, 2025, makes this structure le
 
 ### The Two Foundational Accounts
 
-| Account         | Purpose                                                                        | Key services                                                                                            | Access model                                                         |
-| --------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Log Archive** | Central, isolated store of logging data for **all enrolled accounts**          | AWS Config + [CloudTrail](cloudtrail.md) logs                                                           | Secure, **read-only** archive; access must be **explicitly granted** |
-| **Audit**       | Visibility into audit/governance data; home for **third-party auditing tools** | SNS (governance/security change notifications), [CloudWatch](cloudwatch.md) (landing-zone-wide metrics) | Granted to users needing audit/governance visibility                 |
+The course calls these the **Log Archive** and **Audit** accounts, and AWS called them *shared accounts* until landing zone 4.0. AWS now calls them, together with the management account, *special accounts*, with new default names: the log archive account is the **CloudTrail administrator** account and the audit account is the **Config aggregator** account. [AWS: Special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html). The jobs are the same; the main change is where Config logs are stored.
+
+| Course name (4.0 name)                     | Purpose                                                                            | What it holds                                                                                                                                                                                      | Access                                                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Log Archive** (CloudTrail administrator) | Central, isolated store of logs for **all accounts in the landing zone**           | A central S3 bucket of [CloudTrail](cloudtrail.md) logs. Before 4.0 the bucket also held [AWS Config](config.md) logs                                                                              | Restricted to compliance and investigation teams; AWS says the logs cannot be changed                                                          |
+| **Audit** (Config aggregator)              | Visibility into audit and governance data; home for **third-party auditing tools** | SNS topics for configuration events, aggregated security notifications, and drift; [CloudWatch](cloudwatch.md) for landing-zone-wide metrics. In 4.0, also the dedicated S3 bucket for Config logs | Restricted to security and compliance teams, which get auditor (read-only) and administrator (full-access) cross-account roles to all accounts |
+
+The lecture calls the log archive a "secure, read-only archive" that you must explicitly grant access to. AWS's wording is that access should be restricted and the logs cannot be changed. Read "read-only" as "logs are protected from change", not as a particular IAM setup.
+
+The audit account's cross-account access is programmatic. Control Tower creates `aws-controltower-AuditAdministratorRole` and `aws-controltower-AuditReadOnlyRole` in it. Only AWS Lambda can assume them, and they in turn can assume administrator and read-only execution roles in every enrolled account. AWS notes that the audit account does not let you sign in to other accounts manually. [AWS: Roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html).
 
 > [!tip] Exam Tip
-> "Isolated, **read-only** store of CloudTrail/Config logs from every account" → **Log Archive account**. "Notifications of governance/security policy changes" or "home for third-party audit tooling" → **Audit account**.
+> "Isolated store of CloudTrail/Config logs from every account, protected from change" → **Log Archive account**. "Notifications of governance/security policy changes" or "home for third-party audit tooling" → **Audit account**. Newer material may use the 4.0 names, **CloudTrail administrator** and **Config aggregator**, for the same two accounts.
 
 ## Guardrails (Controls)
 
@@ -103,6 +111,8 @@ Control Tower enables the mandatory controls when you register an OU. Landing zo
 
 Examples — *preventative:* deny use of certain regions; disallow S3 bucket-policy changes in landing-zone accounts. *Detective:* check whether CloudTrail is enabled; check whether any EC2 instance has a public IPv4 address.
 
+The lecture frames the two types around **drift from your governance standards**: detective controls detect accounts that have drifted, and preventive controls stop the drift from happening at all. That is different from the Control Tower [drift](#drift-changing-managed-resources-outside-control-tower) described below, which is about someone changing Control Tower's own resources. The state names in the table come from the course. The AWS pages checked on 2026-12-10 did not list current status values, so treat them as course terms.
+
 Course material describes preventive guardrails as SCPs only. Current Control Tower also implements preventive controls with resource control policies (RCPs) and declarative policies. [AWS: Preventive controls](https://docs.aws.amazon.com/controltower/latest/controlreference/preventive-controls.html); [AWS: Declarative-policy controls launch](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-control-tower-managed-controls-declarative-policies/). An SCP limits what principals in member accounts can do. An RCP limits what anyone can do to resources in member accounts. A declarative policy fixes a service configuration, such as blocking public access to VPC resources. All three are Organizations policy types attached at the OU. A preventive control therefore reaches every account in that OU, including accounts not enrolled in Control Tower.
 
 > [!warning] Gotcha
@@ -118,12 +128,23 @@ Automated account provisioning — a "team of robots" that creates, modifies, or
 - **Who can provision:** cloud administrators **or end users** with the right permissions — true self-service.
 - **Guardrails auto-applied:** any defined guardrails are automatically attached to newly provisioned accounts.
 - **Admin grant:** the provisioning user (or anyone you nominate) can be granted **admin rights** over the new account, within parameters you define.
-- **Standardized config (cookie-cutter):** every account ships with baseline **account + network** configuration — for example, **VPC IP addressing chosen to avoid overlap**, essential at scale.
-- **Lifecycle:** accounts can be long-running or short-lived, and can later be **closed or repurposed**.
-- **Interfaces:** Control Tower console, **Service Catalog**, or **APIs** — so it can wire into your SDLC (spin up accounts for a build stage, client demos, or testing).
+- **Standardized config (cookie-cutter):** every account ships with baseline **account + network** configuration that you define once, so accounts follow your organization's settings without manual setup.
+- **Lifecycle:** accounts can be long-running or short-lived, and can later be **closed or repurposed**. AWS lists update, unenroll, and close as the operations on accounts created through Account Factory. [AWS: Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html).
+- **Interfaces:** the Account Factory page in the Control Tower console, the **Service Catalog** console, or the Service Catalog `ProvisionProduct` API. New accounts are created through an interaction of Control Tower, Organizations, and Service Catalog. [AWS: About AWS accounts in Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/accounts.html). The API route lets you wire account creation into your SDLC: an account for a build stage, a client demo, or a test run. Account Factory for Terraform (AFT) is a separate AWS option for driving the same process from Terraform pipelines.
+
+### The Network Baseline and VPC Overlap
+
+The lecture says the network baseline "could be" configured to avoid addressing overlap between accounts, and the course slide and earlier versions of this page made that a definite feature. AWS's documentation says otherwise. Account Factory creates one VPC in each new account from a single network configuration you set for **all** new Account Factory accounts, with a default range of `172.31.0.0/16`. Subnets inside one VPC don't overlap, but AWS warns that "subnet IP address ranges in the VPCs of all your provisioned accounts could overlap." You can also choose to create accounts with no VPC. When it provisions an account from the console, Control Tower also deletes the AWS default VPC in the governed Regions. [AWS: Configure Account Factory VPC settings](https://docs.aws.amazon.com/controltower/latest/userguide/configuring-account-factory-with-VPC-settings.html); [AWS: Control Tower and VPCs](https://docs.aws.amazon.com/controltower/latest/userguide/vpc-concepts.html).
+
+> [!warning] Gotcha
+> A standard network baseline does not give each account a unique range. With the default settings, every Account Factory VPC uses the same CIDR. Overlapping ranges can't be connected with [VPC peering](vpc-peering.md), so if accounts will be connected, plan unique ranges yourself before you provision them.
 
 > [!tip] Exam Tip
 > Trigger phrase: "self-service, standardized, automated AWS account creation with guardrails pre-applied" → **Account Factory**.
+
+## Dashboard
+
+The dashboard is the fourth part of Control Tower: one console page for the whole landing zone. AWS describes it as showing provisioned accounts, enabled preventive and detective controls, and noncompliant resources organized by account and OU. [AWS: What is AWS Control Tower?](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html). Detective controls report through it, so it is where you see which accounts are in violation.
 
 ## Control Tower vs Organizations
 
@@ -136,7 +157,7 @@ Organizations is the base service, and Control Tower is built on it. The depende
 | **You get**           | Root, OUs, member accounts, consolidated billing, organization policies | A pre-built landing zone: default OUs, foundational accounts, SSO, baselines, guardrails, dashboard                  |
 | **Policies**          | You write SCPs and other policies and attach them yourself              | You enable controls from a managed catalog; Control Tower creates the SCPs, RCPs, Config rules, or hooks behind them |
 | **Account creation**  | Console, CLI, or API; you configure each new account                    | Account Factory, with baselines and controls applied automatically                                                   |
-| **Logging and audit** | You set up organization trails and Config yourself                      | Centralized in the Log Archive and Audit accounts during setup                                                       |
+| **Logging and audit** | You set up organization trails and Config yourself                      | Centralized in the Log Archive and Audit accounts (4.0: CloudTrail administrator and Config aggregator) during setup |
 | **Flexibility**       | High; any structure you design                                          | More opinionated; resources it manages should be changed through Control Tower                                       |
 | **Effort**            | You assemble governance yourself                                        | Well-architected by default                                                                                          |
 
@@ -171,10 +192,10 @@ Control Tower is governed from the **management account** and operates across th
 - **Control Tower = orchestration**, not a new engine. It drives Organizations, IAM Identity Center, CloudFormation, Config, CloudWatch, CloudTrail, SNS, and Service Catalog.
 - **Four parts:** Landing Zone, Guardrails, Account Factory, Dashboard.
 - **Landing Zone** = the multi-account environment; has a **home region** (always available; other regions can be allowed/denied).
-- **Default OUs:** Foundational/**Security** (holds Audit + Log Archive) and Custom/**Sandbox**.
-- **Log Archive** = isolated, **read-only**, explicitly-granted store of Config + CloudTrail logs for all enrolled accounts. **Audit** = governance/security change notifications (SNS) + landing-zone-wide monitoring (CloudWatch) + third-party audit tooling.
+- **Default OUs:** Foundational/**Security** (holds Audit + Log Archive) and Custom/**Sandbox**. Landing zone 4.0 no longer requires a Security OU.
+- **Log Archive** (4.0: **CloudTrail administrator**) = isolated, access-restricted store of logs from every account that can't be changed; CloudTrail logs, plus Config logs before 4.0. **Audit** (4.0: **Config aggregator**) = governance/security change notifications (SNS) + landing-zone-wide monitoring (CloudWatch) + third-party audit tooling + programmatic read-only and admin cross-account roles; in 4.0 it also holds the Config log bucket.
 - **Guardrails, two axes:** enforcement (**mandatory / strongly recommended / elective**) and type (**preventative = Organizations policy (SCP, and now also RCP or declarative policy), stops; detective = Config rules, flags only**; proactive = CloudFormation hooks, blocks at deployment).
-- **Account Factory** = self-service automated account provisioning, guardrails auto-applied, cookie-cutter account + network baselines (non-overlapping VPC IPs), via console / Service Catalog / API.
+- **Account Factory** = self-service automated account provisioning, guardrails auto-applied, cookie-cutter account + network baselines, via console / Service Catalog / API. The baseline VPC range is the same for every account by default (`172.31.0.0/16`), so VPCs **can overlap** unless you plan ranges.
 - Identities (**Federated + Internal**) both flow through **IAM Identity Center** for SSO and federation.
 - **Dependency is one way:** Organizations works alone; Control Tower always runs on an organization (creates one or adopts an existing one, whose OUs you **register** to enroll their accounts).
 - **Drift:** editing Control Tower's SCPs, OUs, or enrolled accounts directly in Organizations causes drift; repair with **Reset** (landing zone settings) or **Re-register OU**. Add your own rules as separate SCPs.
@@ -186,6 +207,15 @@ Control Tower is governed from the **management account** and operates across th
 - [CloudTrail](cloudtrail.md) and [CloudWatch](cloudwatch.md) — logging and monitoring in the foundational accounts
 - [Resource Scope](../concepts/resource-scope.md) — global vs regional governance
 - [AWS Control Tower Documentation](https://docs.aws.amazon.com/controltower/)
+- AWS docs checked 2026-12-10:
+  - [Special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html) (4.0 names and log buckets)
+  - [Programmatic roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html)
+  - [Configure Account Factory VPC settings](https://docs.aws.amazon.com/controltower/latest/userguide/configuring-account-factory-with-VPC-settings.html)
+  - [Overview of AWS Control Tower and VPCs](https://docs.aws.amazon.com/controltower/latest/userguide/vpc-concepts.html)
+  - [Region deny control](https://docs.aws.amazon.com/controltower/latest/userguide/region-deny.html)
+  - [Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html)
+  - [About AWS accounts in Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/accounts.html)
+  - [What is AWS Control Tower?](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html) (dashboard, control types and guidance)
 - AWS docs checked 2026-12-09:
   - [Govern existing organizations](https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html)
   - [Types of governance drift](https://docs.aws.amazon.com/controltower/latest/userguide/governance-drift.html)
@@ -195,5 +225,6 @@ Control Tower is governed from the **management account** and operates across th
   - [Mandatory controls](https://docs.aws.amazon.com/controltower/latest/controlreference/mandatory-controls.html)
   - [Control Tower release notes, January 2025 to present](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html) (landing zone 4.0)
   - [Control Tower managed controls using declarative policies (What's New, December 2024)](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-control-tower-managed-controls-declarative-policies/)
+- Adrian Cantrill, AWS Certified Solutions Architect – Associate (SAA-C03): "AWS Control Tower 101" lesson ([Learn Cantrill](https://learn.cantrill.io/)); transcribed and slides reviewed 2026-12-10
 - Source: `raw/aws-cert-study-notes/aws-solution-architect/control_tower_101.md`
 - Source: user-supplied chat summary comparing Control Tower and Organizations (2026-12-09), checked against the AWS docs above

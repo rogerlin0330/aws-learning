@@ -2,7 +2,7 @@
 title: AWS Learning — Overview
 type: overview
 tags: [architecture]
-updated: 2026-12-03
+updated: 2026-12-10
 ---
 
 # AWS Learning Overview
@@ -214,7 +214,7 @@ The [ENI (Elastic Network Interface)](concepts/networking.md) is the fundamental
 
 Most real-world AWS deployments use **many accounts** — a per-team / per-environment / per-business-unit split provides hard blast-radius isolation that VPCs alone cannot. [AWS Organizations](services/organizations.md) is the glue: one bill, OU-based grouping, [SCP](services/organizations.md#service-control-policies-scps) guardrails, and a single login point that uses [cross-account IAM roles](services/iam.md#cross-account-access) to move between accounts. The cost-side benefit is that [Savings Plans and Reserved Instances pool org-wide](patterns/cost-optimization.md#pooling-across-accounts) — so multi-account doesn't multiply purchase commitments.
 
-[AWS Control Tower](services/control-tower.md) sits one layer above Organizations: instead of assembling the governance yourself, it **orchestrates** Organizations, IAM Identity Center, CloudFormation, and [Config](services/config.md) into a well-architected **landing zone** — default OUs, isolated **Log Archive** and **Audit** foundational accounts, SSO, **guardrails** (preventative SCP vs detective Config rules), and an **Account Factory** for self-service, baselined account provisioning. Underneath both, CloudFormation [StackSets](patterns/cloudformation-multi-stack.md#stacksets) are the mechanism for deploying the same template to many accounts and Regions.
+[AWS Control Tower](services/control-tower.md) sits one layer above Organizations: instead of assembling the governance yourself, it **orchestrates** Organizations, IAM Identity Center, CloudFormation, and [Config](services/config.md) into a well-architected **landing zone** — default OUs, isolated **Log Archive** and **Audit** foundational accounts (renamed CloudTrail administrator and Config aggregator in landing zone 4.0), SSO, **guardrails** (preventative SCP vs detective Config rules), and an **Account Factory** for self-service, baselined account provisioning. Underneath both, CloudFormation [StackSets](patterns/cloudformation-multi-stack.md#stacksets) are the mechanism for deploying the same template to many accounts and Regions.
 
 ## Topics To Cover Next
 
