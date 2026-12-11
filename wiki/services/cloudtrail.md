@@ -66,7 +66,7 @@ A separate trail setting controls whether the trail also captures **global servi
   - STS
   - CloudFront
 - [Route 53](route53.md) is another global service whose events route to `us-east-1`.
-- A trail must have **global service event logging enabled** to capture these. The console **enables it by default** when you create a trail.
+- ==🟡A trail must have **global service event logging enabled** to capture these. The console **enables it by default** when you create a trail.==
 
 > [!tip] Exam Tip
 > If a question describes **missing IAM / STS / CloudFront logs**, the answer involves **global service events** being delivered to **`us-east-1`** — global service event logging must be enabled on a trail there (or on an all-regions trail). Mnemonic: **"I.S.C."** = **I**AM, **S**TS, **C**loudFront, all funnel to `us-east-1`.
@@ -139,7 +139,7 @@ CloudTrail **log delivery is not real-time**. Log files are typically delivered 
 > [!warning] Gotcha
 > Any question that requires **real-time** logging or instantaneous reaction to an API call → **CloudTrail's log delivery is the wrong answer.** Do not treat Event History or delivered log files as an up-to-the-second list.
 
-There is an important nuance, though. The ~15-minute figure applies to **log file delivery** to S3 and CloudWatch Logs. CloudTrail **also surfaces API-call events from an enabled trail onto [Amazon EventBridge](eventbridge.md)**, where rules can match them with much lower latency. So the pattern "react automatically and quickly when a specific API call happens" is solved with **EventBridge rules on CloudTrail events**, not by polling delivered log files.
+There is an important nuance, though. The ~15-minute figure applies to **log file delivery** to S3 and CloudWatch Logs. CloudTrail **also surfaces API-call events from an enabled trail onto [Amazon EventBridge](eventbridge.md)**, where rules can match them with much lower latency. ==🟡So the pattern "react automatically and quickly when a specific API call happens" is solved with **EventBridge rules on CloudTrail events**, not by polling delivered log files.==
 
 These CloudTrail-sourced events carry `detail-type: "AWS API Call via CloudTrail"` and — unlike a service's **native** EventBridge event — **include the requesting IAM principal**, so a rule can react based on *who* made the call. The CloudTrail path requires an **active trail with logging enabled**; management events are the trail default, while **data events** (S3 object-level, Lambda `Invoke`) and **network activity events** require explicit event selectors. An EventBridge rule in the ordinary `ENABLED` state matches **write / mutating** management events; matching **read-only** (`Describe` / `Get` / `List`) management events additionally needs the rule state `ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS`. Delivery remains best-effort and scoped to what the trail logs. See [EventBridge — CloudTrail as an Event Source](eventbridge.md#cloudtrail-as-an-event-source) for the native-path-vs-CloudTrail-path comparison.
 
