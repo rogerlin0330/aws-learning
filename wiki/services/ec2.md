@@ -35,13 +35,13 @@ EC2 is **Infrastructure as a Service (IaaS)** — AWS gives you a virtualized OS
 
 EC2 sits on the **IaaS** side of the [shared responsibility model](../concepts/shared-responsibility-model.md). AWS is responsible for the virtualization layer and below; you are responsible for the OS and above. Managed services move that line higher, which the concept page compares across service types.
 
-| You manage | AWS manages |
-| --- | --- |
-| Operating system (patches, hardening) | Hypervisor / virtualization |
-| Runtime, applications, dependencies | Physical hardware |
-| Data on the volumes | Physical networking |
+| You manage                                                          | AWS manages                                      |
+| ------------------------------------------------------------------- | ------------------------------------------------ |
+| Operating system (patches, hardening)                               | Hypervisor / virtualization                      |
+| Runtime, applications, dependencies                                 | Physical hardware                                |
+| Data on the volumes                                                 | Physical networking                              |
 | OS-level configuration (users, services, firewall inside the guest) | Storage infrastructure (EBS service, durability) |
-| In-guest security | Facilities (data centres, power, cooling) |
+| In-guest security                                                   | Facilities (data centres, power, cooling)        |
 
 > [!warning] Gotcha
 > "AWS patches my EC2 instance" is **false**. AWS patches the hypervisor; the guest OS, security updates, and middleware are entirely on you. Managed compute (Lambda, Fargate) is what shifts that line upward — EC2 does not.
@@ -57,28 +57,28 @@ EC2 sits on the **IaaS** side of the [shared responsibility model](../concepts/s
 
 EC2 separates the **physical layer** (hosts) from the **virtual layer** (instances). The distinction is the conceptual core of the service — easy to gloss over and frequently tested.
 
-| Aspect | **EC2 Host** | **EC2 Instance** |
-| --- | --- | --- |
-| What it is | Physical server hardware owned and maintained by AWS | Virtual machine running on a host |
-| Manages | AWS (hardware, firmware, hypervisor) | Customer (OS and above — see [Shared responsibility](#shared-responsibility-iaas-line)) |
-| Tenancy options | **Shared** (default — multiple AWS customers' instances coexist, hypervisor-isolated) **or Dedicated** (entire host reserved to one account) | Always single-tenant *inside* the OS; runs on a shared or dedicated host |
-| Billing model | Billed per host (full hardware) on a **Dedicated Host**; transparent under Shared tenancy | Per-instance, based on runtime + allocated resources — see [Billing Model](#billing-model) |
-| Local resources | Provides CPU, memory, **instance store** (host-local NVMe/SSD), storage networking, data networking | Consumes a slice of the host's resources |
-| Lifecycle | Long-lived hardware; AWS retires, repairs, or takes down for maintenance | Customer creates, stops, starts, terminates |
-| Location | One specific [Availability Zone](../concepts/networking.md) | Same AZ as its host — cannot natively cross AZs |
-| Movement | Doesn't move | Stays on its host through restarts; **moves to a new host on stop-then-start, or if the host fails / is retired** — always within the same AZ |
-| Co-tenants | Typically many instances from many customers (Shared), or many of your own instances (Dedicated) | Multiple instances coexist; same instance family/generation usually co-locates on hardware built for that profile |
+| Aspect          | **EC2 Host**                                                                                                                                 | **EC2 Instance**                                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| What it is      | Physical server hardware owned and maintained by AWS                                                                                         | Virtual machine running on a host                                                                                                             |
+| Manages         | AWS (hardware, firmware, hypervisor)                                                                                                         | Customer (OS and above — see [Shared responsibility](#shared-responsibility-iaas-line))                                                       |
+| Tenancy options | **Shared** (default — multiple AWS customers' instances coexist, hypervisor-isolated) **or Dedicated** (entire host reserved to one account) | Always single-tenant *inside* the OS; runs on a shared or dedicated host                                                                      |
+| Billing model   | Billed per host (full hardware) on a **Dedicated Host**; transparent under Shared tenancy                                                    | Per-instance, based on runtime + allocated resources — see [Billing Model](#billing-model)                                                    |
+| Local resources | Provides CPU, memory, **instance store** (host-local NVMe/SSD), storage networking, data networking                                          | Consumes a slice of the host's resources                                                                                                      |
+| Lifecycle       | Long-lived hardware; AWS retires, repairs, or takes down for maintenance                                                                     | Customer creates, stops, starts, terminates                                                                                                   |
+| Location        | One specific [Availability Zone](../concepts/networking.md)                                                                                  | Same AZ as its host — cannot natively cross AZs                                                                                               |
+| Movement        | Doesn't move                                                                                                                                 | Stays on its host through restarts; **moves to a new host on stop-then-start, or if the host fails / is retired** — always within the same AZ |
+| Co-tenants      | Typically many instances from many customers (Shared), or many of your own instances (Dedicated)                                             | Multiple instances coexist; same instance family/generation usually co-locates on hardware built for that profile                             |
 
 > [!tip] Mental model
 > A **host** is an apartment building AWS owns; an **instance** is a tenant's apartment unit. **Restart** = the tenant sleeping and waking up in the same apartment. **Stop/Start** = moving out and being re-housed — usually in a different unit, always in the same neighbourhood (AZ).
 
 ### Tenancy: Shared vs Dedicated
 
-| Mode | Hardware sharing | Billing | Typical use case |
-| --- | --- | --- | --- |
-| **Shared** (default) | Many customers' instances coexist on the same host, isolated by the hypervisor | Per-instance (see [Billing Model](#billing-model)) | Almost everything |
-| **Dedicated Instance** | Hardware not shared with other customers, but you cannot address or target the host itself | Per-instance, with a small dedicated-tenancy premium | Compliance scenarios that forbid hardware co-tenancy but don't require host targeting |
-| **Dedicated Host** | One account allocates the entire host; you can see and target it | **Per host**, regardless of how many instances run on it | Hardware-bound BYOL licensing (per-socket / per-core Windows, Oracle, SQL Server), strict isolation, host-affinity workloads |
+| Mode                   | Hardware sharing                                                                           | Billing                                                  | Typical use case                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Shared** (default)   | Many customers' instances coexist on the same host, isolated by the hypervisor             | Per-instance (see [Billing Model](#billing-model))       | Almost everything                                                                                                            |
+| **Dedicated Instance** | Hardware not shared with other customers, but you cannot address or target the host itself | Per-instance, with a small dedicated-tenancy premium     | Compliance scenarios that forbid hardware co-tenancy but don't require host targeting                                        |
+| **Dedicated Host**     | One account allocates the entire host; you can see and target it                           | **Per host**, regardless of how many instances run on it | Hardware-bound BYOL licensing (per-socket / per-core Windows, Oracle, SQL Server), strict isolation, host-affinity workloads |
 
 > [!note] What "per-socket" means
 > A **socket** here is a physical **CPU socket** — the slot on the host's motherboard where an actual processor package (a CPU chip) is seated. A typical Dedicated Host is a 2-socket box (for example an R5 host with 2 sockets and 48 physical cores). It matters because:
@@ -120,13 +120,13 @@ Every EC2 instance reaches the network through one or more **Elastic Network Int
 
 ### Primary vs Secondary ENIs
 
-| Aspect | **Primary ENI** | **Secondary ENI** |
-| --- | --- | --- |
-| Count per instance | **Exactly 1** — always | **0 or more** (max depends on instance type) |
-| Created with the instance? | Yes — at launch | At launch *or* attached later |
-| Detach from the instance? | **No** — bound for life | **Yes** — can be detached and re-attached to another instance |
-| Subnet | The instance's launch subnet | **Any subnet in the same AZ** (can differ from primary) |
-| Attribute set | MAC + IPv4 primary + secondaries + optional public IPv4/DNS + EIPs + IPv6 + SGs + source/dest check | Same set as primary |
+| Aspect                     | **Primary ENI**                                                                                     | **Secondary ENI**                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Count per instance         | **Exactly 1** — always                                                                              | **0 or more** (max depends on instance type)                  |
+| Created with the instance? | Yes — at launch                                                                                     | At launch *or* attached later                                 |
+| Detach from the instance?  | **No** — bound for life                                                                             | **Yes** — can be detached and re-attached to another instance |
+| Subnet                     | The instance's launch subnet                                                                        | **Any subnet in the same AZ** (can differ from primary)       |
+| Attribute set              | MAC + IPv4 primary + secondaries + optional public IPv4/DNS + EIPs + IPv6 + SGs + source/dest check | Same set as primary                                           |
 
 **Key consequence: ENIs are AZ-scoped.** An instance and all of its ENIs must live in the **same Availability Zone**, even though they can sit in different subnets. There is no cross-AZ ENI. See [AZ Resilience: everything is AZ-bound](#az-resilience-everything-is-az-bound).
 
@@ -179,10 +179,10 @@ public DNS      ec2-3-89-7-136.compute-1.amazonaws.com
 
 The public DNS name resolves **differently depending on where the query originates**:
 
-| Resolver location | The public DNS name resolves to |
-| --- | --- |
-| Inside the VPC | The instance's **primary private IPv4** |
-| Outside the VPC (general internet) | The instance's **public IPv4** |
+| Resolver location                  | The public DNS name resolves to         |
+| ---------------------------------- | --------------------------------------- |
+| Inside the VPC                     | The instance's **primary private IPv4** |
+| Outside the VPC (general internet) | The instance's **public IPv4**          |
 
 A single hostname works everywhere, but **instance-to-instance traffic inside the VPC stays private** — it never hairpins out to the IGW and back. This matters for [VPC peering](vpc.md), hybrid networking, and cost (private cross-AZ traffic vs internet egress). See [DNS — Split-Horizon DNS](../concepts/dns.md#split-horizon-dns) for the generic concept.
 
@@ -235,17 +235,17 @@ This is the practical answer to "how do I keep the same IP / license / SG profil
 
 ### ENI Attributes — Quick Reference
 
-| Attribute | Per-ENI count | Notes |
-| --- | --- | --- |
-| MAC address | 1 | Static for life of the ENI; visible inside the OS |
-| Primary private IPv4 | 1 | Static for life of the ENI; derives the internal DNS name |
-| Secondary private IPv4 | 0+ | Add/remove post-launch |
-| Public IPv4 (auto-assigned) | 0 or 1 | Dynamic; changes on Stop/Start; **not visible inside the OS** |
-| Public DNS name | 0 or 1 | Mechanically derived; **split-horizon** (private inside VPC, public outside) |
-| Elastic IP | 0+ (≤ 1 per private IPv4) | Static; allocated to account; replaces the auto public IPv4 on attach |
-| IPv6 | 0+ | All publicly routable; **OS-visible** |
-| Security Groups | 1–5 | One SG set per ENI; applies to every IP on that ENI |
-| Source/Destination Check | 1 (boolean) | Default **on**; must be **off** for NAT instances |
+| Attribute                   | Per-ENI count             | Notes                                                                        |
+| --------------------------- | ------------------------- | ---------------------------------------------------------------------------- |
+| MAC address                 | 1                         | Static for life of the ENI; visible inside the OS                            |
+| Primary private IPv4        | 1                         | Static for life of the ENI; derives the internal DNS name                    |
+| Secondary private IPv4      | 0+                        | Add/remove post-launch                                                       |
+| Public IPv4 (auto-assigned) | 0 or 1                    | Dynamic; changes on Stop/Start; **not visible inside the OS**                |
+| Public DNS name             | 0 or 1                    | Mechanically derived; **split-horizon** (private inside VPC, public outside) |
+| Elastic IP                  | 0+ (≤ 1 per private IPv4) | Static; allocated to account; replaces the auto public IPv4 on attach        |
+| IPv6                        | 0+                        | All publicly routable; **OS-visible**                                        |
+| Security Groups             | 1–5                       | One SG set per ENI; applies to every IP on that ENI                          |
+| Source/Destination Check    | 1 (boolean)               | Default **on**; must be **off** for NAT instances                            |
 
 ## Billing Model
 
@@ -301,10 +301,10 @@ Intermediate states exist (`pending`, `stopping`, `shutting-down`) but rarely ap
 
 Both preserve the instance ID, the EBS root-volume contents, the private IPv4, and the security configuration. The difference is **what happens to the underlying host** — which is the source of several exam traps.
 
-| Operation | Host | Instance store | Auto-assigned public IPv4 | EBS bill |
-| --- | --- | --- | --- | --- |
-| **Restart (reboot)** | **Same host** — quick OS reboot, no host swap | Preserved | Preserved (same IP) | No change |
-| **Stop → Start** | **May land on a new host** in the same AZ | **Lost** (host changed) | **Released; new IP on start** | Same |
+| Operation            | Host                                          | Instance store          | Auto-assigned public IPv4     | EBS bill  |
+| -------------------- | --------------------------------------------- | ----------------------- | ----------------------------- | --------- |
+| **Restart (reboot)** | **Same host** — quick OS reboot, no host swap | Preserved               | Preserved (same IP)           | No change |
+| **Stop → Start**     | **May land on a new host** in the same AZ     | **Lost** (host changed) | **Released; new IP on start** | Same      |
 
 > [!warning] Gotcha — "I rebooted and lost my instance-store data"
 > A **restart** preserves instance-store contents because the instance never leaves its host. A **stop/start** does *not*, because the instance can land on a new host — the old host's local disks belong to whoever lands there next. If a scenario describes losing scratch data after a "reboot", check whether the action was really a **stop/start** in disguise.
@@ -332,10 +332,10 @@ EC2 continuously monitors every instance with **two independent status checks**.
 
 ### The Two Status Checks
 
-| Check | Also shown as | What it watches | Typical causes of failure |
-| --- | --- | --- | --- |
-| **System status** | System Reliability Check | The EC2 **service / host** underneath the instance | Loss of system power, lost network connectivity, hardware or software fault on the EC2 host |
-| **Instance status** | Instance Reachability Check | The **instance itself** (OS layer) | Corrupt file system, misconfigured networking inside the OS, kernel issues preventing proper startup |
+| Check               | Also shown as               | What it watches                                    | Typical causes of failure                                                                            |
+| ------------------- | --------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **System status**   | System Reliability Check    | The EC2 **service / host** underneath the instance | Loss of system power, lost network connectivity, hardware or software fault on the EC2 host          |
+| **Instance status** | Instance Reachability Check | The **instance itself** (OS layer)                 | Corrupt file system, misconfigured networking inside the OS, kernel issues preventing proper startup |
 
 > [!tip] Mental model
 > System check = *"Is the building's power and plumbing working?"* Instance check = *"Is the problem inside my own apartment?"* The check that fails identifies whose problem it is — AWS's (system) or yours (instance).
@@ -351,12 +351,12 @@ You can respond manually or set up an automated response.
 
 **Automated response — the Status Check Alarm.** Create a [CloudWatch](cloudwatch.md) alarm via *Actions → Create Status Check Alarm* in the EC2 console. The alarm fires when **either** status check fails for **at least one consecutive 5-minute period**, publishes a notification to an **SNS** topic, and optionally takes one EC2 action:
 
-| Action | What it does | When it's useful |
-| --- | --- | --- |
-| **Reboot** | OS-level reboot — same host | Quick fix for transient instance-layer issues |
-| **Stop** | Stops the instance | Lets you preserve a "frozen" state for diagnostics — see [Stop/Start vs Restart](#stopstart-vs-restart-these-are-not-the-same) for what changes |
-| **Terminate** | Destroys the instance | Pairs with an HA setup — an [Auto Scaling group](ec2-auto-scaling.md) re-provisions a replacement. On a lone instance, the instance is simply gone — nothing replaces it |
-| **Recover** | Triggers **auto recovery** (next section) | Recover from an isolated host/instance failure with the configuration intact |
+| Action        | What it does                              | When it's useful                                                                                                                                                         |
+| ------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Reboot**    | OS-level reboot — same host               | Quick fix for transient instance-layer issues                                                                                                                            |
+| **Stop**      | Stops the instance                        | Lets you preserve a "frozen" state for diagnostics — see [Stop/Start vs Restart](#stopstart-vs-restart-these-are-not-the-same) for what changes                          |
+| **Terminate** | Destroys the instance                     | Pairs with an HA setup — an [Auto Scaling group](ec2-auto-scaling.md) re-provisions a replacement. On a lone instance, the instance is simply gone — nothing replaces it |
+| **Recover**   | Triggers **auto recovery** (next section) | Recover from an isolated host/instance failure with the configuration intact                                                                                             |
 
 ### EC2 Auto Recovery
 
@@ -368,12 +368,12 @@ Auto recovery is the "headline" automated response. It attempts to bring a faile
 
 #### Requirements and Limits
 
-| Constraint | Detail |
-| --- | --- |
-| **Same AZ only** | EC2 is AZ-bound — recovery moves the instance within the **same Availability Zone**. It does **NOT** protect against a full AZ failure, only isolated host or instance failures |
-| **Spare capacity needed** | Relies on AWS having **spare EC2 host capacity** in the AZ. In a major multi-AZ regional event, recovery can fail if no spare exists |
+| Constraint                        | Detail                                                                                                                                                                                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Same AZ only**                  | EC2 is AZ-bound — recovery moves the instance within the **same Availability Zone**. It does **NOT** protect against a full AZ failure, only isolated host or instance failures                                                                                       |
+| **Spare capacity needed**         | Relies on AWS having **spare EC2 host capacity** in the AZ. In a major multi-AZ regional event, recovery can fail if no spare exists                                                                                                                                  |
 | **Supported instance types only** | Older notes list **A1, C4, C5, M4, M5, R3, R4, R5** as representative. AWS has since broadened the supported set to most current-generation types and enables recovery automatically on many of them — verify against current AWS docs for the specific instance type |
-| **EBS only** | The instance must use **EBS volumes exclusively**. **Instance store** is physically attached to the host — migrating to a new host cannot carry it along, so auto recovery is incompatible with instance-store volumes |
+| **EBS only**                      | The instance must use **EBS volumes exclusively**. **Instance store** is physically attached to the host — migrating to a new host cannot carry it along, so auto recovery is incompatible with instance-store volumes                                                |
 
 > [!tip] Why EBS-only makes sense
 > Instance store lives on the host's local disks. Migrating to a new host is the whole point of auto recovery — but local storage cannot follow. Only network-attached EBS volumes can re-attach to the recovered instance on the new host. The restriction falls straight out of the [Stop/Start vs Restart](#stopstart-vs-restart-these-are-not-the-same) mechanics: any host change wipes [instance store](#instance-store).
@@ -386,11 +386,11 @@ Modern EC2 also includes **Simplified Automatic Recovery** — for most current-
 
 All three can result in a host migration except restart. The difference is what each preserves on migration:
 
-| Operation | Host | Instance store data | Auto-assigned public IPv4 | Elastic IP |
-| --- | --- | --- | --- | --- |
-| **Restart (reboot)** | **Same host** — never migrates | Preserved | Preserved | Preserved |
-| **Stop → Start** | May land on a **new host** in the same AZ | **Lost** | **Released; new IP on start** | Preserved (if attached) |
-| **Auto recovery** | May land on a **new host** in the same AZ | **Lost** (EBS-only requirement) | **Preserved** | **Preserved** |
+| Operation            | Host                                      | Instance store data             | Auto-assigned public IPv4     | Elastic IP              |
+| -------------------- | ----------------------------------------- | ------------------------------- | ----------------------------- | ----------------------- |
+| **Restart (reboot)** | **Same host** — never migrates            | Preserved                       | Preserved                     | Preserved               |
+| **Stop → Start**     | May land on a **new host** in the same AZ | **Lost**                        | **Released; new IP on start** | Preserved (if attached) |
+| **Auto recovery**    | May land on a **new host** in the same AZ | **Lost** (EBS-only requirement) | **Preserved**                 | **Preserved**           |
 
 The IP preservation is what makes auto recovery distinct from a stop/start — and is why it can plausibly advertise as a transparent self-heal.
 
@@ -409,11 +409,11 @@ The interesting case is creating **your own** AMI from an already-configured ins
 
 ### Where AMIs come from
 
-| Source | Example | Notes |
-| --- | --- | --- |
-| **AWS-provided** | Amazon Linux 2, Windows Server | Official AWS base images |
-| **Community-provided** | Red Hat, CentOS, Ubuntu | Vendor-published OS distributions |
-| **Marketplace** | Pre-packaged commercial software | Billed at the **normal instance hourly rate plus a per-hour software-license charge** bundled into the AMI |
+| Source                 | Example                          | Notes                                                                                                      |
+| ---------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **AWS-provided**       | Amazon Linux 2, Windows Server   | Official AWS base images                                                                                   |
+| **Community-provided** | Red Hat, CentOS, Ubuntu          | Vendor-published OS distributions                                                                          |
+| **Marketplace**        | Pre-packaged commercial software | Billed at the **normal instance hourly rate plus a per-hour software-license charge** bundled into the AMI |
 
 ### Core Properties
 
@@ -421,11 +421,11 @@ The interesting case is creating **your own** AMI from an already-configured ins
 
 **Permissions.** An AMI controls who can use it. There are three permission models:
 
-| Permission | Who can use it |
-| --- | --- |
-| **Private** (default) | Only the AMI's owning AWS account — also called **Owner-only** |
-| **Public** | Anyone — e.g. AWS-provided Amazon Linux / Ubuntu / Windows base images |
-| **Explicit** | Specific named AWS accounts the owner has granted launch permission to (e.g. other accounts in your org, or partner accounts) |
+| Permission            | Who can use it                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Private** (default) | Only the AMI's owning AWS account — also called **Owner-only**                                                                |
+| **Public**            | Anyone — e.g. AWS-provided Amazon Linux / Ubuntu / Windows base images                                                        |
+| **Explicit**          | Specific named AWS accounts the owner has granted launch permission to (e.g. other accounts in your org, or partner accounts) |
 
 ### The AMI Lifecycle
 
@@ -459,10 +459,10 @@ A small table inside the AMI. For each snapshot, it records:
 
 A two-volume instance produces a mapping with two entries:
 
-| Snapshot | Original device ID | Role |
-| --- | --- | --- |
-| snapshot of boot volume | `/dev/xvda` | boot |
-| snapshot of data volume | `/dev/xvdf` | data |
+| Snapshot                | Original device ID | Role |
+| ----------------------- | ------------------ | ---- |
+| snapshot of boot volume | `/dev/xvda`        | boot |
+| snapshot of data volume | `/dev/xvdf`        | data |
 
 When the AMI is later used to launch a new instance, the referenced **snapshots are used to create new EBS volumes in the target Availability Zone**, and those volumes are attached using the **same device IDs** recorded in the mapping. This is what reproduces the original volume layout on the new instance.
 
@@ -492,10 +492,10 @@ Because [snapshots only store the *used* data](ebs.md#snapshots-crossing-the-az-
 
 Two protocols cover ~all cases on the exam:
 
-| OS | Protocol | Port | Authentication |
-| --- | --- | :-: | --- |
-| **Linux** | SSH | **22** | SSH key pair — private key authenticates you directly |
-| **Windows** | RDP | **3389** | SSH key pair → decrypt local Administrator password → RDP login with that password |
+| OS          | Protocol |   Port   | Authentication                                                                     |
+| ----------- | -------- | :------: | ---------------------------------------------------------------------------------- |
+| **Linux**   | SSH      |  **22**  | SSH key pair — private key authenticates you directly                              |
+| **Windows** | RDP      | **3389** | SSH key pair → decrypt local Administrator password → RDP login with that password |
 
 ### SSH key pair mechanics
 
@@ -530,11 +530,11 @@ IMDS is reached at a fixed **link-local IPv4** — the same address on every EC2
 http://169.254.169.254/latest/meta-data/<attribute>
 ```
 
-| Part | Value |
-| --- | --- |
-| IP address | `169.254.169.254` — link-local, identical on every instance |
-| Base path | `/latest/meta-data/` |
-| Append | The attribute name (e.g. `public-ipv4`, `iam/security-credentials/<role-name>`) |
+| Part       | Value                                                                           |
+| ---------- | ------------------------------------------------------------------------------- |
+| IP address | `169.254.169.254` — link-local, identical on every instance                     |
+| Base path  | `/latest/meta-data/`                                                            |
+| Append     | The attribute name (e.g. `public-ipv4`, `iam/security-credentials/<role-name>`) |
 
 > [!tip] Exam Tip
 > The exam can ask you to pick the *exact* URL. Memorize both halves: **"169.254 repeated"** for the IP, and always **"the latest meta-data"** for the path. The literal endpoint shows up in MCQ stems.
@@ -543,13 +543,13 @@ http://169.254.169.254/latest/meta-data/<attribute>
 
 Information is grouped into categories — networking, IAM, hostname, security groups, AMI ID, AZ, events, user data, and more. The exam-relevant uses:
 
-| Use case | What IMDS provides | Why it matters |
-| --- | --- | --- |
-| **Public IPv4 discovery** | `public-ipv4`, `public-hostname` | The OS never sees the public IPv4 (1:1 NAT at the [IGW](vpc.md#internet-gateway-igw)). IMDS is the only path for code inside the instance to learn its own public address |
-| **IAM role credentials** | `iam/security-credentials/<role-name>` returns Access Key ID + Secret Access Key + **session token** + expiry, refreshed automatically by AWS | When the instance has an [IAM role](iam.md#iam-roles) attached, every AWS SDK on the instance reads its credentials from here. This is why you must **never** bake access keys into AMIs or user data |
-| **User data** | `/latest/user-data/` (separate path from `/meta-data/`) | Bootstrap scripts and cloud-init payloads passed at launch are exposed here for the instance to read and execute |
-| **EC2 Instance Connect SSH keys** | `meta-data/public-keys/` | Instance Connect injects a short-lived SSH public key into IMDS; the SSH daemon picks it up via a helper script and accepts the matching one-time login |
-| **Self-identifying attributes** | `instance-id`, `instance-type`, `ami-id`, `placement/availability-zone`, `security-groups`, `mac`, `local-ipv4`, `hostname`, etc. | Configuration management, telemetry tagging, AZ-aware routing inside the application |
+| Use case                          | What IMDS provides                                                                                                                            | Why it matters                                                                                                                                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Public IPv4 discovery**         | `public-ipv4`, `public-hostname`                                                                                                              | The OS never sees the public IPv4 (1:1 NAT at the [IGW](vpc.md#internet-gateway-igw)). IMDS is the only path for code inside the instance to learn its own public address                             |
+| **IAM role credentials**          | `iam/security-credentials/<role-name>` returns Access Key ID + Secret Access Key + **session token** + expiry, refreshed automatically by AWS | When the instance has an [IAM role](iam.md#iam-roles) attached, every AWS SDK on the instance reads its credentials from here. This is why you must **never** bake access keys into AMIs or user data |
+| **User data**                     | `/latest/user-data/` (separate path from `/meta-data/`)                                                                                       | Bootstrap scripts and cloud-init payloads passed at launch are exposed here for the instance to read and execute                                                                                      |
+| **EC2 Instance Connect SSH keys** | `meta-data/public-keys/`                                                                                                                      | Instance Connect injects a short-lived SSH public key into IMDS; the SSH daemon picks it up via a helper script and accepts the matching one-time login                                               |
+| **Self-identifying attributes**   | `instance-id`, `instance-type`, `ami-id`, `placement/availability-zone`, `security-groups`, `mac`, `local-ipv4`, `hostname`, etc.             | Configuration management, telemetry tagging, AZ-aware routing inside the application                                                                                                                  |
 
 ### Querying in Practice
 
@@ -564,12 +564,12 @@ Both call the same HTTP endpoint. SDKs (boto3, AWS SDK for Java, etc.) call it t
 
 IMDS has two versions. The exam mostly asks about the difference and why v2 exists.
 
-| | **IMDSv1** | **IMDSv2** |
-| --- | --- | --- |
-| Authentication | None | **Session token** required on every request |
-| How to use | Single `GET` to the metadata URL | (1) `PUT` to `/latest/api/token` (with a `X-aws-ec2-metadata-token-ttl-seconds` header) to obtain a token, (2) include that token in the `X-aws-ec2-metadata-token` header on every subsequent `GET` |
-| Mitigates SSRF? | No | **Yes** — a server-side request forgery vulnerability that tricks an app into making a `GET` cannot obtain a token (browsers and most HTTP libraries won't issue the required `PUT`) |
-| AWS guidance | Legacy, still supported for compatibility | **Recommended default for all new instances** |
+|                 | **IMDSv1**                                | **IMDSv2**                                                                                                                                                                                           |
+| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication  | None                                      | **Session token** required on every request                                                                                                                                                          |
+| How to use      | Single `GET` to the metadata URL          | (1) `PUT` to `/latest/api/token` (with a `X-aws-ec2-metadata-token-ttl-seconds` header) to obtain a token, (2) include that token in the `X-aws-ec2-metadata-token` header on every subsequent `GET` |
+| Mitigates SSRF? | No                                        | **Yes** — a server-side request forgery vulnerability that tricks an app into making a `GET` cannot obtain a token (browsers and most HTTP libraries won't issue the required `PUT`)                 |
+| AWS guidance    | Legacy, still supported for compatibility | **Recommended default for all new instances**                                                                                                                                                        |
 
 A per-instance setting (`HttpTokens`: `optional` allows both; `required` forces v2-only) controls which versions are accepted. Setting `HttpTokens=required` is the modern hardening baseline and is what AWS Foundational Security Best Practices, CIS, and most exam scenarios expect.
 
@@ -600,10 +600,10 @@ It is the same role machinery covered on the [IAM Roles](iam.md#iam-roles) page 
 
 A role **cannot be attached to an instance directly**. The thing you attach is an **instance profile** — a thin container that wraps exactly one IAM role and is the delivery vehicle that gets the role's credentials *inside* the instance.
 
-| Tooling | What happens |
-| --- | --- |
-| **Console (UI)** | Creating an instance role **auto-creates an instance profile with the same name**. You think you're attaching the *role*; you're really attaching the *profile*. The two-object reality is hidden from you |
-| **CLI / CloudFormation / API** | You create the **role and the instance profile as separate objects** and wire them together yourself — and they can have **different names** |
+| Tooling                        | What happens                                                                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Console (UI)**               | Creating an instance role **auto-creates an instance profile with the same name**. You think you're attaching the *role*; you're really attaching the *profile*. The two-object reality is hidden from you |
+| **CLI / CloudFormation / API** | You create the **role and the instance profile as separate objects** and wire them together yourself — and they can have **different names**                                                               |
 
 > [!warning] Gotcha — it is always the profile that attaches, never the role
 > An EC2 instance is associated with an **instance profile**, not an IAM role. The console's same-name auto-creation disguises this so thoroughly that it's a favourite exam trap. In CloudFormation you'll see it plainly: `AWS::IAM::Role` and `AWS::IAM::InstanceProfile` are **two separate resources**, and the profile lists the role in its `Roles` property.
@@ -649,17 +649,17 @@ This is the same `iam/security-credentials/<role-name>` path noted under [IMDS �
 
 AWS tooling on the instance (CLI, SDKs) picks up the role's credentials **automatically**, with nothing configured. That's because the CLI walks a fixed **credential provider chain** and uses the first source it finds — and **EC2 instance profile credentials are the *last* link in that chain**, the fallback when nothing more explicit exists:
 
-| Priority | Source |
-| --- | --- |
-| 1 | Command-line options (`--profile`, `--region`, …) |
-| 2 | Environment variables (`AWS_ACCESS_KEY_ID`, …) |
-| 3–4 | Assume-role / assume-role-with-web-identity config |
-| 5 | IAM Identity Center (SSO) |
-| 6 | Shared credentials file (`~/.aws/credentials`) |
-| 7 | Custom external credential process |
-| 8 | Config file (`~/.aws/config`) |
-| 9 | ECS container credentials |
-| 10 | **EC2 instance profile credentials** (via IMDS) |
+| Priority | Source                                             |
+| -------- | -------------------------------------------------- |
+| 1        | Command-line options (`--profile`, `--region`, …)  |
+| 2        | Environment variables (`AWS_ACCESS_KEY_ID`, …)     |
+| 3–4      | Assume-role / assume-role-with-web-identity config |
+| 5        | IAM Identity Center (SSO)                          |
+| 6        | Shared credentials file (`~/.aws/credentials`)     |
+| 7        | Custom external credential process                 |
+| 8        | Config file (`~/.aws/config`)                      |
+| 9        | ECS container credentials                          |
+| 10       | **EC2 instance profile credentials** (via IMDS)    |
 
 Because instance profile credentials sit at the **bottom**, an instance with a role attached needs **zero credentials configured** — the CLI falls through to IMDS and finds them. That is exactly *why* roles are best practice: no stored secrets at all.
 
@@ -680,9 +680,9 @@ Because instance profile credentials sit at the **bottom**, an instance with a r
 
 EC2 bootstrapping is delivered through **EC2 user data**, which the instance reads from the **[Instance Metadata Service](#instance-metadata-service-imds)** — the *same* service used for metadata, just on a different path:
 
-| Path | Returns |
-| --- | --- |
-| `http://169.254.169.254/latest/meta-data/` | Instance metadata |
+| Path                                       | Returns                                    |
+| ------------------------------------------ | ------------------------------------------ |
+| `http://169.254.169.254/latest/meta-data/` | Instance metadata                          |
 | `http://169.254.169.254/latest/user-data/` | The bootstrap payload you passed at launch |
 
 A process on the OS (cloud-init on Amazon Linux) watches that endpoint at boot and, if user data is present, **executes it as the root user**. Key properties:
@@ -699,19 +699,19 @@ A process on the OS (cloud-init on Amazon Linux) watches that endpoint at boot a
 
 ### Constraints
 
-| Constraint | Detail |
-| --- | --- |
-| **Not secret** | User data is readable by **any process or shell user on the instance** (it's served over [IMDS](#instance-metadata-service-imds), and even IMDSv2's token handshake doesn't restrict *who on the box* can read it). Enforcing **IMDSv2** — the default on modern AMIs like Amazon Linux 2023 — closes the *remote* [SSRF](#imdsv1-vs-imdsv2-the-security-upgrade) path, but does **not** make user data a secret. **Never pass long-term credentials** through it; use an [IAM role](iam.md#iam-roles) for AWS credentials and [SSM Parameter Store](ssm.md#parameter-store) (or Secrets Manager) for config and secrets. |
-| **16 KB size limit** | For larger payloads, pass a small script that **downloads** the bigger one. |
-| **Base64 encoding** | EC2 expects user data base64-encoded. The **console auto-converts** plain text for you; **CloudFormation does not** — you must wrap it with `Fn::Base64`. |
+| Constraint           | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Not secret**       | User data is readable by **any process or shell user on the instance** (it's served over [IMDS](#instance-metadata-service-imds), and even IMDSv2's token handshake doesn't restrict *who on the box* can read it). Enforcing **IMDSv2** — the default on modern AMIs like Amazon Linux 2023 — closes the *remote* [SSRF](#imdsv1-vs-imdsv2-the-security-upgrade) path, but does **not** make user data a secret. **Never pass long-term credentials** through it; use an [IAM role](iam.md#iam-roles) for AWS credentials and [SSM Parameter Store](ssm.md#parameter-store) (or Secrets Manager) for config and secrets. |
+| **16 KB size limit** | For larger payloads, pass a small script that **downloads** the bigger one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Base64 encoding**  | EC2 expects user data base64-encoded. The **console auto-converts** plain text for you; **CloudFormation does not** — you must wrap it with `Fn::Base64`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Diagnosing bootstrap failures
 
 User data runs through cloud-init, which logs to `/var/log/`:
 
-| Log file | Shows |
-| --- | --- |
-| `cloud-init.log` | cloud-init / user-data processing |
+| Log file                | Shows                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `cloud-init.log`        | cloud-init / user-data processing                                                                    |
 | `cloud-init-output.log` | **Output of the executed commands** — the first place to look when a bootstrap "ran but didn't work" |
 
 ```bash
@@ -737,15 +737,15 @@ Raw user data is **procedural** (a script run line by line) and one-shot. CloudF
 
 EC2 is the **default compute service** in AWS. Reach for it first; deviate only when a specific requirement clearly favours a managed alternative.
 
-| Pattern | Why EC2 fits |
-| --- | --- |
-| **Traditional OS + application stack** | You need a specific OS, vendor-supported runtime, or per-host licensing — Lambda / Fargate can't host these |
-| **Long-running compute (24/7/365)** | EC2 has no runtime cap, unlike Lambda's 15-minute limit |
-| **Server-style applications** waiting for inbound connections inside an OS | Web servers, databases, application servers, queue workers |
-| **Burst or steady-state CPU/memory workloads** | Burstable (`t` family), compute-optimised (`c`), memory-optimised (`r` / `x`), and many specialised instance types cover both shapes |
-| **Monolithic application stacks** (app + DB + middleware on one host) | A single OS hosts everything; no need to decompose first |
-| **Workload migrations from on-prem VMs** | Lift-and-shift maps naturally — same OS, same boot artefacts (via [AMI](#ami-amazon-machine-image)) |
-| **Disaster-recovery environments** for traditional server-based systems | Cold/warm DR instances + EBS snapshots + cross-region AMI copy give a familiar restoration shape |
+| Pattern                                                                    | Why EC2 fits                                                                                                                         |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Traditional OS + application stack**                                     | You need a specific OS, vendor-supported runtime, or per-host licensing — Lambda / Fargate can't host these                          |
+| **Long-running compute (24/7/365)**                                        | EC2 has no runtime cap, unlike Lambda's 15-minute limit                                                                              |
+| **Server-style applications** waiting for inbound connections inside an OS | Web servers, databases, application servers, queue workers                                                                           |
+| **Burst or steady-state CPU/memory workloads**                             | Burstable (`t` family), compute-optimised (`c`), memory-optimised (`r` / `x`), and many specialised instance types cover both shapes |
+| **Monolithic application stacks** (app + DB + middleware on one host)      | A single OS hosts everything; no need to decompose first                                                                             |
+| **Workload migrations from on-prem VMs**                                   | Lift-and-shift maps naturally — same OS, same boot artefacts (via [AMI](#ami-amazon-machine-image))                                  |
+| **Disaster-recovery environments** for traditional server-based systems    | Cold/warm DR instances + EBS snapshots + cross-region AMI copy give a familiar restoration shape                                     |
 
 Move *away from* EC2 when a niche requirement clearly favours another service:
 
@@ -766,13 +766,13 @@ Every EC2 instance has an **instance type** — a code like `R5dn.8xlarge` — t
 
 ### The Five Categories
 
-| Category | Family examples | Best for |
-| --- | --- | --- |
-| **General Purpose** | T3, T3a, M5, M5a, M5n, A1, M6g | Default starting point — even CPU-to-memory ratio |
-| **Compute Optimized** | C5, C5n | More CPU than memory per dollar — media encoding, HPC, scientific modelling, ML training, gaming servers |
-| **Memory Optimized** | R5, R5a, X1, X1e, High Memory (u-Xtb1), z1d | Large memory per dollar — in-memory databases, caches, real-time analytics |
-| **Accelerated Computing** | P3, G4, F1, Inf1 | GPUs (ML training/inference, graphics) or FPGAs (genomics, financial analysis) |
-| **Storage Optimized** | I3/I3en, D2, H1 | Fast local storage — NoSQL, data warehousing, Elasticsearch, Hadoop |
+| Category                  | Family examples                             | Best for                                                                                                 |
+| ------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **General Purpose**       | T3, T3a, M5, M5a, M5n, A1, M6g              | Default starting point — even CPU-to-memory ratio                                                        |
+| **Compute Optimized**     | C5, C5n                                     | More CPU than memory per dollar — media encoding, HPC, scientific modelling, ML training, gaming servers |
+| **Memory Optimized**      | R5, R5a, X1, X1e, High Memory (u-Xtb1), z1d | Large memory per dollar — in-memory databases, caches, real-time analytics                               |
+| **Accelerated Computing** | P3, G4, F1, Inf1                            | GPUs (ML training/inference, graphics) or FPGAs (genomics, financial analysis)                           |
+| **Storage Optimized**     | I3/I3en, D2, H1                             | Fast local storage — NoSQL, data warehousing, Elasticsearch, Hadoop                                      |
 
 ### Decoding an Instance Type Name
 
@@ -782,13 +782,13 @@ Instance type names follow a strict pattern. The **full string** is the instance
 
 **Example: `R5dn.8xlarge`**
 
-| Component | Example | Meaning |
-| --- | --- | --- |
-| **Family** | `R` | Letter identifying the family — `R` = RAM / memory |
-| **Generation** | `5` | Higher = newer. Pick the newest generation available |
-| **Additional capabilities** | `dn` | Optional letters between generation and size: `a` = AMD CPUs, `d` = NVMe local storage, `n` = network optimised, `e` = extra capacity (RAM/storage), `g` = Graviton (ARM) |
-| **Size** | `8xlarge` | Scales CPU and memory: nano → micro → small → medium → large → xlarge → 2xlarge → 4xlarge → 8xlarge → … |
-| **Full type string** | `R5dn.8xlarge` | The precise, unambiguous identifier |
+| Component                   | Example        | Meaning                                                                                                                                                                   |
+| --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Family**                  | `R`            | Letter identifying the family — `R` = RAM / memory                                                                                                                        |
+| **Generation**              | `5`            | Higher = newer. Pick the newest generation available                                                                                                                      |
+| **Additional capabilities** | `dn`           | Optional letters between generation and size: `a` = AMD CPUs, `d` = NVMe local storage, `n` = network optimised, `e` = extra capacity (RAM/storage), `g` = Graviton (ARM) |
+| **Size**                    | `8xlarge`      | Scales CPU and memory: nano → micro → small → medium → large → xlarge → 2xlarge → 4xlarge → 8xlarge → …                                                                   |
+| **Full type string**        | `R5dn.8xlarge` | The precise, unambiguous identifier                                                                                                                                       |
 
 ### Family Reference
 
@@ -796,16 +796,16 @@ Instance type names follow a strict pattern. The **full string** is the instance
 
 ### Letter Mnemonics
 
-| Letter | Mnemonic |
-| --- | --- |
-| **T** | **T**urbo / burstable — cheap for mostly-idle with occasional peaks |
-| **M** | "**M**ain" — general purpose steady state |
-| **C** | **C**ompute |
-| **R** | **R**AM / memory |
-| **I** | **I**/O (local NVMe SSD) |
-| **D** | **D**ense storage (high-throughput HDD) |
-| **G** | **G**PU |
-| **P** | **P**arallel processing (larger GPU configurations) |
+| Letter | Mnemonic                                                            |
+| ------ | ------------------------------------------------------------------- |
+| **T**  | **T**urbo / burstable — cheap for mostly-idle with occasional peaks |
+| **M**  | "**M**ain" — general purpose steady state                           |
+| **C**  | **C**ompute                                                         |
+| **R**  | **R**AM / memory                                                    |
+| **I**  | **I**/O (local NVMe SSD)                                            |
+| **D**  | **D**ense storage (high-throughput HDD)                             |
+| **G**  | **G**PU                                                             |
+| **P**  | **P**arallel processing (larger GPU configurations)                 |
 
 ### Instance Type Selection Guide
 
@@ -882,10 +882,10 @@ When an instance migrates, it receives **new, blank** ephemeral volumes — old 
 
 The whole point of instance store is accepting tight restrictions in exchange for the highest data performance in AWS.
 
-| Instance Family | Media | Peak Throughput | Notes |
-| --- | --- | --- | --- |
-| **D3** (storage-optimized) | HDD | ~4.6 GB/s | High value for large sequential workloads |
-| **i3** (storage-optimized) | NVMe SSD | up to ~16 GB/s | Far exceeds even the highest-performance EBS |
+| Instance Family            | Media    | Peak Throughput | Notes                                        |
+| -------------------------- | -------- | --------------- | -------------------------------------------- |
+| **D3** (storage-optimized) | HDD      | ~4.6 GB/s       | High value for large sequential workloads    |
+| **i3** (storage-optimized) | NVMe SSD | up to ~16 GB/s  | Far exceeds even the highest-performance EBS |
 
 - Certain i3 instances reach **~2 million read IOPS** and **~1.6 million write IOPS** — compare to EBS's maximum of 256,000 IOPS per volume or ~260,000 IOPS per instance via RAID 0
 - Volume size and count **vary by instance type and size** — larger sizes generally include more and larger volumes
@@ -946,10 +946,10 @@ Normally when you launch an instance, AWS picks its physical location — whiche
 
 There are three types. All shape how instances land on physical hardware, but each for a different reason:
 
-| Type | Goal | One-line summary |
-| --- | --- | --- |
-| **Cluster** | Maximum performance | Instances packed physically close together (same rack, often same host) |
-| **Spread** | Maximum resilience | Each instance on its own separate, isolated infrastructure |
+| Type          | Goal                | One-line summary                                                         |
+| ------------- | ------------------- | ------------------------------------------------------------------------ |
+| **Cluster**   | Maximum performance | Instances packed physically close together (same rack, often same host)  |
+| **Spread**    | Maximum resilience  | Each instance on its own separate, isolated infrastructure               |
 | **Partition** | Resilience at scale | Groups of instances on isolated infrastructure, with topology visibility |
 
 ### Cluster Placement Groups
@@ -1013,12 +1013,12 @@ The real point is **topology awareness**: the group exposes **which instances ar
 
 ### Spread vs Partition — the key distinction
 
-| | Spread | Partition |
-| --- | --- | --- |
-| Instance cap | **7 per AZ** (hard) | **As many as needed** (the 7-per-AZ cap is on *partitions*) |
-| Isolation unit | Per **instance** | Per **partition** |
-| Who manages placement | **AWS** handles it all | **You / a topology-aware app** can pick the partition (or let EC2 decide) |
-| Resilience guarantee | Every instance fully separated | Every *partition* separated; instances **within** a partition share a fault domain |
+|                       | Spread                         | Partition                                                                          |
+| --------------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
+| Instance cap          | **7 per AZ** (hard)            | **As many as needed** (the 7-per-AZ cap is on *partitions*)                        |
+| Isolation unit        | Per **instance**               | Per **partition**                                                                  |
+| Who manages placement | **AWS** handles it all         | **You / a topology-aware app** can pick the partition (or let EC2 decide)          |
+| Resilience guarantee  | Every instance fully separated | Every *partition* separated; instances **within** a partition share a fault domain |
 
 > [!tip] Exam Tip
 > Choose by what the question emphasises: *highest performance, lowest latency, HPC, scientific* — **Cluster**. *Small number of critical instances, maximum availability, separate blast radius* — **Spread**. *Large-scale distributed or replicated app, more than 7 instances, HDFS / HBase / Cassandra, topology-aware* — **Partition**. The most common trap is spread vs partition: *"need separation **and** lots of instances"* points at **Partition**.
@@ -1075,18 +1075,18 @@ Launch templates expose newer instance features that launch configurations never
 
 ### LC vs LT — quick reference
 
-| Attribute | Launch Configuration (LC) | Launch Template (LT) |
-| --- | --- | --- |
-| Purpose | Pre-define EC2 config for reuse | Pre-define EC2 config for reuse |
-| Editable? | No | No (create a new version) |
-| Versioning? | No | Yes |
-| Used by Auto Scaling Groups? | Yes (its **only** use) | Yes |
-| Launch instances directly (console/CLI)? | No | Yes |
-| Newer-instance features (T2/T3 Unlimited, placement groups, Capacity Reservations)? | No | Yes |
-| Mixed Instances Policy (multi-type, Spot + On-Demand)? | No | Yes |
-| Feature relationship | Subset | **Superset** of LC |
-| AWS recommendation | Legacy / **deprecated** | Use this |
-| Can new accounts create it? | Not since Oct 1, 2024 (any method) | Yes |
+| Attribute                                                                           | Launch Configuration (LC)          | Launch Template (LT)            |
+| ----------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------- |
+| Purpose                                                                             | Pre-define EC2 config for reuse    | Pre-define EC2 config for reuse |
+| Editable?                                                                           | No                                 | No (create a new version)       |
+| Versioning?                                                                         | No                                 | Yes                             |
+| Used by Auto Scaling Groups?                                                        | Yes (its **only** use)             | Yes                             |
+| Launch instances directly (console/CLI)?                                            | No                                 | Yes                             |
+| Newer-instance features (T2/T3 Unlimited, placement groups, Capacity Reservations)? | No                                 | Yes                             |
+| Mixed Instances Policy (multi-type, Spot + On-Demand)?                              | No                                 | Yes                             |
+| Feature relationship                                                                | Subset                             | **Superset** of LC              |
+| AWS recommendation                                                                  | Legacy / **deprecated**            | Use this                        |
+| Can new accounts create it?                                                         | Not since Oct 1, 2024 (any method) | Yes                             |
 
 **One-line takeaway:** launch templates are launch configurations plus versioning, direct launching, and newer-instance features — and are now the only supported option going forward.
 
@@ -1139,64 +1139,64 @@ The agent needs a **configuration** (which metrics and log files to collect) and
 
 ## Quick Reference
 
-| Concept | Detail |
-| --- | --- |
-| Service category | IaaS — Infrastructure as a Service |
-| Physical layer | **Host** — AWS-managed physical server, lives in one AZ |
-| Virtual layer | **Instance** — VM on a host, AZ-bound through that host |
-| Tenancy modes | Shared (default) / Dedicated Instance / Dedicated Host |
-| Resilience tier | AZ-specific (single-AZ failure = instance failure) |
-| AZ-scoped components | Host, subnet, ENI, EBS volume, instance store |
-| Cross-AZ movement | Not native — requires snapshot or [AMI](#ami-amazon-machine-image) launch in target AZ |
-| Default network posture | Private (in a [VPC](vpc.md) subnet) |
-| Billing granularity | Per second (most) or per hour (some commercial licenses) |
-| Free state | **Terminated only** (volumes deleted, instance gone) |
-| Hidden cost trap | **Stopped** instances still pay for [EBS](#storage-options) |
-| Restart vs Stop/Start | Restart = same host (IP + instance store preserved); Stop/Start = may land on a new host (auto public IP + instance store **lost**) |
-| Instance store | Ephemeral; local to host; launch-time only; lost on any host move; **highest performance in AWS** — see [Instance Store](#instance-store) |
-| ENI | Per-instance: 1 primary (non-detachable) + 0+ secondary (detachable, movable); holds IPs / DNS / MAC / EIPs / IPv6 / SGs / src-dst check; all ENIs share AZ; can span subnets — see [Network Interfaces (ENIs)](#network-interfaces-enis) |
-| Public DNS resolution | **Split-horizon** — inside VPC → private IPv4; outside VPC → public IPv4 |
-| Public IPv4 visibility in OS | **Not visible** (NAT at IGW); IPv6 **is** visible |
-| Elastic IP attach/detach | Attach **replaces** the dynamic public IP; detach gives a **new, different** dynamic IP — original is lost |
-| Source/destination check | Default on; **must be off** for NAT instances / software routers |
-| Template object | AMI (Amazon Machine Image) — region-specific; deployable to any AZ in the region |
-| AMI permission modes | **Private** (default, owner-only) / **Public** / **Explicit** (named accounts) |
-| AMI sources | AWS-provided / Community / Marketplace (Marketplace = instance rate + per-hour license) |
-| AMI contents | Logical container: **AMI ID + permissions + block device mapping** pointing at EBS snapshots (no volume data in the AMI itself) |
-| AMI editing | **Cannot be edited** — to change one, (1) launch from it, (2) modify the instance, (3) create a new AMI |
-| AMI billing | **EBS snapshot used data**, not the AMI container, not the volume's allocated size |
-| AMI baking | Configure an instance, install everything, capture as AMI, launch many identical instances |
-| Linux access | SSH on port 22 + private key |
-| Windows access | RDP on port 3389 + private key (used to decrypt admin password) |
-| Key-pair download policy | Private key downloadable **once** only |
-| Instance Metadata Service endpoint | **`http://169.254.169.254/latest/meta-data/`** — link-local, same IP on every instance |
-| IMDS use cases | Public IPv4 discovery, IAM role credentials, user data, EC2 Instance Connect SSH keys, self-identifying attributes (AMI ID, AZ, instance type, security groups) |
-| IMDSv1 vs IMDSv2 | v1 = unauthenticated `GET` (SSRF-exploitable); v2 = `PUT`-token handshake + `X-aws-ec2-metadata-token` header on every `GET`. Enforce v2 via `HttpTokens=required` |
-| IMDS default per AMI | AL2 defaults to `optional` (v1 and v2 both on); AL2023 defaults to `required` (v2-only, v1 disabled) plus hop limit 2. Set by the AMI's `imds-support` parameter |
-| Instance role | An [IAM role](iam.md#iam-roles) trusting `ec2.amazonaws.com`; grants the instance API permissions with **no stored access keys** |
-| Instance profile | A wrapper around **one** IAM role; the object **actually attached** to the instance (never the role directly) |
-| Profile creation | **Console** auto-creates it with the **same name** as the role; **CLI / CloudFormation** create role + profile **separately** (names can differ) |
-| Role credential delivery | Via [IMDS](#instance-metadata-service-imds) at `iam/security-credentials/<role-name>`; temporary creds **auto-renewed before expiry** by EC2 + STS |
-| Credential precedence | Instance profile credentials are **last** in the CLI provider chain — used only if nothing higher (CLI flags, env vars, `~/.aws/credentials`) is set; higher sources **silently shadow** the role |
-| Status checks | **System** (host/service) + **Instance** (OS). Healthy = **2/2 checks passed**. Anything else after boot = problem |
-| Status Check Alarm trigger | Either check fails for **≥ 1 consecutive 5-minute period** |
-| Status Check Alarm destinations | **SNS** topic (notification) + optional EC2 action: **Reboot / Stop / Terminate / Recover** |
-| Auto recovery | Same-AZ heal that **preserves all IP addressing** (private + auto public IPv4 + EIP); requires EBS-only, supported instance type, spare capacity |
-| Auto recovery limits | **Same AZ only** (not cross-AZ — not HA), **EBS-only** (no instance store), supported instance types only, spare host capacity required |
-| Simplified Automatic Recovery | Default on most current-generation instance types — same mechanism, no CloudWatch alarm required |
-| In-guest metrics & logs | Need the **[CloudWatch Agent](cloudwatch.md#cloudwatch-agent)** — standard CloudWatch omits memory, disk-used, and OS/app logs |
-| CloudWatch Agent permissions | An **instance role** with `CloudWatchAgentServerPolicy` (never baked-in keys) |
-| CloudWatch Agent log mapping | **One log group per file, one log stream per instance** (stream named by instance ID) |
-| CloudWatch Agent metrics namespace | **`CWAgent`** — its appearance is the fingerprint the agent is installed |
-| CloudWatch Agent run-as user | Default `cwagent`; reads only files its user can read — root-only logs like `/var/log/secure` need root or granted access |
-| Placement group types | **Cluster** (performance) / **Spread** (resilience) / **Partition** (resilience at scale) — see [Placement Groups](#placement-groups) |
-| Cluster placement | Same rack, often same host; **10 Gbps single-stream** (vs 5 Gbps normal); locked to the AZ of the first launch; needs supported instance type + [enhanced networking](#enhanced-networking) |
-| Spread placement | 1 instance per isolated rack (own network + power); **hard limit 7 running instances per AZ *per group*** (not account-wide — use multiple groups for more, but no cross-group spread guarantee); can span AZs; no Dedicated Instances/Hosts |
-| Partition placement | **Max 7 partitions per AZ**, unlimited instances; each partition on isolated racks; pick the partition or let EC2 decide; topology visibility for HDFS / HBase / Cassandra |
-| Enhanced networking | **SR-IOV** makes the host NIC virtualization-aware; each instance gets its **own logical card**, host CPU out of the path. Delivers more bandwidth, **higher PPS**, **consistent low latency**. Default / free on most modern types (ENA); **required for [cluster placement groups](#cluster-placement-groups)** — see [Enhanced Networking](#enhanced-networking) |
-| EBS-optimized instance | Per-instance on/off flag giving **EBS its own dedicated network lane** (vs sharing one stack with data networking → contention). Needed to reach high throughput / IOPS; the instance-side half of the [EBS per-instance ceiling](ebs.md#the-two-ceiling-rule). Default-on + free on most modern types (disabling does nothing); paid opt-in on some older ones — see [EBS-Optimized Instances](#ebs-optimized-instances) |
-| Launch Configuration (LC) | Immutable pre-defined instance config; **no versioning**; **only consumer = Auto Scaling Groups**; **deprecated** — new accounts (Oct 1, 2024+) cannot create them — see [Launch Configurations and Launch Templates](#launch-configurations-and-launch-templates) |
-| Launch Template (LT) | **Superset of LC**: versioned (not editable in place — new version instead), feeds ASGs **and** launches instances directly from console/CLI, supports newer features (T2/T3 Unlimited, placement groups, Capacity Reservations, Mixed Instances Policy) — the recommended option |
+| Concept                            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service category                   | IaaS — Infrastructure as a Service                                                                                                                                                                                                                                                                                                                                                                                        |
+| Physical layer                     | **Host** — AWS-managed physical server, lives in one AZ                                                                                                                                                                                                                                                                                                                                                                   |
+| Virtual layer                      | **Instance** — VM on a host, AZ-bound through that host                                                                                                                                                                                                                                                                                                                                                                   |
+| Tenancy modes                      | Shared (default) / Dedicated Instance / Dedicated Host                                                                                                                                                                                                                                                                                                                                                                    |
+| Resilience tier                    | AZ-specific (single-AZ failure = instance failure)                                                                                                                                                                                                                                                                                                                                                                        |
+| AZ-scoped components               | Host, subnet, ENI, EBS volume, instance store                                                                                                                                                                                                                                                                                                                                                                             |
+| Cross-AZ movement                  | Not native — requires snapshot or [AMI](#ami-amazon-machine-image) launch in target AZ                                                                                                                                                                                                                                                                                                                                    |
+| Default network posture            | Private (in a [VPC](vpc.md) subnet)                                                                                                                                                                                                                                                                                                                                                                                       |
+| Billing granularity                | Per second (most) or per hour (some commercial licenses)                                                                                                                                                                                                                                                                                                                                                                  |
+| Free state                         | **Terminated only** (volumes deleted, instance gone)                                                                                                                                                                                                                                                                                                                                                                      |
+| Hidden cost trap                   | **Stopped** instances still pay for [EBS](#storage-options)                                                                                                                                                                                                                                                                                                                                                               |
+| Restart vs Stop/Start              | Restart = same host (IP + instance store preserved); Stop/Start = may land on a new host (auto public IP + instance store **lost**)                                                                                                                                                                                                                                                                                       |
+| Instance store                     | Ephemeral; local to host; launch-time only; lost on any host move; **highest performance in AWS** — see [Instance Store](#instance-store)                                                                                                                                                                                                                                                                                 |
+| ENI                                | Per-instance: 1 primary (non-detachable) + 0+ secondary (detachable, movable); holds IPs / DNS / MAC / EIPs / IPv6 / SGs / src-dst check; all ENIs share AZ; can span subnets — see [Network Interfaces (ENIs)](#network-interfaces-enis)                                                                                                                                                                                 |
+| Public DNS resolution              | **Split-horizon** — inside VPC → private IPv4; outside VPC → public IPv4                                                                                                                                                                                                                                                                                                                                                  |
+| Public IPv4 visibility in OS       | **Not visible** (NAT at IGW); IPv6 **is** visible                                                                                                                                                                                                                                                                                                                                                                         |
+| Elastic IP attach/detach           | Attach **replaces** the dynamic public IP; detach gives a **new, different** dynamic IP — original is lost                                                                                                                                                                                                                                                                                                                |
+| Source/destination check           | Default on; **must be off** for NAT instances / software routers                                                                                                                                                                                                                                                                                                                                                          |
+| Template object                    | AMI (Amazon Machine Image) — region-specific; deployable to any AZ in the region                                                                                                                                                                                                                                                                                                                                          |
+| AMI permission modes               | **Private** (default, owner-only) / **Public** / **Explicit** (named accounts)                                                                                                                                                                                                                                                                                                                                            |
+| AMI sources                        | AWS-provided / Community / Marketplace (Marketplace = instance rate + per-hour license)                                                                                                                                                                                                                                                                                                                                   |
+| AMI contents                       | Logical container: **AMI ID + permissions + block device mapping** pointing at EBS snapshots (no volume data in the AMI itself)                                                                                                                                                                                                                                                                                           |
+| AMI editing                        | **Cannot be edited** — to change one, (1) launch from it, (2) modify the instance, (3) create a new AMI                                                                                                                                                                                                                                                                                                                   |
+| AMI billing                        | **EBS snapshot used data**, not the AMI container, not the volume's allocated size                                                                                                                                                                                                                                                                                                                                        |
+| AMI baking                         | Configure an instance, install everything, capture as AMI, launch many identical instances                                                                                                                                                                                                                                                                                                                                |
+| Linux access                       | SSH on port 22 + private key                                                                                                                                                                                                                                                                                                                                                                                              |
+| Windows access                     | RDP on port 3389 + private key (used to decrypt admin password)                                                                                                                                                                                                                                                                                                                                                           |
+| Key-pair download policy           | Private key downloadable **once** only                                                                                                                                                                                                                                                                                                                                                                                    |
+| Instance Metadata Service endpoint | **`http://169.254.169.254/latest/meta-data/`** — link-local, same IP on every instance                                                                                                                                                                                                                                                                                                                                    |
+| IMDS use cases                     | Public IPv4 discovery, IAM role credentials, user data, EC2 Instance Connect SSH keys, self-identifying attributes (AMI ID, AZ, instance type, security groups)                                                                                                                                                                                                                                                           |
+| IMDSv1 vs IMDSv2                   | v1 = unauthenticated `GET` (SSRF-exploitable); v2 = `PUT`-token handshake + `X-aws-ec2-metadata-token` header on every `GET`. Enforce v2 via `HttpTokens=required`                                                                                                                                                                                                                                                        |
+| IMDS default per AMI               | AL2 defaults to `optional` (v1 and v2 both on); AL2023 defaults to `required` (v2-only, v1 disabled) plus hop limit 2. Set by the AMI's `imds-support` parameter                                                                                                                                                                                                                                                          |
+| Instance role                      | An [IAM role](iam.md#iam-roles) trusting `ec2.amazonaws.com`; grants the instance API permissions with **no stored access keys**                                                                                                                                                                                                                                                                                          |
+| Instance profile                   | A wrapper around **one** IAM role; the object **actually attached** to the instance (never the role directly)                                                                                                                                                                                                                                                                                                             |
+| Profile creation                   | **Console** auto-creates it with the **same name** as the role; **CLI / CloudFormation** create role + profile **separately** (names can differ)                                                                                                                                                                                                                                                                          |
+| Role credential delivery           | Via [IMDS](#instance-metadata-service-imds) at `iam/security-credentials/<role-name>`; temporary creds **auto-renewed before expiry** by EC2 + STS                                                                                                                                                                                                                                                                        |
+| Credential precedence              | Instance profile credentials are **last** in the CLI provider chain — used only if nothing higher (CLI flags, env vars, `~/.aws/credentials`) is set; higher sources **silently shadow** the role                                                                                                                                                                                                                         |
+| Status checks                      | **System** (host/service) + **Instance** (OS). Healthy = **2/2 checks passed**. Anything else after boot = problem                                                                                                                                                                                                                                                                                                        |
+| Status Check Alarm trigger         | Either check fails for **≥ 1 consecutive 5-minute period**                                                                                                                                                                                                                                                                                                                                                                |
+| Status Check Alarm destinations    | **SNS** topic (notification) + optional EC2 action: **Reboot / Stop / Terminate / Recover**                                                                                                                                                                                                                                                                                                                               |
+| Auto recovery                      | Same-AZ heal that **preserves all IP addressing** (private + auto public IPv4 + EIP); requires EBS-only, supported instance type, spare capacity                                                                                                                                                                                                                                                                          |
+| Auto recovery limits               | **Same AZ only** (not cross-AZ — not HA), **EBS-only** (no instance store), supported instance types only, spare host capacity required                                                                                                                                                                                                                                                                                   |
+| Simplified Automatic Recovery      | Default on most current-generation instance types — same mechanism, no CloudWatch alarm required                                                                                                                                                                                                                                                                                                                          |
+| In-guest metrics & logs            | Need the **[CloudWatch Agent](cloudwatch.md#cloudwatch-agent)** — standard CloudWatch omits memory, disk-used, and OS/app logs                                                                                                                                                                                                                                                                                            |
+| CloudWatch Agent permissions       | An **instance role** with `CloudWatchAgentServerPolicy` (never baked-in keys)                                                                                                                                                                                                                                                                                                                                             |
+| CloudWatch Agent log mapping       | **One log group per file, one log stream per instance** (stream named by instance ID)                                                                                                                                                                                                                                                                                                                                     |
+| CloudWatch Agent metrics namespace | **`CWAgent`** — its appearance is the fingerprint the agent is installed                                                                                                                                                                                                                                                                                                                                                  |
+| CloudWatch Agent run-as user       | Default `cwagent`; reads only files its user can read — root-only logs like `/var/log/secure` need root or granted access                                                                                                                                                                                                                                                                                                 |
+| Placement group types              | **Cluster** (performance) / **Spread** (resilience) / **Partition** (resilience at scale) — see [Placement Groups](#placement-groups)                                                                                                                                                                                                                                                                                     |
+| Cluster placement                  | Same rack, often same host; **10 Gbps single-stream** (vs 5 Gbps normal); locked to the AZ of the first launch; needs supported instance type + [enhanced networking](#enhanced-networking)                                                                                                                                                                                                                               |
+| Spread placement                   | 1 instance per isolated rack (own network + power); **hard limit 7 running instances per AZ *per group*** (not account-wide — use multiple groups for more, but no cross-group spread guarantee); can span AZs; no Dedicated Instances/Hosts                                                                                                                                                                              |
+| Partition placement                | **Max 7 partitions per AZ**, unlimited instances; each partition on isolated racks; pick the partition or let EC2 decide; topology visibility for HDFS / HBase / Cassandra                                                                                                                                                                                                                                                |
+| Enhanced networking                | **SR-IOV** makes the host NIC virtualization-aware; each instance gets its **own logical card**, host CPU out of the path. Delivers more bandwidth, **higher PPS**, **consistent low latency**. Default / free on most modern types (ENA); **required for [cluster placement groups](#cluster-placement-groups)** — see [Enhanced Networking](#enhanced-networking)                                                       |
+| EBS-optimized instance             | Per-instance on/off flag giving **EBS its own dedicated network lane** (vs sharing one stack with data networking → contention). Needed to reach high throughput / IOPS; the instance-side half of the [EBS per-instance ceiling](ebs.md#the-two-ceiling-rule). Default-on + free on most modern types (disabling does nothing); paid opt-in on some older ones — see [EBS-Optimized Instances](#ebs-optimized-instances) |
+| Launch Configuration (LC)          | Immutable pre-defined instance config; **no versioning**; **only consumer = Auto Scaling Groups**; **deprecated** — new accounts (Oct 1, 2024+) cannot create them — see [Launch Configurations and Launch Templates](#launch-configurations-and-launch-templates)                                                                                                                                                        |
+| Launch Template (LT)               | **Superset of LC**: versioned (not editable in place — new version instead), feeds ASGs **and** launches instances directly from console/CLI, supports newer features (T2/T3 Unlimited, placement groups, Capacity Reservations, Mixed Instances Policy) — the recommended option                                                                                                                                         |
 
 ## References
 
