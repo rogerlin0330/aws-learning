@@ -3,7 +3,7 @@ title: AWS Organizations
 type: service
 tags: [iam_accounts_and_aws_organisations, organizations, governance]
 certs: [aws-saa]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # AWS Organizations
@@ -82,14 +82,14 @@ See [IAM Roles → Cross-account access](iam.md#cross-account-access) for the un
 
 Both give a person temporary credentials for an IAM role in a member account, so neither needs an IAM user there. They differ in where the person's identity lives and how the person is allowed into the role. For centralized human access across accounts, AWS recommends IAM Identity Center (formerly AWS SSO). [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html).
 
-| Aspect | `OrganizationAccountAccessRole` | IAM Identity Center |
-| --- | --- | --- |
-| Where the person's identity lives | An IAM user or role in the management account | One identity source per organization: the Identity Center directory (the default), Active Directory, or an external IdP such as Okta or Microsoft Entra ID |
-| Where the member-account role comes from | Organizations creates it in accounts it creates; invited accounts need it created manually | Assigning a user or group with a **permission set** to an account makes Identity Center create a role named `AWSReservedSSO_<permission-set-name>_<unique-suffix>` there; removing every assignment of that permission set in the account deletes the role |
-| Who can enter the role | Management-account principals that IAM policies you write allow to call `sts:AssumeRole` on it | Identity Center users assigned the permission set for that account. Permission sets don't support custom trust policies; AWS points to account access manager when you need one |
-| Permissions | One role with full administrative permissions | One role per permission set, built from AWS managed, customer managed, or inline policies, with an optional permissions boundary. One permission set can be assigned to many accounts, and a user can have several |
-| How the person signs in | Sign in to the management account, then use **Switch Role** | Sign in to the AWS access portal and choose an account and role. The AWS CLI retrieves and refreshes temporary credentials while the portal session is active |
-| Who manages the role | You, in IAM | Identity Center: it creates, updates, and deletes the role as permission sets and assignments change. AWS does not say whether a manual change in IAM is blocked or overwritten, so manage the role through the permission set |
+| Aspect                                   | `OrganizationAccountAccessRole`                                                                | IAM Identity Center                                                                                                                                                                                                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Where the person's identity lives        | An IAM user or role in the management account                                                  | One identity source per organization: the Identity Center directory (the default), Active Directory, or an external IdP such as Okta or Microsoft Entra ID                                                                                                 |
+| Where the member-account role comes from | Organizations creates it in accounts it creates; invited accounts need it created manually     | Assigning a user or group with a **permission set** to an account makes Identity Center create a role named `AWSReservedSSO_<permission-set-name>_<unique-suffix>` there; removing every assignment of that permission set in the account deletes the role |
+| Who can enter the role                   | Management-account principals that IAM policies you write allow to call `sts:AssumeRole` on it | Identity Center users assigned the permission set for that account. Permission sets don't support custom trust policies; AWS points to account access manager when you need one                                                                            |
+| Permissions                              | One role with full administrative permissions                                                  | One role per permission set, built from AWS managed, customer managed, or inline policies, with an optional permissions boundary. One permission set can be assigned to many accounts, and a user can have several                                         |
+| How the person signs in                  | Sign in to the management account, then use **Switch Role**                                    | Sign in to the AWS access portal and choose an account and role. The AWS CLI retrieves and refreshes temporary credentials while the portal session is active                                                                                              |
+| Who manages the role                     | You, in IAM                                                                                    | Identity Center: it creates, updates, and deletes the role as permission sets and assignments change. AWS does not say whether a manual change in IAM is blocked or overwritten, so manage the role through the permission set                             |
 
 Sources for the table: [OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html), [access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html), [Identity Center identity sources](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html), [permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html), [referencing permission sets](https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html), [getting role credentials](https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html).
 
@@ -191,7 +191,16 @@ RCPs follow the same rules as SCPs:
 - **[Service-linked roles](iam.md#service-linked-roles) are exempt.** RCPs cannot restrict them.
 - **Coverage is per service.** Only the services listed on the RCP documentation page support RCPs.
 
-[Control Tower](control-tower.md#axis-2-functional-type) uses RCPs, along with SCPs and declarative policies, to implement some preventive controls. A declarative policy is a third kind of organization policy. It sets a service configuration across the organization, such as blocking public internet access to VPC resources. [AWS: Declarative policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html).
+### Management-Account Principals and Member Resources
+
+SCPs can't restrict a role in the management account that acts on member-account resources, so pair them with RCPs. This applies when the role calls the resource directly, because a resource-based policy such as an S3 bucket policy or KMS key policy grants the management account access. The role is then still a management-account principal, so no SCP applies to it. An RCP is scoped by the account that owns the resource, and AWS says it applies "regardless of whether the principals belong to the same organizations or not," so an RCP on the member account restricts this access. AWS does not give this case as an example; the conclusion follows from the wording of the SCP and RCP pages (inference). [AWS: Service control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html); [AWS: Resource control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html); both checked 2026-12-11. Two limits apply:
+
+- If the role first assumes a role in the member account, such as [`OrganizationAccountAccessRole`](#identity-workflow--role-switching) or Control Tower's `AWSControlTowerExecution`, the session is a member-account principal, and that account's SCPs apply.
+- RCPs cover only the services AWS lists, such as S3, KMS, STS, SQS, Secrets Manager, and DynamoDB, but not EC2 itself. They do not restrict service-linked roles or AWS managed KMS keys.
+
+## Declarative Policies
+
+[Control Tower](control-tower.md#axis-2-functional-type) uses RCPs, along with SCPs and declarative policies, to implement some preventive controls. A declarative policy is a third kind of organization policy. It sets a service configuration across the organization, such as blocking public internet access to VPC resources. [AWS: Declarative policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html). Whether declarative policies cover the management account is unclear: AWS's Organizations concepts page says in one sentence that a declarative policy attached to the root applies to the management account and in the next that it does not, so this page makes no claim either way (checked 2026-12-11; [AWS: Organizations concepts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html)).
 
 ## Integrating Other AWS Services
 
@@ -220,7 +229,9 @@ RCPs follow the same rules as SCPs:
 - [Cost Optimization patterns](../patterns/cost-optimization.md)
 - [AWS Organizations Documentation](https://docs.aws.amazon.com/organizations/)
 - [AWS Organizations: Access member accounts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html) (checked 2026-12-09)
-- [AWS Organizations: Resource control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html) (checked 2026-12-09)
+- [AWS Organizations: Resource control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html) (checked 2026-12-09; scope and supported services rechecked 2026-12-11)
+- [AWS Organizations: Service control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html) (checked 2026-12-11)
+- [AWS Organizations: Terminology and concepts](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html) (declarative policies and the management account; checked 2026-12-11)
 - [AWS Organizations: Declarative policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html) (checked 2026-12-09)
 - [AWS Organizations: Using Organizations with other AWS services](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) (checked 2026-12-09)
 - [AWS Organizations: OrganizationAccountAccessRole](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html) (checked 2026-12-09)
