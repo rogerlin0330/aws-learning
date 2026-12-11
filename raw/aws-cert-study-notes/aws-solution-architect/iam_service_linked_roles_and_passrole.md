@@ -2,8 +2,6 @@
 
 This lesson provides a concise overview of **service-linked roles** in AWS Identity and Access Management (IAM), highlighting their unique characteristics, permissions, and best practices related to role separation and the **pass role** permission. It expands on foundational IAM concepts, illustrating how service-linked roles differ from regular IAM roles and how they integrate into AWS service architectures.
 
-![[iam-service-linked-roles-and-passrole-infographic.png]]
-
 ---
 
 ## Core Concepts
