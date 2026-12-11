@@ -28,10 +28,42 @@ Control Tower is a thin orchestration layer over services covered elsewhere in t
 | **[CloudWatch](cloudwatch.md), [CloudTrail](cloudtrail.md), SNS**                                        | Centralized monitoring, auditing, and notifications                                                                     |
 | **Service Catalog**                                                                                      | Front-end for self-service account provisioning (Account Factory)                                                       |
 
-The [CloudFormation](cloudformation.md) work is largely done with [StackSets](../patterns/cloudformation-multi-stack.md#stacksets), which deploy the same baseline template as a stack in every enrolled account and Region. The lecture's practical advice: expect to see stacks and StackSets created by Control Tower in your accounts, and leave them alone. They are how Control Tower keeps accounts on the baseline.
+The [CloudFormation](cloudformation.md) work is largely done with [StackSets](../patterns/cloudformation-multi-stack.md#stacksets), which deploy the same baseline template as a stack in every enrolled account and Region. The lecture's practical advice: expect to see stacks and StackSets created by Control Tower in your accounts, and leave them alone. They are how Control Tower keeps accounts on the baseline; see [The Baseline StackSets](#the-baseline-stacksets) for what each one sets up.
 
 > [!warning] Gotcha
 > **IAM Identity Center is the product formerly known as AWS SSO.** The exam may use either name — treat them as the same service. Likewise, AWS has rebranded **"guardrails" as "controls"** in the console; older material (and many exam questions) still says guardrails. Same thing.
+
+### The Baseline StackSets
+
+AWS describes the mechanism this way: Control Tower uses CloudFormation StackSets to set up resources in your accounts, and it deploys one stack instance per account and Region ([AWS: How AWS Control Tower works](https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html)). The StackSets live in the management account. When Account Factory creates an account, or when you enroll an account or register an OU, Control Tower adds stack instances for that account in each governed Region. Each account therefore starts with the same Config, notification, and role setup. In the target account, each instance appears as a stack named `StackSet-<StackSet name>-<ID>`.
+
+Two roles carry out the deployment. This is the self-managed model described under [StackSets permissions](../patterns/cloudformation-multi-stack.md#permissions), with Control Tower's own role names; AWS documents the roles but does not name the model (inference):
+
+1. **`AWSControlTowerStackSetRole`** in the management account is the administration role. CloudFormation assumes it to deploy stack sets in the accounts Control Tower manages. Its trust policy allows only `cloudformation.amazonaws.com`, and its inline policy allows only `sts:AssumeRole` on `arn:aws:iam::*:role/AWSControlTowerExecution` ([AWS: Using identity-based policies for AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/access-control-managing-permissions.html)).
+2. **`AWSControlTowerExecution`** in each enrolled account is the execution role. Through it, CloudFormation creates the stack's resources in that account. AWS's template for adding the role by hand trusts the management account and attaches `AdministratorAccess` ([AWS: About enrolling existing accounts](https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html)).
+
+`AWSControlTowerExecution` must be present in every enrolled account. Control Tower creates it during landing zone setup for the special accounts and at creation for Account Factory accounts. When you register an OU, the `StackSet-AWSControlTowerExecutionRole` stack adds it to each account in the OU. To enroll a single existing account, you create the role yourself first. Control Tower removes the role when you unenroll an account ([AWS: The AWSControlTowerExecution role, explained](https://docs.aws.amazon.com/controltower/latest/userguide/awscontroltowerexecution.html)).
+
+Most of these StackSet names start with `AWSControlTowerBP-`. AWS does not expand "BP"; it probably stands for blueprint, AWS's term for the baseline templates that Control Tower applies to accounts (inference). The main StackSets in landing zone 4.0, from AWS's lists of resources created in each account ([AWS: Resources in the service integration accounts](https://docs.aws.amazon.com/controltower/latest/userguide/shared-account-resources.html), [AWS: Resource considerations for Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory-considerations.html)):
+
+| StackSet                                     | Deployed to                                                | What it sets up                                                                                                                                                                                                  |
+| -------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AWSControlTowerBP-BASELINE-CONFIG`          | Every enrolled account                                     | Turns on [AWS Config](config.md): the `aws-controltower-BaselineConfigRecorder` recorder and its delivery channel                                                                                                |
+| `AWSControlTowerBP-BASELINE-CLOUDWATCH`      | Every enrolled account                                     | The `aws-controltower-NotificationForwarder` Lambda function, deployed as a Lambda application with this StackSet's name                                                                                         |
+| `AWSControlTowerBP-BASELINE-ROLES`           | Every enrolled account, including the two special accounts | The execution roles that the audit account uses, `aws-controltower-AdministratorExecutionRole` and `aws-controltower-ReadOnlyExecutionRole`; see [The Two Foundational Accounts](#the-two-foundational-accounts) |
+| `AWSControlTowerBP-BASELINE-SERVICE-ROLES`   | Every enrolled account                                     | Service roles for the baseline resources; AWS does not list which roles                                                                                                                                          |
+| `AWSControlTowerLoggingResources`            | Log archive (CloudTrail administrator) account             | The central log buckets, `aws-controltower-logs-*` and `aws-controltower-s3-access-logs-*`                                                                                                                       |
+| `AWSControlTowerSecurityResources`           | Audit (Config aggregator) account                          | `aws-controltower-AuditAdministratorRole` and `aws-controltower-AuditReadOnlyRole`                                                                                                                               |
+| `AWSControlTowerBP-SECURITY-TOPICS`          | Audit account                                              | SNS topics for aggregated notifications, such as `aws-controltower-AggregateSecurityNotifications`                                                                                                               |
+| `AWSControlTowerBP-CONFIG-CENTRAL-S3-BUCKET` | Audit account, landing zone 4.0 and later                  | The AWS Config log bucket, `aws-controltower-config-logs-*`                                                                                                                                                      |
+
+AWS lists the resources each account receives, but only the roles page says which StackSet creates which role. The other entries in the third column match resources to StackSets by name (inference).
+
+Not everything goes through StackSets:
+
+- **CloudTrail.** `AWSControlTowerBP-BASELINE-CLOUDTRAIL` is not deployed in landing zone 3.0 and later. Control Tower uses one organization trail, `aws-controltower-BaselineCloudTrail`, in the management account instead.
+- **Detective controls.** Since June 2025, Control Tower deploys them as service-linked AWS Config rules directly in enrolled accounts, not through StackSets.
+- **Management account resources.** The SCPs for preventive controls and the IAM Identity Center groups and permission sets are created in the management account, not by the baseline StackSets.
 
 ## The Four Parts You Must Distinguish
 
@@ -282,6 +314,12 @@ Control Tower is governed from the **management account** and operates across th
 - AWS docs checked 2026-12-10:
   - [Special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html) (4.0 names and log buckets)
   - [Programmatic roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html) (role policies and trust relationships)
+  - [How AWS Control Tower works](https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html) (StackSets and stack instances)
+  - [Resources in the service integration accounts](https://docs.aws.amazon.com/controltower/latest/userguide/shared-account-resources.html) (baseline StackSets by account and landing zone version)
+  - [Resource considerations for Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory-considerations.html) (resources in member accounts)
+  - [Using identity-based policies (IAM policies) for AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/access-control-managing-permissions.html) (`AWSControlTowerStackSetRole`)
+  - [The AWSControlTowerExecution role, explained](https://docs.aws.amazon.com/controltower/latest/userguide/awscontroltowerexecution.html)
+  - [About enrolling existing accounts](https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html) (execution role template)
   - [Configure Account Factory VPC settings](https://docs.aws.amazon.com/controltower/latest/userguide/configuring-account-factory-with-VPC-settings.html)
   - [Overview of AWS Control Tower and VPCs](https://docs.aws.amazon.com/controltower/latest/userguide/vpc-concepts.html)
   - [Region deny control](https://docs.aws.amazon.com/controltower/latest/userguide/region-deny.html)
