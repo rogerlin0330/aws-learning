@@ -117,13 +117,13 @@ Macie skips objects it cannot read. It still reports their metadata, but it does
 
 **Encryption** ([AWS: supported encryption types](https://docs.aws.amazon.com/macie/latest/user/discovery-supported-encryption-types.html)):
 
-| Object encryption                               | Can Macie analyze the contents?                                                                                                                                                                      |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SSE-S3                                          | Yes                                                                                                                                                                                                  |
-| SSE-KMS or DSSE-KMS with an AWS managed key     | Yes                                                                                                                                                                                                  |
-| SSE-KMS or DSSE-KMS with a customer managed key | Only if the [key policy](kms.md#key-policy-the-resource-policy) allows the Macie [service-linked role](iam.md#service-linked-roles-and-passrole) `AWSServiceRoleForAmazonMacie` to use `kms:Decrypt` |
-| SSE-C                                           | No, metadata only                                                                                                                                                                                    |
-| Client-side encryption                          | No, metadata only                                                                                                                                                                                    |
+| Object encryption                               | Can Macie analyze the contents?                                                                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SSE-S3                                          | Yes                                                                                                                                                                                     |
+| SSE-KMS or DSSE-KMS with an AWS managed key     | Yes                                                                                                                                                                                     |
+| SSE-KMS or DSSE-KMS with a customer managed key | Only if the [key policy](kms.md#key-policy-the-resource-policy) allows the Macie [service-linked role](iam.md#service-linked-roles) `AWSServiceRoleForAmazonMacie` to use `kms:Decrypt` |
+| SSE-C                                           | No, metadata only                                                                                                                                                                       |
+| Client-side encryption                          | No, metadata only                                                                                                                                                                       |
 
 For a customer managed key in another account, the key owner must also let the bucket owner create a grant for Macie. See [S3 encryption](s3.md#object-encryption-sse-and-cse) for how these methods differ.
 

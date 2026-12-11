@@ -146,7 +146,7 @@ The account **root user** is a special principal that **cannot be restricted by 
 
 ### Service-Linked Roles Are Not Restricted
 
-SCPs "do not affect any service-linked role" ([AWS: SCPs](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)). AWS services that integrate with Organizations act through their [service-linked roles](iam.md#service-linked-roles-and-passrole), so an SCP cannot block those actions. Actions done with ordinary IAM roles, including service roles passed to a service with [`iam:PassRole`](iam.md#passing-a-role-with-iampassrole), are still restricted.
+SCPs "do not affect any service-linked role" ([AWS: SCPs](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)). AWS services that integrate with Organizations act through their [service-linked roles](iam.md#service-linked-roles), so an SCP cannot block those actions. Actions done with ordinary IAM roles, including service roles passed to a service with [`iam:PassRole`](iam.md#passing-a-role-with-iampassrole), are still restricted.
 
 ### Deny List vs Allow List
 
@@ -188,7 +188,7 @@ RCPs follow the same rules as SCPs:
 
 - **They never grant.** An RCP only sets the maximum permissions. An identity-based or resource-based policy must still allow the request.
 - **The management account is exempt.** RCPs don't affect resources in the management account.
-- **[Service-linked roles](iam.md#service-linked-roles-and-passrole) are exempt.** RCPs cannot restrict them.
+- **[Service-linked roles](iam.md#service-linked-roles) are exempt.** RCPs cannot restrict them.
 - **Coverage is per service.** Only the services listed on the RCP documentation page support RCPs.
 
 [Control Tower](control-tower.md#axis-2-functional-type) uses RCPs, along with SCPs and declarative policies, to implement some preventive controls. A declarative policy is a third kind of organization policy. It sets a service configuration across the organization, such as blocking public internet access to VPC resources. [AWS: Declarative policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html).

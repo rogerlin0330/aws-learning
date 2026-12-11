@@ -77,7 +77,7 @@ The lecture presents periodic recording as change-by-change detail traded for "d
 
 ### Service-linked recorders
 
-Since December 2024, an AWS service can create a **service-linked recorder**, which, like a [service-linked role](iam.md#service-linked-roles-and-passrole), belongs to that service and records only the resources that service needs. It runs independently of your own recorder, and you cannot change its settings directly. The first one was for CloudWatch telemetry configurations, at no extra cost ([AWS: service-linked recorder](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-config-service-linked-recorder)).
+Since December 2024, an AWS service can create a **service-linked recorder**, which, like a [service-linked role](iam.md#service-linked-roles), belongs to that service and records only the resources that service needs. It runs independently of your own recorder, and you cannot change its settings directly. The first one was for CloudWatch telemetry configurations, at no extra cost ([AWS: service-linked recorder](https://aws.amazon.com/about-aws/whats-new/2024/12/aws-config-service-linked-recorder)).
 
 ## Config Rules
 

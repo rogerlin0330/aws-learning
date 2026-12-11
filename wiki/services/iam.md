@@ -132,7 +132,7 @@ AWS services like Lambda and [EC2](ec2.md) are **not IAM identities** — they h
 - The role's **permissions policy** grants the AWS API actions the workload needs.
 - At runtime, the service calls `sts:AssumeRole`, gets temporary credentials, and the workload uses them — no static access keys in code.
 
-AWS calls a role like this a **service role**. Whoever attaches it to the function or instance is *passing* the role to the service and needs `iam:PassRole` permission on it; see [Passing a Role with iam:PassRole](#passing-a-role-with-iampassrole). Some services instead use a **service-linked role** that they create and manage themselves; see [Service-Linked Roles and PassRole](#service-linked-roles-and-passrole).
+AWS calls a role like this a **service role**. Whoever attaches it to the function or instance is *passing* the role to the service and needs `iam:PassRole` permission on it; see [Passing a Role with iam:PassRole](#passing-a-role-with-iampassrole). Some services instead use a **service-linked role** that they create and manage themselves; see [Service-Linked Roles](#service-linked-roles).
 
 This pattern handles unknown-number-of-principals naturally: Lambda might spin up thousands of concurrent execution environments, each assuming the same role independently.
 
@@ -179,9 +179,59 @@ When an account is created through [AWS Organizations](organizations.md), Organi
 > [!tip] Exam Tip
 > External identities — Active Directory users, Google/Facebook accounts, users in other AWS accounts — **cannot directly access AWS resources**. They must assume a role to obtain temporary credentials. Pattern-match this in exam questions: "company has existing AD" or "millions of mobile users" → IAM role + federation, not IAM users.
 
-## Service-Linked Roles and PassRole
+## Passing a Role with `iam:PassRole`
 
-Most roles that AWS services use are roles that **you** create and hand to the service: a Lambda execution role, an [EC2 instance role](ec2.md#instance-roles-and-instance-profiles), a [CloudFormation stack role](cloudformation.md#stack-roles). A **service-linked role** works differently. The service defines it, and the service uses it without anyone handing it over. The difference decides who needs the `iam:PassRole` permission.
+Many services ask you to choose a role when you configure a resource: the execution role of a Lambda function, the instance profile of an EC2 instance, the stack role of a CloudFormation stack. Choosing it is **passing** the role to the service. Without a check, anyone allowed to create a Lambda function could attach an administrator role to it and run code with more permissions than they have. `iam:PassRole` is that check: the caller needs permission to pass that specific role ([Grant a user permissions to pass a role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)). The roles being passed are almost always ordinary [service roles](#aws-service-access-eg-lambda-execution-role) that you create. A [service-linked role](#service-linked-roles) is usually not passed at all; see [Service-Linked Roles and `iam:PassRole`](#service-linked-roles-and-iampassrole) for the exception.
+
+- **It is a permission, not an API call.** AWS checks it when the caller makes the service request that names the role, for example `lambda:CreateFunction` with a role ARN. AWS: "no CloudTrail logs are generated for IAM `PassRole`". To audit a pass, look at the [CloudTrail](cloudtrail.md) event that created or changed the resource receiving the role.
+- **Scope it to role ARNs.** `"Resource": "*"` lets someone pass any role in the account, including administrator roles.
+- **Scope it to a service.** The `iam:PassedToService` condition key limits which service principal the role can be passed to.
+- **The console needs to list roles.** To pick a role from a list, the user also needs `iam:ListRoles`, and AWS commonly adds `iam:GetRole` so the user can see the role's details. In AWS's example, `iam:ListRoles` sits in its own statement with `"Resource": "*"`.
+
+Bob's policy below lets him pass one role, and only to Lambda:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::123456789012:role/my-role-for-XYZ",
+      "Condition": {"StringEquals": {"iam:PassedToService": "lambda.amazonaws.com"}}
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:aws:iam::123456789012:role/my-role-for-XYZ"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iam:ListRoles",
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+`iam:GetRole` sits in its own statement because only pass-role requests carry the `iam:PassedToService` key; under that condition, `GetRole` would never be allowed. This policy was checked against the IAM documentation only, not run in an account. The lecture's slide grants `iam:ListRoles` and `iam:PassRole` together on one role ARN.
+
+### Role separation
+
+The lecture uses "role separation" for **job** roles, not IAM roles: one group of people creates roles, and another group uses them. A security team writes `my-role-for-XYZ`. Bob, a developer, gets `iam:PassRole` on that role, plus `iam:ListRoles` for the console, but no `iam:CreateRole`, `iam:PutRolePolicy`, or `iam:AttachRolePolicy`. He can configure a service with the role but cannot change what the role allows.
+
+![Lecture slide titled "Service-linked roles - Mgmt.": a red helmet labeled Role has an arrow down into a purple Service icon; Bob has an arrow into the same Service; below, a policy box captioned "PassRole Permissions" allows iam:ListRoles and iam:PassRole on arn:aws:iam::123456789012:role/my-role-for-XYZ, with an arrow from the policy up to Bob](../assets/iam-passrole-lecture-slide.png)
+
+The lecture's slide shows this pattern: the role and Bob both point into the service, and the PassRole policy attached to Bob is what lets him hand the role over. Read it with two corrections. First, the slide is titled "Service-linked roles", but what it shows is passing an ordinary service role such as `my-role-for-XYZ`; a service-linked role is usually assumed by its service with no pass at all (see [Service-Linked Roles and `iam:PassRole`](#service-linked-roles-and-iampassrole)). Second, the slide grants `iam:ListRoles` on the role ARN, while AWS's example grants it on `"*"`, as in Bob's policy above.
+
+The role can hold permissions Bob doesn't have. That is the point of the [CloudFormation stack role](cloudformation.md#stack-roles): Bob can create stacks and pass the stack role, and the role, not Bob, creates the resources. It is also the risk. Whatever the role allows, Bob can do *through* the service, for example by deploying a template or function code that uses those permissions. Keep each passable role narrow, and limit which roles each person can pass.
+
+> [!tip] Exam Tip
+> "A developer can create Lambda functions or EC2 instances but gets AccessDenied when choosing a role" means the developer is missing **`iam:PassRole`** on that role. "Let a team deploy without permission to create or edit IAM roles" means pre-created roles plus `iam:PassRole`, for example a CloudFormation stack role. "Stop users from attaching an admin role to their workloads" means scoping `iam:PassRole` to specific role ARNs, optionally with `iam:PassedToService`.
+
+## Service-Linked Roles
+
+Most roles that AWS services use are service roles that **you** create and [pass](#passing-a-role-with-iampassrole) to the service: a Lambda execution role, an [EC2 instance role](ec2.md#instance-roles-and-instance-profiles), a [CloudFormation stack role](cloudformation.md#stack-roles). A **service-linked role** works differently. The service defines it, and the service uses it without anyone handing it over.
 
 ![Two ways an AWS service gets a role. Left, a service role that you pass: the security team creates my-role-for-XYZ, which trusts lambda.amazonaws.com; Bob calls CreateFunction with the role ARN; IAM first checks that Bob has iam:PassRole on that role; then Lambda calls sts:AssumeRole on it. A policy snippet grants Bob iam:PassRole on that role ARN with an iam:PassedToService condition of lambda.amazonaws.com. A note says Bob can't create or edit the role, the console also needs iam:ListRoles, and CloudTrail logs CreateFunction, not a PassRole event. Right, a service-linked role that the service owns: Bob calls CreateAutoScalingGroup without naming a role and needs no iam:PassRole; EC2 Auto Scaling creates AWSServiceRoleForAutoScaling under the path /aws-service-role/autoscaling.amazonaws.com/ on first use and assumes it directly. Listed facts: trust and permissions are set by the service and can be viewed, not edited; only the description can be edited; it can be deleted only after its resources are gone; SCPs and RCPs do not restrict it. A red exception box says that if you name a specific service-linked role, such as AWSServiceRoleForAutoScaling_mysuffix, you need iam:PassRole on that role](../assets/iam-service-role-vs-service-linked-role.png)
 
@@ -242,58 +292,15 @@ Creating a service-linked role is itself an IAM permission. The lecture shows AW
 
 The service principal, such as `autoscaling.amazonaws.com`, appears twice: in the role's path inside the `Resource` ARN and in the `iam:AWSServiceName` condition. AWS's documentation warns: "Do not try to guess the service principal, because it is case sensitive and the format can vary across AWS services." Look it up in the service's service-linked role documentation, or in the [AWS services that work with IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-services-that-work-with-iam.html) table ([Create a service-linked role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create-service-linked-role.html)). Deleting a role needs `iam:DeleteServiceLinkedRole` and `iam:GetServiceLinkedRoleDeletionStatus`, and editing the description needs `iam:UpdateRoleDescription`.
 
-### Passing a Role with `iam:PassRole`
+### Service-Linked Roles and `iam:PassRole`
 
-Many services ask you to choose a role when you configure a resource: the execution role of a Lambda function, the instance profile of an EC2 instance, the stack role of a CloudFormation stack. Choosing it is **passing** the role to the service. Without a check, anyone allowed to create a Lambda function could attach an administrator role to it and run code with more permissions than they have. `iam:PassRole` is that check: the caller needs permission to pass that specific role ([Grant a user permissions to pass a role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)).
-
-- **It is a permission, not an API call.** AWS checks it when the caller makes the service request that names the role, for example `lambda:CreateFunction` with a role ARN. AWS: "no CloudTrail logs are generated for IAM `PassRole`". To audit a pass, look at the [CloudTrail](cloudtrail.md) event that created or changed the resource receiving the role.
-- **Scope it to role ARNs.** `"Resource": "*"` lets someone pass any role in the account, including administrator roles.
-- **Scope it to a service.** The `iam:PassedToService` condition key limits which service principal the role can be passed to.
-- **The console needs to list roles.** To pick a role from a list, the user also needs `iam:ListRoles`, and AWS commonly adds `iam:GetRole` so the user can see the role's details. In AWS's example, `iam:ListRoles` sits in its own statement with `"Resource": "*"`.
-
-Bob's policy below lets him pass one role, and only to Lambda:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": "iam:PassRole",
-      "Resource": "arn:aws:iam::123456789012:role/my-role-for-XYZ",
-      "Condition": {"StringEquals": {"iam:PassedToService": "lambda.amazonaws.com"}}
-    },
-    {
-      "Effect": "Allow",
-      "Action": "iam:GetRole",
-      "Resource": "arn:aws:iam::123456789012:role/my-role-for-XYZ"
-    },
-    {
-      "Effect": "Allow",
-      "Action": "iam:ListRoles",
-      "Resource": "*"
-    }
-  ]
-}
-```
-
-`iam:GetRole` sits in its own statement because only pass-role requests carry the `iam:PassedToService` key; under that condition, `GetRole` would never be allowed. This policy was checked against the IAM documentation only, not run in an account. The lecture's slide grants `iam:ListRoles` and `iam:PassRole` together on one role ARN.
-
-#### Role separation
-
-The lecture uses "role separation" for **job** roles, not IAM roles: one group of people creates roles, and another group uses them. A security team writes `my-role-for-XYZ`. Bob, a developer, gets `iam:PassRole` on that role, plus `iam:ListRoles` for the console, but no `iam:CreateRole`, `iam:PutRolePolicy`, or `iam:AttachRolePolicy`. He can configure a service with the role but cannot change what the role allows.
-
-![Lecture slide titled "Service-linked roles - Mgmt.": a red helmet labeled Role has an arrow down into a purple Service icon; Bob has an arrow into the same Service; below, a policy box captioned "PassRole Permissions" allows iam:ListRoles and iam:PassRole on arn:aws:iam::123456789012:role/my-role-for-XYZ, with an arrow from the policy up to Bob](../assets/iam-passrole-lecture-slide.png)
-
-The lecture's slide shows this pattern: the role and Bob both point into the service, and the PassRole policy attached to Bob is what lets him hand the role over. Read it with two corrections. First, the slide is titled "Service-linked roles", but what it shows is passing an ordinary service role such as `my-role-for-XYZ`; a service-linked role is usually assumed by its service with no pass at all (see the gotcha below). Second, the slide grants `iam:ListRoles` on the role ARN, while AWS's example grants it on `"*"`, as in Bob's policy above.
-
-The role can hold permissions Bob doesn't have. That is the point of the [CloudFormation stack role](cloudformation.md#stack-roles): Bob can create stacks and pass the stack role, and the role, not Bob, creates the resources. It is also the risk. Whatever the role allows, Bob can do *through* the service, for example by deploying a template or function code that uses those permissions. Keep each passable role narrow, and limit which roles each person can pass.
+The two topics are separate. `iam:PassRole` controls who may hand a role to a service; a service-linked role is normally never handed over, because its service assumes it directly. They meet only when a request names a specific service-linked role. The lecture covers both in one lesson, and its wording blurs that line.
 
 > [!warning] Gotcha
 > The lecture describes Bob being able to "take a service linked role and assign it to a service" with PassRole. For most services that is not how service-linked roles work: the service creates the role and assumes it itself, and nobody passes it. `iam:PassRole` is mainly for ordinary service roles (Lambda execution roles, EC2 instance roles, CloudFormation stack roles). It applies to a service-linked role only when a request names a specific one. With EC2 Auto Scaling, if you specify a service-linked role such as a custom-suffix `AWSServiceRoleForAutoScaling_mysuffix` when you create a group, you need `iam:PassRole` on it. If you don't specify a role, the group uses the default `AWSServiceRoleForAutoScaling` and no `iam:PassRole` is needed ([PassRole](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html), checked 2026-12-10).
 
 > [!tip] Exam Tip
-> "A developer can create Lambda functions or EC2 instances but gets AccessDenied when choosing a role" means the developer is missing **`iam:PassRole`** on that role. "Let a team deploy without permission to create or edit IAM roles" means pre-created roles plus `iam:PassRole`, for example a CloudFormation stack role. "Stop users from attaching an admin role to their workloads" means scoping `iam:PassRole` to specific role ARNs, optionally with `iam:PassedToService`. "A role whose permissions are predefined by an AWS service, can't be edited, and can't be deleted while the service uses it" is a **service-linked role**.
+> "A role whose permissions are predefined by an AWS service, can't be edited, and can't be deleted while the service uses it" is a **service-linked role**. It does not need `iam:PassRole` unless the request names a specific service-linked role.
 
 ## ARNs (Amazon Resource Names)
 
