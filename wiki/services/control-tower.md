@@ -42,7 +42,7 @@ Two roles carry out the deployment. This is the self-managed model described und
 1. **`AWSControlTowerStackSetRole`** in the management account is the administration role. CloudFormation assumes it to deploy stack sets in the accounts Control Tower manages. Its trust policy allows only `cloudformation.amazonaws.com`, and its inline policy allows only `sts:AssumeRole` on `arn:aws:iam::*:role/AWSControlTowerExecution` ([AWS: Using identity-based policies for AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/access-control-managing-permissions.html)).
 2. **`AWSControlTowerExecution`** in each enrolled account is the execution role. Through it, CloudFormation creates the stack's resources in that account. AWS's template for adding the role by hand trusts the management account and attaches `AdministratorAccess` ([AWS: About enrolling existing accounts](https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html)).
 
-`AWSControlTowerExecution` must be present in every enrolled account. Control Tower creates it during landing zone setup for the special accounts and at creation for Account Factory accounts. When you register an OU, the `StackSet-AWSControlTowerExecutionRole` stack adds it to each account in the OU. To enroll a single existing account, you create the role yourself first. Control Tower removes the role when you unenroll an account ([AWS: The AWSControlTowerExecution role, explained](https://docs.aws.amazon.com/controltower/latest/userguide/awscontroltowerexecution.html)).
+`AWSControlTowerExecution` must be present in every enrolled account. Control Tower creates it during landing zone setup for the special accounts and at creation for Account Factory accounts. When you register an OU, the `StackSet-AWSControlTowerExecutionRole` stack adds it to each account in the OU. To enroll a single existing account from the console, you create the role yourself first; auto-enrollment does not need it (see [Enrolling Accounts Created or Invited in Organizations](#enrolling-accounts-created-or-invited-in-organizations)). Control Tower removes the role when you unenroll an account ([AWS: The AWSControlTowerExecution role, explained](https://docs.aws.amazon.com/controltower/latest/userguide/awscontroltowerexecution.html)).
 
 Most of these StackSet names start with `AWSControlTowerBP-`. AWS does not expand "BP"; it probably stands for blueprint, AWS's term for the baseline templates that Control Tower applies to accounts (inference). The main StackSets in landing zone 4.0, from AWS's lists of resources created in each account ([AWS: Resources in the service integration accounts](https://docs.aws.amazon.com/controltower/latest/userguide/shared-account-resources.html), [AWS: Resource considerations for Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory-considerations.html)):
 
@@ -271,11 +271,87 @@ Use Organizations alone when you mainly need consolidated billing and a few SCPs
 
 You can set up a landing zone in an organization you already run. Existing OUs and accounts then appear in Control Tower but are not governed until you **register** each OU. Registering an OU enrolls its accounts. Control Tower adds the `AWSControlTowerExecution` role to each account that is not yet enrolled and enables the mandatory controls on the OU and its accounts. An OU can be registered if it has at most 1,000 accounts. If some accounts fail to enroll, **Re-register OU** retries them. [AWS: Govern existing organizations](https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html).
 
+### Enrolling Accounts Created or Invited in Organizations
+
+Accounts made with [Account Factory](#account-factory) are enrolled when they are created. An account that you create in the Organizations console or API, or invite into the organization, becomes a member of the organization but is not enrolled. Control Tower lists it as **Not enrolled**, and it gets no baseline StackSets and no detective controls. If it is in a registered OU, the OU's preventive controls still apply to it, because they are Organizations policies attached to the OU (see [Guardrails](#guardrails-controls)). You can enroll the account later. The steps below follow the AWS enrollment pages checked on 2026-12-11. They were not run in an account.
+
+#### Step 1: Bring the Account into the Organization
+
+- **Create it in Organizations.** The new account starts in the organization root. Organizations creates `OrganizationAccountAccessRole` in it, which lets the management account sign in to it (see [Organizations: role switching](organizations.md#identity-workflow--role-switching)).
+- **Invite an existing account.** The account owner must accept the invitation. An invited account does not get `OrganizationAccountAccessRole`, so for the setup in Step 2 you sign in to the account itself.
+
+#### Step 2: Prepare the Account
+
+1. **Remove AWS Config resources.** The account must not have an AWS Config configuration recorder or delivery channel; delete them before enrolling. [AWS Config](config.md) recorders are Regional, so check every Region that Control Tower governs. [AWS: Prerequisites for enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/enrollment-prerequisites.html).
+2. **Check Regions and STS.** If the home Region is an opt-in Region, enable it in the account first. AWS STS must not be disabled in the home Region or in any Region that Control Tower supports. [AWS: Enroll an existing account](https://docs.aws.amazon.com/controltower/latest/userguide/quick-account-provisioning.html); [AWS: Account auto-enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/account-auto-enrollment.html).
+3. **Check the destination OU's SCPs.** Enrollment fails if the OU's SCPs block resources that the baseline has to create. [AWS: Enroll an existing account](https://docs.aws.amazon.com/controltower/latest/userguide/quick-account-provisioning.html).
+4. **Create `AWSControlTowerExecution`, but only for option A in Step 3.** Registering an OU and auto-enrollment add the role themselves. Sign in to the account: through `OrganizationAccountAccessRole` for a created account, or directly for an invited one. Create a role named exactly `AWSControlTowerExecution`, attach the `AdministratorAccess` managed policy, and use this trust policy with the management account's ID ([AWS: Prerequisites for enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/enrollment-prerequisites.html)). AWS also offers a CloudFormation template that creates the role ([AWS: About enrolling existing accounts](https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html)).
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::<management-account-id>:root" },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
+#### Step 3: Enroll the Account
+
+There are three ways to enroll. All of them put the account in a registered OU.
+
+| Option                         | Use it when                                                         | Needs `AWSControlTowerExecution` first |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------- |
+| **A. Enroll in the console**   | You enroll one account                                              | Yes                                    |
+| **B. Auto-enrollment**         | You want accounts moved in Organizations to be enrolled from now on | No                                     |
+| **C. Register or re-register** | Several accounts share one OU                                       | No; registering the OU adds it         |
+
+**Option A: enroll one account in the console** ([AWS: Enroll an existing account](https://docs.aws.amazon.com/controltower/latest/userguide/quick-account-provisioning.html)):
+
+1. Sign in to the management account as a user with the `AWSServiceCatalogEndUserFullAccess` policy and administrator permissions, not as the root user. The principal must also be added to the **AWS Control Tower Account Factory Portfolio** in Service Catalog.
+2. Open the Control Tower **Organization** page, and choose **Accounts only** in the list at the upper right.
+3. Select the account and choose **Enroll** from the **Actions** menu. You can also open the account's details page and choose **Enroll account**.
+4. Choose a registered OU, choose **Enroll account**, confirm the reminder about the execution role, and choose **Enroll**.
+5. The account shows **Enrolling**, then **Enabled** when enrollment succeeds.
+
+The console offers **Enroll** only when the landing zone is not in [drift](#drift-changing-managed-resources-outside-control-tower).
+
+**Option B: turn on auto-enrollment** ([AWS: Account auto-enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/account-auto-enrollment.html); [AWS: Configure auto-enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/configure-auto-enroll.html); [AWS: What's New, November 2025](https://aws.amazon.com/about-aws/whats-new/2025/11/aws-control-tower-automatic-enrollment)):
+
+1. Check that the landing zone runs version 3.1 or later.
+2. Turn on auto-enrollment on the landing zone **Settings** page, or call `UpdateLandingZone` with `RemediationTypes` set to `Inheritance Drift`. It is opt-in; you can turn it on at any time after setup.
+3. Move the account into a registered OU with the Organizations console, the Organizations `MoveAccount` API, or the Control Tower console. Control Tower enrolls it with the new OU's baselines and controls. This takes from a few minutes to several hours, depending on how many accounts are moving.
+
+With auto-enrollment on, moving an account between registered OUs swaps the old OU's baselines and controls for the new OU's. Moving it to the root or to an unregistered OU unenrolls it. The setting covers only moves made after you turn it on and does not fix drift from earlier moves. It also does not create, change, or terminate Service Catalog provisioned products.
+
+**Option C: register or re-register the OU** ([AWS: Govern existing organizations](https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html)):
+
+- If the account's OU is not registered yet, choose **Register OU** in Control Tower. It adds `AWSControlTowerExecution` to every **Not enrolled** account in the OU and enrolls them, for OUs with up to 1,000 accounts.
+- If the OU is already registered, choose **Re-register OU** after the accounts meet the prerequisites. It enrolls the accounts not yet enrolled and retries ones that failed. It also updates every account in the OU to the current landing zone, so it takes longer than option A for a single account.
+
+#### Step 4: Check What Enrollment Changed
+
+When the account shows **Enabled**, enrollment has done the following ([AWS: About enrolling existing accounts](https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html)):
+
+- Deployed the [baseline StackSets](#the-baseline-stacksets) to the account.
+- Applied the OU's mandatory controls.
+- Turned on AWS Config to record all resources in the account, and added the Config rules for the detective controls.
+- If the landing zone uses the CloudTrail integration, the organization trail now covers the account. Delete any trail of the account's own, or you may pay for both.
+
+Enrolling an existing account does not create a VPC and does not delete existing VPCs, including the default VPC. Account Factory, by contrast, creates a VPC and deletes the default VPC (see [The Network Baseline and VPC Overlap](#the-network-baseline-and-vpc-overlap)).
+
+> [!warning] Gotcha
+> With auto-enrollment off, moving an account into a registered OU in Organizations does not enroll it. The account gets the OU's preventive policies but no baselines or detective controls. Enroll it with option A or C, or turn on auto-enrollment before you move accounts. AWS's auto-enrollment page says such moves no longer show inheritance drift once the feature is on, which suggests they show it when it is off (inference).
+
 ### Drift: Changing Managed Resources Outside Control Tower
 
 Control Tower does not lock Organizations. You can still change OUs, accounts, and policies in the Organizations console or API. If the change touches something Control Tower manages, Control Tower reports it as **drift**. [AWS: Types of governance drift](https://docs.aws.amazon.com/controltower/latest/userguide/governance-drift.html). Common causes:
 
-- Moving an enrolled account to another OU, or removing it from the organization
+- Moving an enrolled account to another OU, or removing it from the organization. With [auto-enrollment](#enrolling-accounts-created-or-invited-in-organizations) on, a move between registered OUs re-enrolls the account in the new OU instead.
 - Editing or detaching an SCP that Control Tower created for a registered OU
 - Deleting the foundational OU, or disabling Control Tower's trusted access in Organizations
 - Changing the RCP or declarative policy behind a control
@@ -302,6 +378,7 @@ Control Tower is governed from the **management account** and operates across th
 - **Account Factory** = self-service automated account provisioning, guardrails auto-applied, cookie-cutter account + network baselines, via console / Service Catalog / API. The baseline VPC range is the same for every account by default (`172.31.0.0/16`), so VPCs **can overlap** unless you plan ranges.
 - Identities (**Federated + Internal**) both flow through **IAM Identity Center** for SSO and federation.
 - **Dependency is one way:** Organizations works alone; Control Tower always runs on an organization (creates one or adopts an existing one, whose OUs you **register** to enroll their accounts).
+- **Accounts created or invited in Organizations are not enrolled** until you enroll them: **Enroll** in the console (needs `AWSControlTowerExecution` first), **Register / Re-register OU**, or **auto-enrollment** (landing zone 3.1+, opt-in; moving the account into a registered OU enrolls it).
 - **Drift:** editing Control Tower's SCPs, OUs, or enrolled accounts directly in Organizations causes drift; repair with **Reset** (landing zone settings) or **Re-register OU**. Add your own rules as separate SCPs.
 
 ## References
@@ -311,6 +388,13 @@ Control Tower is governed from the **management account** and operates across th
 - [CloudTrail](cloudtrail.md) and [CloudWatch](cloudwatch.md) — logging and monitoring in the foundational accounts
 - [Resource Scope](../concepts/resource-scope.md) — global vs regional governance
 - [AWS Control Tower Documentation](https://docs.aws.amazon.com/controltower/)
+- AWS docs checked 2026-12-11 (enrolling accounts created or invited in Organizations):
+  - [Enroll an existing account](https://docs.aws.amazon.com/controltower/latest/userguide/quick-account-provisioning.html) (console steps and permissions)
+  - [Prerequisites for enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/enrollment-prerequisites.html)
+  - [Enroll an account manually](https://docs.aws.amazon.com/controltower/latest/userguide/enroll-manually.html) (creating the execution role)
+  - [Account auto-enrollment](https://docs.aws.amazon.com/controltower/latest/userguide/account-auto-enrollment.html)
+  - [Optionally configure auto-enrollment for accounts](https://docs.aws.amazon.com/controltower/latest/userguide/configure-auto-enroll.html)
+  - [AWS Control Tower supports automatic enrollment of accounts (What's New, November 2025)](https://aws.amazon.com/about-aws/whats-new/2025/11/aws-control-tower-automatic-enrollment)
 - AWS docs checked 2026-12-10:
   - [Special accounts](https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html) (4.0 names and log buckets)
   - [Programmatic roles and trust relationships for the audit account](https://docs.aws.amazon.com/controltower/latest/userguide/roles-how.html) (role policies and trust relationships)
