@@ -3,7 +3,7 @@ title: AWS CloudTrail
 type: service
 tags: [iam_accounts_and_aws_organisations, cloudtrail, governance, monitoring]
 certs: [aws-saa]
-updated: 2026-11-13
+updated: 2026-12-11
 ---
 
 # AWS CloudTrail
@@ -75,10 +75,33 @@ A separate trail setting controls whether the trail also captures **global servi
 
 - Created from the **management account** of an [AWS Organization](organizations.md).
 - Captures and stores events for **all member accounts** in the organization, in one place.
-- Gives you a **single management and audit point** for API/account activity across every account — dramatically simplifying multi-account auditing. Member-account administrators can see the org trail but cannot modify or delete it.
+- Gives you a **single management and audit point** for API/account activity across every account — dramatically simplifying multi-account auditing. Member-account administrators can see the org trail but cannot modify or delete it. Only the management account or a delegated administrator account can change or delete the trail ([AWS: Creating a trail for an organization](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html)).
 
 > [!tip] Exam Tip
 > "Audit all API activity across every account in the organization, centrally" → **organizational trail from the management account**, not a per-account trail in each member account. This pairs naturally with an [SCP](organizations.md#service-control-policies-scps) that forbids member accounts from disabling CloudTrail.
+
+#### The Trail AWS Control Tower Creates
+
+When [AWS Control Tower](control-tower.md) sets up a landing zone, it creates an organization trail. The trail logs events for the management account and all member accounts ([AWS: About logging in Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/about-logging.html)).
+
+- **Where it lives.** The trail, `aws-controltower-BaselineCloudTrail`, is in the management account. Its logs go to a central S3 bucket in a different account, the Log Archive account, which landing zone 4.0 renamed the CloudTrail administrator account. Keeping the logs out of the management account limits who can change them. See [The Two Foundational Accounts](control-tower.md#the-two-foundational-accounts) and [The Baseline StackSets](control-tower.md#the-baseline-stacksets) for the bucket.
+- **Older landing zones.** Before landing zone 3.0, Control Tower created a separate trail in each enrolled account. Updating to 3.0 replaces them with the organization trail. Control Tower deletes the account-level trails it created, and the log files they already wrote stay in their S3 bucket ([AWS: About logging in Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/about-logging.html)).
+- **Optional from landing zone 4.0.** CloudTrail is one of the integrations you can turn off. Turning it off removes the CloudTrail resources Control Tower deployed, and Control Tower stops managing the logging account ([AWS: Control Tower 2025 release notes](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html); [AWS: Key changes in landing zone 4.0](https://docs.aws.amazon.com/controltower/latest/userguide/key-changes-lz-v4.html)). If you still want central audit logs, you then create and protect your own organization trail.
+- **Accounts with their own trail.** When an existing account is enrolled, the organization trail starts covering it. A trail the account already had keeps running, so you may pay for both. See [Step 4: Check What Enrollment Changed](control-tower.md#step-4-check-what-enrollment-changed).
+
+The screenshot below shows this trail in the management account's CloudTrail console, taken on 2026-12-11 in a practice organization. The account IDs and organization ID are replaced with AWS's example values: `111122223333` is the management account, and `444455556666` is the log archive account.
+
+![CloudTrail Trails page in the management account listing one trail, aws-controltower-BaselineCloudTrail: home Region US East (N. Virginia), multi-Region trail Yes, Insights Disabled, organization trail Yes, S3 bucket aws-controltower-cloudtrail-logs-444455556666-u5s-x6x, log file prefix o-a1b2c3d4e5, CloudWatch Logs log group aws-controltower/CloudTrailLogs in account 111122223333, status Logging](../assets/control-tower-organization-trail.png)
+
+What the screenshot shows:
+
+- The trail's home Region is US East (N. Virginia), and it is a multi-Region organization trail.
+- The trail's ARN has the management account ID, but the S3 bucket name has the log archive account ID. The trail is in one account and its logs are in another.
+- The log file prefix is the organization ID.
+- The trail also sends events to a CloudWatch Logs log group, `aws-controltower/CloudTrailLogs`, in the management account.
+- CloudTrail Insights is off.
+
+The landing zone is version 4.0. Its bucket is named `aws-controltower-cloudtrail-logs-*`, while AWS's list of resources in the log archive account still names `aws-controltower-logs-*` ([AWS: Resources in the service integration accounts](https://docs.aws.amazon.com/controltower/latest/userguide/shared-account-resources.html)). Landing zone 4.0 gave CloudTrail its own S3 buckets ([AWS: Control Tower 2025 release notes](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html)), so the name on AWS's list probably belongs to earlier landing zones (inference). See [The Baseline StackSets](control-tower.md#the-baseline-stacksets).
 
 ## Storage and Delivery Destinations
 
@@ -176,3 +199,10 @@ CloudTrail also underpins finer-grained audit stories on other pages: it is the 
 - Source note: `raw/aws-cert-study-notes/aws-solution-architect/cloudtrail_101.md`
 - [AWS CloudTrail User Guide](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html)
 - [AWS CloudTrail events — event categories](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-events.html)
+- [Control Tower](control-tower.md) — landing zone that creates an organization trail and the Log Archive account
+- Verified 2026-12-11:
+  - [AWS: Creating a trail for an organization](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html)
+  - [AWS: About logging in Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/about-logging.html)
+  - [AWS: Control Tower 2025 release notes](https://docs.aws.amazon.com/controltower/latest/userguide/2025-all.html)
+  - [AWS: Key changes in landing zone 4.0](https://docs.aws.amazon.com/controltower/latest/userguide/key-changes-lz-v4.html)
+  - [AWS: Resources in the service integration accounts](https://docs.aws.amazon.com/controltower/latest/userguide/shared-account-resources.html)
