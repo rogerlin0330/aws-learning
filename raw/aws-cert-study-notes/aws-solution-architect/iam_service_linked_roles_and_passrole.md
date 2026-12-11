@@ -42,16 +42,16 @@ This lesson provides a concise overview of **service-linked roles** in AWS Ident
 
 ## Detailed Breakdown
 
-| Topic                          | Description                                                                                   |
-|-------------------------------|-----------------------------------------------------------------------------------------------|
-| **Definition of Service-Linked Role**   | IAM role linked to a specific AWS service providing predefined permissions.                  |
-| **Creation Methods**           | Automatically by service, user-created during service setup, or manually in IAM.              |
-| **Deletion Restriction**       | Cannot be deleted if still in use by the service.                                            |
-| **IAM Policy for Creation**    | Requires `iam:CreateServiceLinkedRole` action, with resource format specific to each service.|
-| **Resource Naming Format**     | Must be exactly `$service-name.amazonaws.com$`, case sensitive, and cannot be guessed.       |
-| **Role Separation Principle** | Separates duties between creating roles and using roles to enhance security.                  |
-| **Pass Role Permission**       | Allows passing existing roles to AWS services, enabling role separation and secure delegation.|
-| **Use Case: CloudFormation**  | Allows users to pass elevated roles to CloudFormation stacks, enabling privileged resource creation while limiting user permissions. |
+| Topic                                 | Description                                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Definition of Service-Linked Role** | IAM role linked to a specific AWS service providing predefined permissions.                                                          |
+| **Creation Methods**                  | Automatically by service, user-created during service setup, or manually in IAM.                                                     |
+| **Deletion Restriction**              | Cannot be deleted if still in use by the service.                                                                                    |
+| **IAM Policy for Creation**           | Requires `iam:CreateServiceLinkedRole` action, with resource format specific to each service.                                        |
+| **Resource Naming Format**            | Must be exactly `$service-name.amazonaws.com$`, case sensitive, and cannot be guessed.                                               |
+| **Role Separation Principle**         | Separates duties between creating roles and using roles to enhance security.                                                         |
+| **Pass Role Permission**              | Allows passing existing roles to AWS services, enabling role separation and secure delegation.                                       |
+| **Use Case: CloudFormation**          | Allows users to pass elevated roles to CloudFormation stacks, enabling privileged resource creation while limiting user permissions. |
 
 ---
 
@@ -77,21 +77,21 @@ This lesson provides a concise overview of **service-linked roles** in AWS Ident
 
 ## Definitions Table
 
-| Term                   | Definition                                                                                  |
-|------------------------|---------------------------------------------------------------------------------------------|
-| **IAM Role**           | An AWS identity with permission policies that determine what the identity can and cannot do in AWS.|
-| **Service-Linked Role** | An IAM role automatically linked to an AWS service with predefined permissions by that service.|
-| **Pass Role Permission**| An IAM permission that allows a user to pass an existing role to an AWS service or resource.  |
-| **Role Separation**    | The practice of dividing responsibilities between creating roles and using roles to enhance security. |
+| Term                     | Definition                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| **IAM Role**             | An AWS identity with permission policies that determine what the identity can and cannot do in AWS.   |
+| **Service-Linked Role**  | An IAM role automatically linked to an AWS service with predefined permissions by that service.       |
+| **Pass Role Permission** | An IAM permission that allows a user to pass an existing role to an AWS service or resource.          |
+| **Role Separation**      | The practice of dividing responsibilities between creating roles and using roles to enhance security. |
 
 ---
 
 ## Summary of Permissions Example
 
-| Policy Element          | Description                                                |
-|------------------------|------------------------------------------------------------|
-| `Effect: Allow`        | Grants permission.                                         |
-| `Action: iam:CreateServiceLinkedRole` | Allows creation of service-linked roles.                      |
+| Policy Element                         | Description                                                          |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `Effect: Allow`                        | Grants permission.                                                   |
+| `Action: iam:CreateServiceLinkedRole`  | Allows creation of service-linked roles.                             |
 | `Resource: service-name.amazonaws.com` | Specifies the exact AWS service the role links to; must be accurate. |
 
 ---
