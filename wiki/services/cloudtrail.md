@@ -125,6 +125,10 @@ Because CloudTrail logs are evidence, a trail can be configured with **log file 
 - CloudTrail computes a **SHA-256 hash** of each delivered log file and, once per hour, writes a **digest file** that references those hashes and is **signed with SHA-256 with RSA** using a CloudTrail-managed private key.
 - This lets you **prove cryptographically** that log files were not modified, deleted, or forged after delivery — exactly what auditors and compliance frameworks demand.
 
+The screenshot below shows the **General details** panel of the [trail AWS Control Tower creates](#the-trail-aws-control-tower-creates), taken on 2026-12-11 in the same practice organization. **Log file validation** is Enabled, and **Last file validation delivered** shows when CloudTrail last wrote a digest file. The account IDs and organization ID are replaced with the same example values as the screenshot above.
+
+![CloudTrail trail details page, General details panel, for aws-controltower-BaselineCloudTrail: trail logging Logging, multi-Region trail Yes, applied to all accounts in the organization, trail log location aws-controltower-cloudtrail-logs-444455556666-u5s-x6x/o-a1b2c3d4e5/AWSLogs/o-a1b2c3d4e5/111122223333, log file SSE-KMS encryption Not enabled, log file validation Enabled with last file validation delivered December 11, 2026, 14:39:22 (UTC-08:00), SNS notification delivery to aws-controltower-CentralizedLoggingNotifications in account 444455556666](../assets/cloudtrail-log-file-validation.png)
+
 > [!tip] Exam Tip
 > "Prove the audit logs haven't been tampered with" → enable **CloudTrail log file integrity validation** (SHA-256 hashing + signed digest files). Combine with an S3 bucket policy / [Object Lock](s3.md#object-lock) and a restrictive [SCP](organizations.md#service-control-policies-scps) to make the logs effectively immutable.
 

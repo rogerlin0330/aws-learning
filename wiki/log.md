@@ -1954,3 +1954,7 @@ Added the user's CloudTrail console screenshot of `aws-controltower-BaselineClou
 ## [2026-12-11] update | Control Tower log archive bucket name in landing zone 4.0
 
 The user confirmed the screenshot's landing zone is version 4.0. In [The Baseline StackSets](services/control-tower.md#the-baseline-stacksets), changed the `AWSControlTowerLoggingResources` row to name the CloudTrail log bucket seen in that landing zone, `aws-controltower-cloudtrail-logs-*`, and added a note below the table. AWS's resource list, rechecked on 2026-12-11, still names `aws-controltower-logs-*` and `aws-controltower-s3-access-logs-*`; the note treats those as names from earlier landing zones (inference, matching the 4.0 release note on separate CloudTrail buckets). The 4.0 access-log bucket name was not checked. Updated the matching paragraph on [CloudTrail](services/cloudtrail.md#the-trail-aws-control-tower-creates).
+
+## [2026-12-11] update | CloudTrail log file validation screenshot
+
+Added the user's CloudTrail console screenshot of the `aws-controltower-BaselineCloudTrail` General details panel to [Log File Integrity Validation](services/cloudtrail.md#log-file-integrity-validation), showing Log file validation Enabled and the last digest delivery time. Cropped it to the panel, removed the signed-in user, and replaced the account IDs and organization ID with the same AWS example values as the earlier trail screenshot.
