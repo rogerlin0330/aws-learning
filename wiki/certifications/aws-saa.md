@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -199,7 +199,7 @@ See [Resource Policies vs Identity Policies](../concepts/resource-vs-identity-po
 See [S3 — Foundations](../services/s3.md#foundations) for full details.
 
 - S3 is **object storage** — distinct from **file** ([EFS](../services/efs.md) / [FSx](../services/fsx.md)) and **block** ([EBS](../services/ec2.md)). The access verb in the question picks the family: *mount* / *drive* / *volume* → not S3; *shared file share between EC2s* → EFS or FSx; *whole-object HTTP* / *data lake* / *land service output* → S3
-- Buckets are **regional**. Classic S3 bucket names live in a **shared global namespace** across all AWS accounts and regions; newer bucket creation flows can also choose an **account-scoped regional namespace**
+- Buckets are **regional**. By default, bucket names live in a **shared global namespace**: unique across all AWS accounts and Regions in the partition. Since March 2026 a new general purpose bucket can instead go in your **[account regional namespace](../services/s3.md#bucket-namespaces)**. Its name ends with `-<account-id>-<region>-an`, so it only has to be unique within your account and Region, and no other account can ever take it. Exam questions written before then assume the global rule
 - Bucket name rules: **3–63 chars**, lowercase letters + digits + hyphens + periods only, must start with a letter or digit, **cannot be IP-address-shaped** (`10.0.0.1` is invalid), **no underscores**. Avoid periods for Transfer Acceleration
 - **Object size: 0 B – 5 TB.** Single PUT cap is 5 GB → use [multipart upload](../services/s3.md#upload-performance) above that
 - **Bucket count is per account, not per region:** current general-purpose bucket default is **10,000** per account and adjustable. Older notes that say **100 default / 1,000 via Support** are outdated. "One bucket per user" still does not scale cleanly — use **one bucket + per-user prefixes** instead
@@ -658,7 +658,7 @@ See [S3 — Access Points and MRAP](../services/s3.md#access-points-and-multi-re
 | "Add another bucket to the MRAP later"                                 | **Not supported** — backing buckets fixed at creation; recreate the MRAP                           |
 | "Object not found right after writing through the MRAP"                | **Consistency lag** — async CRR hasn't propagated; mitigate with **RTC** or read-from-write-region |
 | "Guaranteed 15-minute replication SLA"                                 | **[Replication Time Control (RTC)](../services/s3.md#replication-time-control-rtc)**               |
-| "MRAP / AP name uniqueness"                                            | **Account-scoped** (bucket names are globally unique; APs and MRAPs are not)                       |
+| "MRAP / AP name uniqueness"                                            | **Account-scoped** (default bucket names are globally unique; APs and MRAPs are not)               |
 | "CLI to use an MRAP"                                                   | `s3://<MRAP-ARN>/key` — **ARN**, not bucket name                                                   |
 | "Access point cannot be a…"                                            | **[Replication](../services/s3.md#replication) destination**                                       |
 | "SCP to force VPC-only access points"                                  | `Deny s3:CreateAccessPoint` when `s3:AccessPointNetworkOrigin != VPC`                              |
