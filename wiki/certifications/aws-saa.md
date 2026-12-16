@@ -324,10 +324,10 @@ See [S3 — Object Lock](../services/s3.md#object-lock) for full details.
 - **Object Lock = WORM (Write-Once-Read-Many)** layered on top of [versioning](../services/s3.md#versioning-and-mfa-delete). Protects object **versions** from delete/overwrite for a defined retention period
 - Can be enabled at bucket creation **or on an existing bucket** through the console, CLI, API, or SDK. Older "contact AWS Support" notes are outdated
 - Enabling Object Lock **auto-enables versioning**; once enabled, neither Object Lock nor the auto-enabled versioning can be disabled — both are **one-way doors**
-- **Two retention methods** that compose as an OR (either restriction blocks the action):
+- **Two retention methods**, independent of each other. While either one is in effect, the version cannot be deleted; to delete it, both must be cleared:
   - **Retention period** (days and/or years) with one of two modes — **Governance** or **Compliance**
   - **Legal Hold** — binary ON/OFF flag, no time bound
-- Can be set per object version **or** as a **bucket default** (same pattern as default encryption)
+- **Retention** (mode + period) can be set per object version **or** as a **bucket default** (same pattern as default encryption). A **legal hold** cannot be a bucket default; it is placed on individual versions, in bulk via S3 Batch Operations ([S3 — Two retention methods](../services/s3.md#two-retention-methods))
 
 #### Compliance vs Governance vs Legal Hold
 
@@ -352,7 +352,7 @@ See [S3 — Object Lock](../services/s3.md#object-lock) for full details.
 > [!warning] Common Object Lock Gotchas
 >
 > - **Compliance mode is irreversible.** Misconfigured retention of 10 years means 10 years of storage cost; AWS Support cannot override it
-> - **Locks are on versions, not keys.** A new PUT to the same key creates a fresh, unlocked version unless the bucket-default Object Lock config catches it
+> - **Locks are on versions, not keys.** A new PUT to the same key creates a fresh, unlocked version unless the bucket's default retention applies to it
 > - **Retention and legal hold are independent** — removing one does not unlock the other
 > - **The bypass header is default in the AWS Console** — console users with `s3:BypassGovernanceRetention` can override Governance locks without manually adding any header. Scope this permission tightly
 > - **Versioning cannot be suspended** on an Object-Lock-enabled bucket — versioning is permanent for the life of the bucket
