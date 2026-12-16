@@ -2006,3 +2006,7 @@ Reworded the Replication row of the [Versioning comparison](services/s3.md#featu
 ## [2026-12-15] update | S3 encryption diagram reading guide
 
 Added a "How to read the diagram" guide under the [client-side vs server-side encryption image](services/s3.md#client-side-vs-server-side--the-trust-boundary). It explains the legend (plaintext, ciphertext, HTTPS tunnel), where each approach encrypts, why the in-transit arrows point to both paths, and what the Keys, Process, and Tooling labels mean. No new AWS facts were added.
+
+## [2026-12-16] ingest | S3 Bucket Keys lecture slide
+
+Transcribed the Cantrill "S3 Bucket Keys" lesson locally (faster-whisper large-v3-turbo) and inspected its slides. Replaced the before-vs-after infographic from the study notes in [S3 Bucket Keys](services/s3.md#s3-bucket-keys-for-sse-kms-cost-and-throttling) with the lesson's "S3 w/ Bucket Keys" architecture slide (`assets/s3-with-bucket-keys.png`), which pairs with the existing "S3 w/o Bucket Keys" slide, and deleted `assets/s3-bucket-key-infographic.png`. Added a short reading guide that names two slide simplifications: the Bucket Key wraps per-object DEKs rather than generating them outright, and S3 fetches a bucket-level key at least once per requester rather than once per bucket. The lesson's other points (CloudTrail shows the bucket ARN, no retroactive effect, replication ETag changes) were already covered. Checked against the AWS Bucket Keys documentation clipping; no live AWS requests.
