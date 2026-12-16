@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -301,7 +301,7 @@ See [S3 — Pre-Signed URLs](../services/s3.md#pre-signed-urls) for full details
 
 ### S3 Versioning & MFA Delete
 
-See [S3 — Versioning and MFA Delete](../services/s3.md#versioning-and-mfa-delete) for full details.
+See [S3 — Versioning and MFA Delete](../services/s3.md#versioning-and-mfa-delete) and the [Versioning requirements by feature](../services/s3.md#features-that-depend-on-versioning).
 
 - Versioning is configured at the **bucket** level; new buckets start **Disabled**
 - State machine: Disabled → Enabled → Suspended ↔ Enabled. **Enabled → Disabled is impossible** — once on, the only "off-ish" state is Suspended (existing versions are kept)
@@ -639,7 +639,7 @@ See [S3 — Access Points and MRAP](../services/s3.md#access-points-and-multi-re
 #### MRAP — quick recall
 
 - Backing buckets are **fixed at creation** — cannot be added or removed later; recreate the MRAP to change
-- **Versioning** must be enabled on every backing bucket (CRR requires it)
+- [CRR requires Versioning](../services/s3.md#features-that-depend-on-versioning) on each source and destination bucket in the replicated fleet
 - **Replication is separate** — configure mesh **CRR** between the backing buckets, typically via the "Replicate among all specified buckets" template
 - ARN format `arn:aws:s3::<account>:accesspoint/<alias>` — note the **empty region segment** (regionless)
 - **Internet origin only** — MRAP does **not** support VPC origin (regular APs do)

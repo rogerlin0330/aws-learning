@@ -1990,3 +1990,7 @@ Compared [Lifecycle expiration and explicit deletion](services/s3.md#object-expi
 ## [2026-12-15] update | S3 noncurrent version cleanup checkbox
 
 Named the console checkbox for `NoncurrentVersionExpiration` in the storage cost notes, linked them to the [console settings](services/s3.md#configure-expiration-in-the-console), and added the label beside the action in the [comparison table](services/s3.md#object-expiration-vs-object-deletion). Verified the label against AWS documentation.
+
+## [2026-12-15] update | S3 Versioning requirements and Lifecycle behavior by state
+
+Added a [Versioning comparison](services/s3.md#features-that-depend-on-versioning) covering MFA Delete, Object Lock, replication, and Lifecycle, including which Lifecycle actions depend on noncurrent versions or delete markers and what still works after suspension. Clarified that MFA Delete and Versioning can be enabled together and that CRR drives the Versioning requirement in the MRAP example. Added a separate [Lifecycle actions by versioning state](services/s3.md#lifecycle-actions-by-versioning-state) table, explained why a rule can still delete older versions after suspension, and stated that `Expiration` in a suspended bucket replaces the key's `null` version, if one exists, while non-null versions remain as noncurrent versions. Updated the index and SAA notes. Checked AWS documentation without making live AWS requests.
