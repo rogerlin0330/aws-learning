@@ -366,7 +366,7 @@ See [S3 — Upload Performance](../services/s3.md#upload-performance) for full d
 - Multipart parts: **5 MiB–5 GiB each** (last part can be smaller), **max 10,000 parts** → max object size ~5 TB
 - Failed multipart parts **retry individually** — single PUT failures restart from byte 0
 - **Incomplete multipart uploads still incur storage costs.** Standard fix: lifecycle rule with **`AbortIncompleteMultipartUpload`** after N days
-- **Transfer Acceleration** uses **CloudFront edge locations** + the **AWS global backbone** to bypass the public-internet long-haul. Bucket-level opt-in (off by default), separate endpoint `<bucket>.s3-accelerate.amazonaws.com`
+- **Transfer Acceleration** uses **CloudFront edge locations** + the **AWS global backbone** to bypass the public-internet long-haul. Bucket-level opt-in (off by default), separate endpoint `<bucket>.s3-accelerate.amazonaws.com`. Enabling it alone changes nothing: clients must send requests to that endpoint, for example with the SDK's accelerate flag or the CLI's `use_accelerate_endpoint` ([S3 — Uploading through the accelerate endpoint](../services/s3.md#uploading-through-the-accelerate-endpoint))
 - TA bucket-name requirement: **DNS-compatible, no periods** (the dotted hostname would break TLS hostname matching)
 - TA costs **extra per GB** transferred; AWS provides a Speed Comparison tool to verify benefit before enabling
 - Multipart and TA are **orthogonal and combinable** — multipart parallelizes the bytes, TA shortens the network path
