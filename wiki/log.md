@@ -1986,3 +1986,7 @@ Expanded [Storage cost implications](services/s3.md#storage-cost-implications) o
 ## [2026-12-14] update | S3 expiration and deletion
 
 Compared [Lifecycle expiration and explicit deletion](services/s3.md#object-expiration-vs-object-deletion) across versioning states. Added console settings, retention examples, and an SAA tip. Corrected the MFA Delete compatibility claim and distinguished incomplete upload cleanup from expiration. Checked AWS documentation without running the examples in an AWS account.
+
+## [2026-12-15] update | S3 noncurrent version cleanup checkbox
+
+Named the console checkbox for `NoncurrentVersionExpiration` in the storage cost notes, linked them to the [console settings](services/s3.md#configure-expiration-in-the-console), and added the label beside the action in the [comparison table](services/s3.md#object-expiration-vs-object-deletion). Verified the label against AWS documentation.
