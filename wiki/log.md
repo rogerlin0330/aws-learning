@@ -1998,3 +1998,7 @@ Added a [Versioning comparison](services/s3.md#features-that-depend-on-versionin
 ## [2026-12-15] update | S3 Object Lock bucket defaults
 
 Corrected the [Object Lock retention methods](services/s3.md#two-retention-methods) explanation: only retention (mode and period) can be a bucket default, while legal holds are placed on individual versions, in bulk via S3 Batch Operations. Reworded how retention and legal hold combine, fixed the comparison image's alt text, added a gotcha about the slide's ambiguous "objects OR bucket default" label, and noted that event holds (launched September 2026) can also be a bucket default. Applied the same corrections to the SAA notes. Checked AWS documentation without making live AWS requests.
+
+## [2026-12-15] update | S3 Replication row in Versioning requirements
+
+Reworded the Replication row of the [Versioning comparison](services/s3.md#features-that-depend-on-versioning) to answer "Can you suspend Versioning afterward?" directly: yes, with conditions. The source bucket requires removing the replication rules first, and suspending a destination is allowed but makes replication to that bucket fail. No new facts were added.
