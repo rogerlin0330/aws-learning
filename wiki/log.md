@@ -2018,3 +2018,7 @@ Removed the claim that S3 keeps a durable per-bucket map of `bucket-level-key-ID
 ## [2026-12-16] fix | S3 Bucket Keys DEK creation is undocumented
 
 Corrected the claim that the bucket-level key is "not yet involved" when S3 creates a per-object DEK. AWS says the bucket-level key "will create data keys for new objects" but doesn't say how, so random-DEK-then-wrap and key derivation both fit. Marked the [three-layer key hierarchy](services/s3.md#the-three-layer-key-hierarchy) as an inferred wrap model, rewrote encrypt-walk step 4, and withdrew the earlier note that Cantrill's "generate DEKs" slide was a simplification, since it matches AWS's wording. Updated step 5 of the cold-PUT diagram and re-rendered it. Checked against the AWS Bucket Keys documentation; no live AWS requests.
+
+## [2026-12-16] update | S3 Bucket Keys encryption context gotcha
+
+Added a gotcha under the [Bucket Keys behavior changes](services/s3.md#behavior-changes-to-understand-before-enabling) table. It explains that encryption context is the `EncryptionContext` parameter on KMS API calls, that S3 fills in `aws:s3:arn` with either the object ARN or the bucket ARN (one value, not both), and that S3 passes the same value on decrypt. Also noted, as an inference, that objects written before Bucket Keys were enabled keep the object ARN, so policy conditions must allow both values during the transition. Added the S3 SSE-KMS encryption context and KMS encryption context pages to References. Checked against AWS documentation; no live AWS requests.
