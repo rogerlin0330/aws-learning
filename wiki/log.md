@@ -2002,3 +2002,7 @@ Corrected the [Object Lock retention methods](services/s3.md#two-retention-metho
 ## [2026-12-15] update | S3 Replication row in Versioning requirements
 
 Reworded the Replication row of the [Versioning comparison](services/s3.md#features-that-depend-on-versioning) to answer "Can you suspend Versioning afterward?" directly: yes, with conditions. The source bucket requires removing the replication rules first, and suspending a destination is allowed but makes replication to that bucket fail. No new facts were added.
+
+## [2026-12-15] update | S3 encryption diagram reading guide
+
+Added a "How to read the diagram" guide under the [client-side vs server-side encryption image](services/s3.md#client-side-vs-server-side--the-trust-boundary). It explains the legend (plaintext, ciphertext, HTTPS tunnel), where each approach encrypts, why the in-transit arrows point to both paths, and what the Keys, Process, and Tooling labels mean. No new AWS facts were added.
