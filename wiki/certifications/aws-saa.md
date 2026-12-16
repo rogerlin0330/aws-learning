@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-11
+updated: 2026-12-14
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -430,6 +430,9 @@ See [S3 — Lifecycle Configuration](../services/s3.md#lifecycle-configuration) 
 - **Objects < 128 KB don't transition by default** (since September 2024). Override with an `ObjectSizeGreaterThan` filter on the rule, or set the `x-amz-transition-default-minimum-object-size` header on `PutBucketLifecycleConfiguration`. Pre-Sept-2024 configurations retain the old behavior until edited
 - **Pending / Failed replication objects are skipped** by lifecycle on versioning-enabled / versioning-suspended buckets — fix replication before expecting transitions to fire
 - **Lifecycle is the same engine** behind `AbortIncompleteMultipartUpload`, noncurrent-version expiration, and storage-class transitions — different actions, same machinery
+
+> [!tip] Exam Tip
+> [S3 expiration](../services/s3.md#object-expiration-vs-object-deletion) permanently removes data in a never-versioned bucket. With versioning enabled, expiring current data adds a delete marker. Use `NoncurrentVersionExpiration` to reclaim storage from older versions. [MFA Delete](../services/s3.md#mfa-delete) cannot coexist with Lifecycle rules.
 
 ##### The transition waterfall
 

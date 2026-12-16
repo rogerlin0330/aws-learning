@@ -1982,3 +1982,7 @@ Added two S3 console screenshots under [Deletion behavior — delete markers](se
 ## [2026-12-14] update | S3 versioning storage cost and delete markers
 
 Expanded [Storage cost implications](services/s3.md#storage-cost-implications) on the S3 page. Added how delete markers are billed: the billed size equals the key name size (1–4 bytes per UTF-8 character), they are stored in S3 Standard whatever the class of the versions underneath, and the console shows them as 0 B because they have no data. Added a worked example (two 57.8 KB versions plus a delete marker on `img/winkie.jpg`) and two points: a `DELETE` without a version ID does not free space, and each version is billed at its own storage class, including Standard-IA's 128 KB and 30-day minimums. Corrected the first bullet, which said versions are charged at "the bucket's storage class"; storage class is set per object. Checked on 2026-12-14 against the S3 delete marker and storage class documentation; not tested in an AWS account.
+
+## [2026-12-14] update | S3 expiration and deletion
+
+Compared [Lifecycle expiration and explicit deletion](services/s3.md#object-expiration-vs-object-deletion) across versioning states. Added console settings, retention examples, and an SAA tip. Corrected the MFA Delete compatibility claim and distinguished incomplete upload cleanup from expiration. Checked AWS documentation without running the examples in an AWS account.
