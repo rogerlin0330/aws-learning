@@ -4,7 +4,7 @@ type: certification
 tags: [certification]
 certs:
   - aws-saa
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # AWS Solutions Architect Associate (SAA-C03)
@@ -3072,8 +3072,8 @@ See [KMS](../services/kms.md) for full details.
 See [S3 — Object Encryption](../services/s3.md#object-encryption-sse-and-cse) for full details.
 
 - **Buckets aren't encrypted — objects are.** "Bucket default encryption" only sets the default SSE flavor for new uploads; two objects in the same bucket can use different SSE methods
-- **SSE is mandatory** on S3 (no opt-out since 2023) — the question is only *which* SSE method, not whether to encrypt
-- **In transit (HTTPS)** is automatic and orthogonal to **at rest (SSE/CSE)** — both happen
+- **SSE-S3 is the default** for every new upload since January 5, 2023, and can't be disabled for new uploads — the question is only *which* SSE method, not whether to encrypt. Objects uploaded before then may still be unencrypted until rewritten (`CopyObject` or Batch Operations Copy) ([S3 — Bucket vs object](../services/s3.md#bucket-vs-object-the-framing-trap))
+- **In transit (HTTPS)** is orthogonal to **at rest (SSE/CSE)**. SDKs and the CLI use HTTPS by default, but S3 also accepts HTTP. Trigger: *"require/enforce HTTPS for S3"* → bucket policy **Deny** where `aws:SecureTransport` is `false` ([S3 — Encryption at rest vs in transit](../services/s3.md#encryption-at-rest-vs-in-transit))
 - **CSE ≠ SSE-C.** SSE-C is still **server-side** — S3 does the crypto; you just provide the key per request. CSE means S3 never touches plaintext
 
 | Method      | Key management                  | Encryption | Notable property                                          |
