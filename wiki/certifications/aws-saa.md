@@ -393,7 +393,7 @@ See [S3 — Storage Classes](../services/s3.md#storage-classes) for full details
 - **Durability ≠ availability.** Standard = 11 nines durability + 4 nines (99.99%) availability. Standard-IA availability drops to 99.9%; One Zone-IA to 99.5%
 - **S3 Standard is the only class with no retrieval fee, no minimum size, and no minimum duration** — every other class adds at least one
 - **Public access requires hot tiers**: Standard, IA, One Zone-IA, GIR, accessible IT tiers. Glacier Flexible and Glacier Deep Archive **cannot be made public** — there's no way to serve an object when reading it requires a multi-hour job
-- **Restoring a Glacier object** stages a temporary copy in Standard-IA storage for the requested availability window — the **original Glacier object isn't moved**. Costs: retrieval fee + temporary IA storage. To permanently un-Glacier, change class via `CopyObject` after restore
+- **Restoring a Glacier object** creates a temporary copy billed at the **S3 Standard** storage rate for the requested availability window — the **original Glacier object isn't moved**. Costs: retrieval fee + restore request + the archive's storage + the copy's Standard storage. See [What a restore costs](../services/s3.md#what-a-restore-costs). To permanently un-Glacier, change class via `CopyObject` after restore
 
 #### Class-by-class anchor table
 
